@@ -11,6 +11,7 @@ build/build.ninja
 build/cmake_install.cmake
 build/CMakeCache.txt
 build/compile_commands.json
+build-android*/
 
 # Godot local editor cache
 .godot/
@@ -28,3 +29,5 @@ build/compile_commands.json
 !/bin/*.dll
 !/bin/*.so
 !/bin/*.dylib
+!/bin/android/
+!/bin/android/**/*.so

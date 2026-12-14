@@ -1,13 +1,3 @@
-/******************************************************************************
- * File: src/utils.cpp
- * Project: Call_Of_Gody (Godot 4.7 C++17 GDExtension / Vulkan Forward+)
- *
- * PEDAGOGICAL OVERVIEW:
- * ---------------------
- * Implements vector math, runtime texture-atlas stitching, millisecond timers,
- * string formatting, and the 2-map (`inputs` + `released`) input controller.
- ******************************************************************************/
-
 #include "utils.hpp"
 
 #include <godot_cpp/classes/audio_stream_ogg_vorbis.hpp>
@@ -26,9 +16,6 @@
 #include <cstdarg>
 #include <cstdio>
 
-// ============================================================================
-// Global Asset Storage (Reference-Counted Godot Handles)
-// ============================================================================
 godot::Ref<godot::AudioStream> auto_fire;
 godot::Ref<godot::AudioStream> single_shot;
 godot::Ref<godot::AudioStream> shotgun;
@@ -42,69 +29,66 @@ godot::Ref<godot::Texture2D> player_sprite;
 godot::Ref<godot::Texture2D> Gun;
 godot::Ref<godot::Texture2D> ammo_box;
 
-// ============================================================================
-// 1. Vector, Geometry & Formatting Helper Implementations
-// ============================================================================
-
 godot::Vector2 rotate_pt(godot::Vector2 center, float angle, float length) {
   float rad = godot::Math::deg_to_rad(angle);
   float x = center.x + std::sin(rad) * length;
   float y = center.y - std::cos(rad) * length;
-  return godot::Vector2(x, y);
+  return {x, y};
 }
 
 godot::Vector2 move_pt(godot::Vector2 point, float movement, float angle) {
   float rad = godot::Math::deg_to_rad(angle);
   float x = point.x + movement * std::sin(rad);
   float y = point.y - movement * std::cos(rad);
-  return godot::Vector2(x, y);
+  return {x, y};
 }
 
-godot::Vector2 chase(godot::Vector2 target_pos, godot::Vector2 entity_pos, float movement) {
+godot::Vector2 chase(godot::Vector2 target_pos, godot::Vector2 entity_pos,
+                     float movement) {
   float dx = target_pos.x - entity_pos.x;
   float dy = target_pos.y - entity_pos.y;
   float dist = std::hypot(dx, dy);
   if (dist <= 1.0f) {
     return entity_pos;
   }
-  return godot::Vector2(
-      entity_pos.x + (dx / dist) * movement,
-      entity_pos.y + (dy / dist) * movement
-  );
+  return {entity_pos.x + ((dx / dist) * movement),
+          entity_pos.y + ((dy / dist) * movement)};
 }
 
 float two_points_distance(godot::Vector2 p1, godot::Vector2 p2) {
-  return p1.distance_to(p2);
+  return std::hypot(p1.x - p2.x, p1.y - p2.y);
 }
 
 bool out_of_range(godot::Vector2 position, float limit_x, float limit_y) {
-  return (position.x > limit_x || position.x < 0.0f ||
-          position.y > limit_y || position.y < 0.0f);
+  return (position.x > limit_x || position.x < 0.0f || position.y > limit_y ||
+          position.y < 0.0f);
 }
 
-bool distance_trigger(godot::Vector2 target_pos, godot::Vector2 entity_pos, float trigger_distance) {
-  // Fast squared-distance check: avoids a costly square root operation.
-  float distance_squared = target_pos.distance_squared_to(entity_pos);
-  return distance_squared < (trigger_distance * trigger_distance);
+bool distance_trigger(godot::Vector2 target_pos, godot::Vector2 entity_pos,
+                      float trigger_distance) {
+  float dx = target_pos.x - entity_pos.x;
+  float dy = target_pos.y - entity_pos.y;
+  float distance = dx * dx + dy * dy;
+  return distance < (trigger_distance * trigger_distance);
 }
 
-int get_random_value(float min_val, float max_val) {
-  int low = static_cast<int>(min_val);
-  int high = static_cast<int>(max_val);
-  return static_cast<int>(godot::UtilityFunctions::randi_range(low, high));
+int get_random_value(int min_val, int max_val) {
+  if (min_val > max_val) {
+    std::swap(min_val, max_val);
+  }
+  return static_cast<int>(godot::UtilityFunctions::randi_range(min_val, max_val));
 }
 
-int random_sprite() {
-  return get_random_value(0.0f, 1.0f);
-}
+int random_sprite() { return get_random_value(0, 1); }
 
 bool happened(float chance) {
   int test = static_cast<int>(chance * 100.0f);
-  return test >= get_random_value(1.0f, 10000.0f);
+  return test > get_random_value(0, 10'000);
 }
 
 godot::String text_format(const char *fmt, ...) {
-  char buffer[256];
+  char buffer[512];
+  buffer[0] = '\0';
   va_list args;
   va_start(args, fmt);
   std::vsnprintf(buffer, sizeof(buffer), fmt, args);
@@ -112,30 +96,29 @@ godot::String text_format(const char *fmt, ...) {
   return godot::String(buffer);
 }
 
-// ============================================================================
-// 2. Internal Helper Functions for Asset Loading (Pure Dot `.` Syntax)
-// ============================================================================
-
 static godot::Ref<godot::Texture2D> load_texture_asset(const char *res_path) {
   godot::ResourceLoader *loader_ptr = godot::ResourceLoader::get_singleton();
   if (loader_ptr != nullptr) {
     godot::ResourceLoader &loader = *loader_ptr;
-    if (loader.exists(godot::String(res_path))) {
-      godot::Ref<godot::Texture2D> imported_tex = loader.load(godot::String(res_path));
+    godot::String path(res_path);
+    if (loader.exists(path)) {
+      godot::Ref<godot::Texture2D> imported_tex = loader.load(path);
       if (imported_tex.is_valid()) {
         return imported_tex;
       }
     }
   }
 
-  godot::Ref<godot::Image> img = godot::Image::load_from_file(godot::String(res_path));
+  godot::Ref<godot::Image> img =
+      godot::Image::load_from_file(godot::String(res_path));
   if (img.is_valid()) {
     return godot::ImageTexture::create_from_image(img);
   }
   return godot::Ref<godot::Texture2D>();
 }
 
-static godot::Ref<godot::Image> load_image_from_texture_asset(const char *res_path) {
+static godot::Ref<godot::Image>
+load_image_from_texture_asset(const char *res_path) {
   godot::Ref<godot::Texture2D> tex_ref = load_texture_asset(res_path);
   if (tex_ref.is_valid()) {
     const godot::Texture2D &tex = *tex_ref.ptr();
@@ -148,8 +131,9 @@ static godot::Ref<godot::AudioStream> load_ogg_asset(const char *res_path) {
   godot::ResourceLoader *loader_ptr = godot::ResourceLoader::get_singleton();
   if (loader_ptr != nullptr) {
     godot::ResourceLoader &loader = *loader_ptr;
-    if (loader.exists(godot::String(res_path))) {
-      godot::Ref<godot::AudioStream> imported_audio = loader.load(godot::String(res_path));
+    godot::String path(res_path);
+    if (loader.exists(path)) {
+      godot::Ref<godot::AudioStream> imported_audio = loader.load(path);
       if (imported_audio.is_valid()) {
         return imported_audio;
       }
@@ -159,21 +143,29 @@ static godot::Ref<godot::AudioStream> load_ogg_asset(const char *res_path) {
 }
 
 void load_assets() {
-  auto_fire    = load_ogg_asset("res://assets/Game_machine_gun.ogg");
-  single_shot  = load_ogg_asset("res://assets/Gun_shot.ogg");
-  shotgun      = load_ogg_asset("res://assets/shotgun_echo.ogg");
-  BGM_music    = load_ogg_asset("res://assets/Dark_future.ogg");
+  auto_fire = load_ogg_asset("res://assets/Game_machine_gun.ogg");
+  single_shot = load_ogg_asset("res://assets/Gun_shot.ogg");
+  shotgun = load_ogg_asset("res://assets/shotgun_echo.ogg");
+  BGM_music = load_ogg_asset("res://assets/Dark_future.ogg");
   zombie_death = load_ogg_asset("res://assets/Zombie_Killed.ogg");
-  empty_mag    = load_ogg_asset("res://assets/Gun_Clipping.ogg");
+  empty_mag = load_ogg_asset("res://assets/Gun_Clipping.ogg");
 
-  // Stitch the 2 zombie faces into a single GPU texture atlas for batched drawing
-  godot::Ref<godot::Image> z1_ref = load_image_from_texture_asset("res://assets/zombie_face_male.png");
-  godot::Ref<godot::Image> z2_ref = load_image_from_texture_asset("res://assets/zombie_face_female.png");
+  godot::Ref<godot::Image> z1_ref =
+      load_image_from_texture_asset("res://assets/zombie_face_male.png");
+  godot::Ref<godot::Image> z2_ref =
+      load_image_from_texture_asset("res://assets/zombie_face_female.png");
 
   if (z1_ref.is_valid() && z2_ref.is_valid()) {
     godot::Image &z1 = *z1_ref.ptr();
     godot::Image &z2 = *z2_ref.ptr();
 
+    // Android VRAM-compressed textures (ETC2/ASTC) must be decompressed before convert/blit
+    if (z1.is_compressed()) {
+      z1.decompress();
+    }
+    if (z2.is_compressed()) {
+      z2.decompress();
+    }
     if (z1.get_format() != godot::Image::FORMAT_RGBA8) {
       z1.convert(godot::Image::FORMAT_RGBA8);
     }
@@ -189,26 +181,30 @@ void load_assets() {
     int atlas_w = z1_w + z2_w;
     int atlas_h = std::max(z1_h, z2_h);
 
-    godot::Ref<godot::Image> atlas_img_ref =
-        godot::Image::create_empty(atlas_w, atlas_h, false, godot::Image::FORMAT_RGBA8);
+    godot::Ref<godot::Image> atlas_img_ref = godot::Image::create_empty(
+        atlas_w, atlas_h, false, godot::Image::FORMAT_RGBA8);
 
     if (atlas_img_ref.is_valid()) {
       godot::Image &atlas_img = *atlas_img_ref.ptr();
-      atlas_img.fill(godot::Color(0.0f, 0.0f, 0.0f, 0.0f));
+      atlas_img.fill({0.0f, 0.0f, 0.0f, 0.0f});
 
-      zombie_rects[0] = godot::Rect2(0.0f, 0.0f, static_cast<float>(z1_w), static_cast<float>(z1_h));
-      zombie_rects[1] = godot::Rect2(static_cast<float>(z1_w), 0.0f, static_cast<float>(z2_w), static_cast<float>(z2_h));
+      zombie_rects[0] = {0.0f, 0.0f, static_cast<float>(z1_w),
+                         static_cast<float>(z1_h)};
+      zombie_rects[1] = {static_cast<float>(z1_w), 0.0f,
+                         static_cast<float>(z2_w), static_cast<float>(z2_h)};
 
-      atlas_img.blit_rect(z1_ref, godot::Rect2i(0, 0, z1_w, z1_h), godot::Vector2i(0, 0));
-      atlas_img.blit_rect(z2_ref, godot::Rect2i(0, 0, z2_w, z2_h), godot::Vector2i(z1_w, 0));
+      atlas_img.blit_rect(z1_ref, godot::Rect2i(0, 0, z1_w, z1_h),
+                          godot::Vector2i(0, 0));
+      atlas_img.blit_rect(z2_ref, godot::Rect2i(0, 0, z2_w, z2_h),
+                          godot::Vector2i(z1_w, 0));
 
       zombie_atlas = godot::ImageTexture::create_from_image(atlas_img_ref);
     }
   }
 
-  ammo_box      = load_texture_asset("res://assets/Ammo.png");
+  ammo_box = load_texture_asset("res://assets/Ammo.png");
   player_sprite = load_texture_asset("res://assets/player.png");
-  Gun           = load_texture_asset("res://assets/Gun.png");
+  Gun = load_texture_asset("res://assets/Gun.png");
 }
 
 void unload_assets() {
@@ -225,10 +221,6 @@ void unload_assets() {
   Gun.unref();
 }
 
-// ============================================================================
-// 3. Millisecond Accumulator Timer (TIMER)
-// ============================================================================
-
 TIMER::TIMER(float t) {
   time = 0.0f;
   trigger = t;
@@ -241,26 +233,13 @@ void TIMER::update(float dt) {
   }
 }
 
-bool TIMER::ready() const {
-  return time >= trigger;
-}
+bool TIMER::ready() const { return time >= trigger; }
 
-void TIMER::reset() {
-  time = 0.0f;
-}
-
-// ============================================================================
-// 4. Input & Action Mapping Controller (CONTROLS)
-// ============================================================================
+void TIMER::reset() { time = 0.0f; }
 
 CONTROLS::CONTROLS() {
-  actions = {"forwards", "backwards", "turn_l", "turn_r", "fr+",    "fr-",
-             "seek",     "shotgun",   "rifle",  "reset",  "paused", "muted",
-             "QUIT"};
-  for (const auto &action : actions) {
-    inputs[action] = false;
-    released[action] = false;
-  }
+  prev.reset();
+  inputs.reset();
 }
 
 void CONTROLS::get_input() {
@@ -271,57 +250,50 @@ void CONTROLS::get_input() {
   godot::Input &input = *input_ptr;
 
   if (input.is_key_pressed(godot::KEY_LEFT)) {
-    inputs["turn_l"] = true;
+    inputs.set(TURN_L);
   }
   if (input.is_key_pressed(godot::KEY_RIGHT)) {
-    inputs["turn_r"] = true;
+    inputs.set(TURN_R);
   }
   if (input.is_key_pressed(godot::KEY_UP)) {
-    inputs["forwards"] = true;
+    inputs.set(FORWARD);
   }
   if (input.is_key_pressed(godot::KEY_DOWN)) {
-    inputs["backwards"] = true;
+    inputs.set(BACKWARD);
   }
   if (input.is_key_pressed(godot::KEY_KP_ADD) ||
       input.is_key_pressed(godot::KEY_EQUAL) ||
       input.is_key_pressed(godot::KEY_PLUS)) {
-    inputs["fr+"] = true;
+    inputs.set(PLUS);
   }
   if (input.is_key_pressed(godot::KEY_KP_SUBTRACT) ||
       input.is_key_pressed(godot::KEY_MINUS)) {
-    inputs["fr-"] = true;
+    inputs.set(MINUS);
   }
   if (input.is_key_pressed(godot::KEY_A)) {
-    inputs["seek"] = true;
+    inputs.set(SEEK);
   }
   if (input.is_key_pressed(godot::KEY_S)) {
-    inputs["shotgun"] = true;
+    inputs.set(SHOTGUN);
   }
   if (input.is_key_pressed(godot::KEY_F)) {
-    inputs["rifle"] = true;
+    inputs.set(RIFLE);
   }
   if (input.is_key_pressed(godot::KEY_R)) {
-    inputs["reset"] = true;
-  }
-  if (input.is_key_pressed(godot::KEY_P)) {
-    inputs["paused"] = true;
-  }
-  if (input.is_key_pressed(godot::KEY_M)) {
-    inputs["muted"] = true;
+    inputs.set(RESET);
   }
   if (input.is_key_pressed(godot::KEY_Q)) {
-    inputs["QUIT"] = true;
-  }
-
-  // `released[action]` is true only on the exact frame a key transitions from DOWN to UP
-  for (const auto &action : actions) {
-    released[action] = released[action] && !inputs[action];
+    inputs.set(QUIT);
   }
 }
 
 void CONTROLS::reset() {
-  for (const auto &action : actions) {
-    released[action] = inputs[action];
-    inputs[action] = false;
-  }
+  prev = inputs;
+  inputs.reset();
+}
+
+bool CONTROLS::is_active(Action action) const { return inputs.test(action); }
+
+bool CONTROLS::is_released(Action action) const {
+  return prev.test(action) && !inputs.test(action);
 }

@@ -1,3 +1,3 @@
-[gd_scene format=3 uid="uid://callofgodyarena01"]
+[gd_scene format=3 uid="uid://crccu1163ojlk"]
 
-[node name="CallOfGodyArena" type="CallOfGodyArena"]
+[node name="CallOfGodyArena" type="CallOfGodyArena" unique_id=1731440449]

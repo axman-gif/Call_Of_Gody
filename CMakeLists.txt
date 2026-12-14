@@ -34,9 +34,9 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Target the exact Godot 4.7 API dumped from our Godot 4.7.2 stable engine
-set(GODOTCPP_API_VERSION "4.7" CACHE STRING "Godot API version" FORCE)
-set(GODOTCPP_CUSTOM_API_FILE "${CMAKE_CURRENT_SOURCE_DIR}/build/extension_api.json" CACHE FILEPATH "Custom Godot 4.7.2 API JSON" FORCE)
-set(GODOTCPP_TARGET "template_debug" CACHE STRING "GDExtension target type" FORCE)
+set(GODOTCPP_API_VERSION "4.7" CACHE STRING "Godot API version")
+set(GODOTCPP_CUSTOM_API_FILE "${CMAKE_CURRENT_SOURCE_DIR}/build/extension_api.json" CACHE FILEPATH "Custom Godot 4.7.2 API JSON")
+set(GODOTCPP_TARGET "template_debug" CACHE STRING "GDExtension target type")
 
 # We use compile_flags.txt at the repo root for 100% path-agnostic IDE & clangd
 # support (zero hardcoded A:/ or C:/ drive letters, and instant support for new .hpp/.cpp files)
@@ -56,11 +56,14 @@ message(STATUS "==============================================================")
 # ==============================================================================
 # STEP 1: Load or Fetch Official 'godot-cpp' Bindings
 # ==============================================================================
-# If 'build/godot-cpp-src' already exists locally, we use it directly for speed.
+# If 'godot-cpp-src' already exists locally, use it directly for speed.
 # Otherwise, CMake FetchContent downloads it automatically from GitHub!
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/godot-cpp-src/CMakeLists.txt")
     message(STATUS "[Call_Of_Gody] Using local godot-cpp source in build/godot-cpp-src")
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/build/godot-cpp-src" "${CMAKE_CURRENT_BINARY_DIR}/godot-cpp-build")
+elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/_deps/godot-cpp-src/CMakeLists.txt")
+    message(STATUS "[Call_Of_Gody] Using local godot-cpp source in build/_deps/godot-cpp-src")
+    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/build/_deps/godot-cpp-src" "${CMAKE_CURRENT_BINARY_DIR}/godot-cpp-build")
 else()
     include(FetchContent)
     set(FETCHCONTENT_QUIET FALSE)
@@ -103,8 +106,17 @@ if(MINGW)
     target_link_options(${PROJECT_TARGET} PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
 
+# On Android, align ELF segments to 16 KB pages (required for Android 15+ devices)
+if(ANDROID)
+    target_link_options(${PROJECT_TARGET} PRIVATE -Wl,-z,max-page-size=16384)
+endif()
+
 # Place the compiled shared library directly into 'bin/' where Godot expects it
-set(OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/bin")
+if(ANDROID)
+    set(OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/bin/android/${ANDROID_ABI}")
+else()
+    set(OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/bin")
+endif()
 
 set_target_properties(${PROJECT_TARGET} PROPERTIES
     CXX_STANDARD 17

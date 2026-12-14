@@ -10,6 +10,13 @@
                 "isDefault": true
             },
             "detail": "Configures and compiles the C++17 GDExtension shared library into bin/"
+        },
+        {
+            "label": "Build Call_Of_Gody (Android arm64-v8a)",
+            "type": "shell",
+            "command": "$ndk = $env:ANDROID_NDK_ROOT; if (-not $ndk) { $ndk = (Get-ChildItem \"$env:LOCALAPPDATA\\Android\\Sdk\\ndk\" | Sort-Object Name -Descending | Select-Object -First 1).FullName }; cmake -B build-android-arm64 -G Ninja -DCMAKE_TOOLCHAIN_FILE=\"$ndk/build/cmake/android.toolchain.cmake\" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release; cmake --build build-android-arm64 -j 8",
+            "group": "build",
+            "detail": "Cross-compiles the C++17 GDExtension shared library for Android arm64-v8a into bin/android/arm64-v8a/"
         }
     ]
 }
