@@ -18,6 +18,8 @@
 #include <utility>
 #include <vector>
 
+using namespace godot;
+
 namespace godot {
 
 CallOfGodyArena::~CallOfGodyArena() { cleanup(); }

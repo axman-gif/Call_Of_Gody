@@ -81,14 +81,14 @@
 		"major" : 2,
 		"minor" : 10
 	},
-	"id" : "Python3::InterpreterMultiConfig::@0ac846141f15d8926455",
+	"id" : "Python3::InterpreterMultiConfig::@8acf0a31d63a146c9006",
 	"imported" : true,
 	"local" : true,
 	"name" : "Python3::InterpreterMultiConfig",
 	"nameOnDisk" : "python.exe",
 	"paths" : 
 	{
-		"build" : "_deps/godot-cpp-build",
+		"build" : "godot-cpp-build",
 		"source" : "build/_deps/godot-cpp-src"
 	},
 	"sources" : [],

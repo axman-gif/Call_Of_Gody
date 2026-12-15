@@ -9,31 +9,33 @@
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/vector2.hpp>
 
-godot::Vector2 rotate_pt(godot::Vector2 center, float angle, float length);
-godot::Vector2 move_pt(godot::Vector2 point, float movement, float angle);
-godot::Vector2 chase(godot::Vector2 target_pos, godot::Vector2 entity_pos,
-                     float movement);
-float two_points_distance(godot::Vector2 p1, godot::Vector2 p2);
-bool out_of_range(godot::Vector2 position, float limit_x, float limit_y);
-bool distance_trigger(godot::Vector2 target_pos, godot::Vector2 entity_pos,
+using namespace godot;
+
+Vector2 rotate_pt(Vector2 center, float angle, float length);
+Vector2 move_pt(Vector2 point, float movement, float angle);
+Vector2 chase(Vector2 target_pos, Vector2 entity_pos,
+              float movement);
+float two_points_distance(Vector2 p1, Vector2 p2);
+bool out_of_range(Vector2 position, float limit_x, float limit_y);
+bool distance_trigger(Vector2 target_pos, Vector2 entity_pos,
                       float trigger_distance);
 int get_random_value(int min_val, int max_val);
 int random_sprite();
 bool happened(float chance);
-godot::String text_format(const char *fmt, ...);
+String text_format(const char *fmt, ...);
 
-extern godot::Ref<godot::AudioStream> auto_fire;
-extern godot::Ref<godot::AudioStream> single_shot;
-extern godot::Ref<godot::AudioStream> shotgun;
-extern godot::Ref<godot::AudioStream> BGM_music;
-extern godot::Ref<godot::AudioStream> zombie_death;
-extern godot::Ref<godot::AudioStream> empty_mag;
+extern Ref<AudioStream> auto_fire;
+extern Ref<AudioStream> single_shot;
+extern Ref<AudioStream> shotgun;
+extern Ref<AudioStream> BGM_music;
+extern Ref<AudioStream> zombie_death;
+extern Ref<AudioStream> empty_mag;
 
-extern godot::Ref<godot::Texture2D> zombie_atlas;
-extern godot::Rect2 zombie_rects[2];
-extern godot::Ref<godot::Texture2D> player_sprite;
-extern godot::Ref<godot::Texture2D> Gun;
-extern godot::Ref<godot::Texture2D> ammo_box;
+extern Ref<Texture2D> zombie_atlas;
+extern Rect2 zombie_rects[2];
+extern Ref<Texture2D> player_sprite;
+extern Ref<Texture2D> Gun;
+extern Ref<Texture2D> ammo_box;
 
 void load_assets();
 void unload_assets();

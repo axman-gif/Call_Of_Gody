@@ -10,6 +10,8 @@
 #include <string>
 #include <unordered_map>
 
+using namespace godot;
+
 namespace godot {
 
 class CallOfGodyArena : public Node2D {

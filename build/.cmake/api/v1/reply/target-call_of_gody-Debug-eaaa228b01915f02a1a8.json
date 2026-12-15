@@ -34,31 +34,31 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 88,
+				"line" : 91,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 103,
+				"line" : 106,
 				"parent" : 0
 			},
 			{
 				"command" : 2,
 				"file" : 0,
-				"line" : 98,
+				"line" : 101,
 				"parent" : 0
 			},
 			{
 				"command" : 3,
 				"file" : 0,
-				"line" : 93,
+				"line" : 96,
 				"parent" : 0
 			},
 			{
 				"command" : 4,
 				"file" : 0,
-				"line" : 109,
+				"line" : 121,
 				"parent" : 0
 			}
 		]
@@ -72,7 +72,7 @@
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@0ac846141f15d8926455"
+			"id" : "godot-cpp::@8acf0a31d63a146c9006"
 		}
 	],
 	"compileGroups" : 
@@ -122,7 +122,7 @@
 				},
 				{
 					"backtrace" : 3,
-					"path" : "A:/Call_Of_Gody/build/_deps/godot-cpp-build/gen/include"
+					"path" : "A:/Call_Of_Gody/build/godot-cpp-build/gen/include"
 				},
 				{
 					"backtrace" : 3,
@@ -152,7 +152,7 @@
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@0ac846141f15d8926455"
+			"id" : "godot-cpp::@8acf0a31d63a146c9006"
 		}
 	],
 	"id" : "call_of_gody::@6890427a1f51a3e7e1df",
@@ -160,14 +160,14 @@
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@0ac846141f15d8926455"
+			"id" : "godot-cpp::@8acf0a31d63a146c9006"
 		}
 	],
 	"interfaceLinkLibraries" : 
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@0ac846141f15d8926455"
+			"id" : "godot-cpp::@8acf0a31d63a146c9006"
 		}
 	],
 	"link" : 
@@ -219,7 +219,7 @@
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@0ac846141f15d8926455"
+			"id" : "godot-cpp::@8acf0a31d63a146c9006"
 		}
 	],
 	"name" : "call_of_gody",

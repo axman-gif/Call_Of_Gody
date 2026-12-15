@@ -139,10 +139,10 @@
 				},
 				{
 					"name" : "HELPSTRING",
-					"value" : "CXX compiler"
+					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "STRING",
+			"type" : "FILEPATH",
 			"value" : "C:/msys64/ucrt64/bin/g++.exe"
 		},
 		{
@@ -1719,7 +1719,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "A:/Call_Of_Gody/build/_deps/godot-cpp-build"
+			"value" : "A:/Call_Of_Gody/build/godot-cpp-build"
 		},
 		{
 			"name" : "godot-cpp_IS_TOP_LEVEL",

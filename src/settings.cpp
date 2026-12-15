@@ -1,21 +1,23 @@
 #include "settings.hpp"
 
+using namespace godot;
+
 // --- Environment Configurations ---
 float WIDTH = 1280.0f;
 float HEIGHT = 720.0f;
 int FPS = 0; // 0 = uncapped
 
 // --- Color Palette (Normalized RGBA) ---
-const godot::Color WHITE_C = {255.0f / 255.0f, 255.0f / 255.0f, 255.0f / 255.0f, 1.0f};
-const godot::Color PINK_C = {255.0f / 255.0f, 150.0f / 255.0f, 255.0f / 255.0f, 1.0f};
-const godot::Color GREEN_C = {0.0f / 255.0f, 150.0f / 255.0f, 0.0f / 255.0f, 1.0f};
-const godot::Color BLACK_C = {0.0f / 255.0f, 0.0f / 255.0f, 0.0f / 255.0f, 1.0f};
-const godot::Color RED_C = {255.0f / 255.0f, 0.0f / 255.0f, 0.0f / 255.0f, 1.0f};
-const godot::Color YELLOW_C = {255.0f / 255.0f, 220.0f / 255.0f, 0.0f / 255.0f, 1.0f};
-const godot::Color BLUE_C = {0.0f / 255.0f, 0.0f / 255.0f, 255.0f / 255.0f, 1.0f};
-const godot::Color PURPLE_C = {255.0f / 255.0f, 0.0f / 255.0f, 255.0f / 255.0f, 1.0f};
+const Color WHITE_C = {255.0f / 255.0f, 255.0f / 255.0f, 255.0f / 255.0f, 1.0f};
+const Color PINK_C = {255.0f / 255.0f, 150.0f / 255.0f, 255.0f / 255.0f, 1.0f};
+const Color GREEN_C = {0.0f / 255.0f, 150.0f / 255.0f, 0.0f / 255.0f, 1.0f};
+const Color BLACK_C = {0.0f / 255.0f, 0.0f / 255.0f, 0.0f / 255.0f, 1.0f};
+const Color RED_C = {255.0f / 255.0f, 0.0f / 255.0f, 0.0f / 255.0f, 1.0f};
+const Color YELLOW_C = {255.0f / 255.0f, 220.0f / 255.0f, 0.0f / 255.0f, 1.0f};
+const Color BLUE_C = {0.0f / 255.0f, 0.0f / 255.0f, 255.0f / 255.0f, 1.0f};
+const Color PURPLE_C = {255.0f / 255.0f, 0.0f / 255.0f, 255.0f / 255.0f, 1.0f};
 
-const godot::Color SKIN_COLORS[5] = {
+const Color SKIN_COLORS[5] = {
     {141.0f / 255.0f, 85.0f / 255.0f, 36.0f / 255.0f, 1.0f},
     {198.0f / 255.0f, 134.0f / 255.0f, 66.0f / 255.0f, 1.0f},
     {224.0f / 255.0f, 172.0f / 255.0f, 105.0f / 255.0f, 1.0f},

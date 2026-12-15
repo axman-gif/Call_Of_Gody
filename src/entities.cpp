@@ -9,12 +9,14 @@
 #include <string>
 #include <utility>
 
+using namespace godot;
+
 std::vector<Bullet> active_bullets;
 std::vector<Enemy> enemies;
 std::vector<Ammo> active_ammo;
 std::unordered_map<std::string, bool> plays;
 
-Bullet::Bullet(godot::Vector2 pos, float ang, bool seek, int n, int dmg) {
+Bullet::Bullet(Vector2 pos, float ang, bool seek, int n, int dmg) {
   position = pos;
   angle = ang;
   seeking = seek;
@@ -32,11 +34,11 @@ void Bullet::move(float dt) {
   position = move_pt(position, movement, angle);
 }
 
-bool Bullet::collision(int size, godot::Vector2 t_pos) const {
+bool Bullet::collision(int size, Vector2 t_pos) const {
   return distance_trigger(t_pos, position, static_cast<float>(size + size_r));
 }
 
-void Bullet::seek(float dt, godot::Vector2 t_pos) {
+void Bullet::seek(float dt, Vector2 t_pos) {
   if (distance_trigger(t_pos, position, seek_d)) {
     float movement = speed * dt;
     position = chase(t_pos, position, movement);
@@ -46,11 +48,11 @@ void Bullet::seek(float dt, godot::Vector2 t_pos) {
   }
 }
 
-void Bullet::draw(godot::Node2D &canvas) const {
+void Bullet::draw(Node2D &canvas) const {
   canvas.draw_circle(position, static_cast<float>(size_r), YELLOW_C);
 }
 
-Ammo::Ammo(godot::Vector2 pos, std::string t) {
+Ammo::Ammo(Vector2 pos, std::string t) {
   position = pos;
   mag = 50;
   size_r = 25;
@@ -58,21 +60,21 @@ Ammo::Ammo(godot::Vector2 pos, std::string t) {
   speed = 500.0f;
 }
 
-bool Ammo::collision(godot::Vector2 t_pos, int t_size) const {
+bool Ammo::collision(Vector2 t_pos, int t_size) const {
   return distance_trigger(t_pos, position, static_cast<float>(size_r + t_size));
 }
 
-void Ammo::draw(godot::Node2D &canvas) const {
+void Ammo::draw(Node2D &canvas) const {
   if (ammo_box.is_valid()) {
-    godot::Vector2 draw_pos(position.x - static_cast<float>(size_r),
-                            position.y - static_cast<float>(size_r));
+    Vector2 draw_pos(position.x - static_cast<float>(size_r),
+                     position.y - static_cast<float>(size_r));
     canvas.draw_texture(ammo_box, draw_pos, WHITE_C);
   } else {
     canvas.draw_circle(position, static_cast<float>(size_r), BLUE_C);
   }
 }
 
-void Ammo::seek(godot::Vector2 t_pos, int seek_d, float dt) {
+void Ammo::seek(Vector2 t_pos, int seek_d, float dt) {
   if (distance_trigger(t_pos, position, static_cast<float>(seek_d))) {
     float movement = speed * dt;
     position = chase(t_pos, position, movement);
@@ -93,42 +95,41 @@ Enemy::Enemy(int spr) {
   drop_chance = 7.0f;
 }
 
-void Enemy::chasing(godot::Vector2 player_pos, float frame) {
+void Enemy::chasing(Vector2 player_pos, float frame) {
   float step = speed * frame / 1000.0f;
   if (distance_trigger(position, player_pos, detect_d)) {
     position = chase(player_pos, position, step);
   }
 }
 
-void Enemy::draw(godot::Node2D &canvas) const {
+void Enemy::draw(Node2D &canvas) const {
   if (zombie_atlas.is_valid()) {
-    godot::Rect2 src_rect = zombie_rects[sprite_idx];
-    godot::Rect2 dest_rect(position.x - static_cast<float>(size_r),
-                           position.y - static_cast<float>(size_r),
-                           src_rect.size.x, src_rect.size.y);
+    Rect2 src_rect = zombie_rects[sprite_idx];
+    Rect2 dest_rect(position.x - static_cast<float>(size_r),
+                    position.y - static_cast<float>(size_r),
+                    src_rect.size.x, src_rect.size.y);
     canvas.draw_texture_rect_region(zombie_atlas, dest_rect, src_rect, WHITE_C);
   } else {
     canvas.draw_circle(position, static_cast<float>(size_r), color);
   }
 }
 
-void Enemy::draw_label(godot::Node2D &canvas,
-                       const godot::Ref<godot::Font> &font) const {
+void Enemy::draw_label(Node2D &canvas, const Ref<Font> &font) const {
   if (font.is_null()) {
     return;
   }
 
-  const godot::Font &font_obj = *font.ptr();
-  godot::String label = godot::String::num_int64(life);
-  godot::Vector2 text_size = font_obj.get_string_size(
-      label, godot::HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize);
-  godot::Vector2 text_pos(position.x - text_size.x / 2.0f,
-                          position.y + static_cast<float>(size_r + 5 + fontsize));
-  canvas.draw_string(font, text_pos, label, godot::HORIZONTAL_ALIGNMENT_LEFT,
+  const Font &font_obj = *font.ptr();
+  String label = String::num_int64(life);
+  Vector2 text_size = font_obj.get_string_size(
+      label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize);
+  Vector2 text_pos(position.x - text_size.x / 2.0f,
+                   position.y + static_cast<float>(size_r + 5 + fontsize));
+  canvas.draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT,
                      -1.0f, fontsize, YELLOW_C);
 }
 
-Character::Character(godot::Vector2 pos) {
+Character::Character(Vector2 pos) {
   position = pos;
   angle = 0.0f;
   sight = rotate_pt(position, angle, static_cast<float>(my_size) * 2.0f);
@@ -160,27 +161,27 @@ void Character::update(float frametime) {
   general_timer.update(frametime);
 }
 
-void Character::draw(godot::Node2D &canvas, float w, float h) const {
-  godot::Vector2 direction = rotate_pt(position, angle, std::hypot(w, h));
+void Character::draw(Node2D &canvas, float w, float h) const {
+  Vector2 direction = rotate_pt(position, angle, std::hypot(w, h));
   canvas.draw_line(position, direction, BLACK_C, 2.0f);
 
   if (player_sprite.is_valid()) {
-    godot::Vector2 sprite_pos(position.x - static_cast<float>(my_size),
-                              position.y - static_cast<float>(my_size));
+    Vector2 sprite_pos(position.x - static_cast<float>(my_size),
+                       position.y - static_cast<float>(my_size));
     canvas.draw_texture(player_sprite, sprite_pos, WHITE_C);
   } else {
     canvas.draw_circle(position, static_cast<float>(my_size), SKIN_COLORS[2]);
   }
 
   if (Gun.is_valid()) {
-    const godot::Texture2D &gun_tex = *Gun.ptr();
-    godot::Vector2 origin_offset(-static_cast<float>(gun_tex.get_width()) / 2.0f,
-                                 -static_cast<float>(gun_tex.get_height()) / 2.0f);
-    canvas.draw_set_transform(sight, godot::Math::deg_to_rad(angle),
-                              godot::Vector2(1.0f, 1.0f));
+    const Texture2D &gun_tex = *Gun.ptr();
+    Vector2 origin_offset(-static_cast<float>(gun_tex.get_width()) / 2.0f,
+                          -static_cast<float>(gun_tex.get_height()) / 2.0f);
+    canvas.draw_set_transform(sight, Math::deg_to_rad(angle),
+                              Vector2(1.0f, 1.0f));
     canvas.draw_texture(Gun, origin_offset, WHITE_C);
-    canvas.draw_set_transform(godot::Vector2(0.0f, 0.0f), 0.0f,
-                              godot::Vector2(1.0f, 1.0f));
+    canvas.draw_set_transform(Vector2(0.0f, 0.0f), 0.0f,
+                              Vector2(1.0f, 1.0f));
   }
 }
 
@@ -308,8 +309,8 @@ void Character::handle_input(float dt) {
   }
 }
 
-SFX::SFX(const godot::Ref<godot::AudioStream> &s,
-         godot::AudioStreamPlayer *node, float del, float len) {
+SFX::SFX(const Ref<AudioStream> &s, AudioStreamPlayer *node, float del,
+         float len) {
   soundtrack = s;
   player_node = node;
   delay = del;
@@ -320,7 +321,7 @@ SFX::SFX(const godot::Ref<godot::AudioStream> &s,
   pitch = 1.0f;
 
   if (player_node != nullptr && soundtrack.is_valid()) {
-    godot::AudioStreamPlayer &audio_player = *player_node;
+    AudioStreamPlayer &audio_player = *player_node;
     audio_player.set_stream(soundtrack);
   }
 }
@@ -333,7 +334,7 @@ void SFX::update(float frame) {
 void SFX::change_pitch() {
   pitch = static_cast<float>(get_random_value(95, 105)) / 100.0f;
   if (player_node != nullptr) {
-    godot::AudioStreamPlayer &audio_player = *player_node;
+    AudioStreamPlayer &audio_player = *player_node;
     audio_player.set_pitch_scale(pitch);
   }
 }
@@ -341,7 +342,7 @@ void SFX::change_pitch() {
 void SFX::play_sfx() {
   if (timer.ready()) {
     if (player_node != nullptr && soundtrack.is_valid()) {
-      godot::AudioStreamPlayer &audio_player = *player_node;
+      AudioStreamPlayer &audio_player = *player_node;
       audio_player.play();
     }
     timer.reset();
@@ -352,7 +353,7 @@ void SFX::stop(float max_time) {
   if (player_node == nullptr) {
     return;
   }
-  godot::AudioStreamPlayer &audio_player = *player_node;
+  AudioStreamPlayer &audio_player = *player_node;
 
   if (max_time > 0.0f && timer.time >= max_time && audio_player.is_playing()) {
     audio_player.stop();

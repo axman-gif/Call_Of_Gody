@@ -48,11 +48,11 @@
 	{
 		"name" : "godot-cpp"
 	},
-	"id" : "generate_bindings::@0ac846141f15d8926455",
+	"id" : "generate_bindings::@8acf0a31d63a146c9006",
 	"name" : "generate_bindings",
 	"paths" : 
 	{
-		"build" : "_deps/godot-cpp-build",
+		"build" : "godot-cpp-build",
 		"source" : "build/_deps/godot-cpp-src"
 	},
 	"sourceGroups" : 
@@ -78,13 +78,13 @@
 		{
 			"backtrace" : 3,
 			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-build/CMakeFiles/generate_bindings",
+			"path" : "build/godot-cpp-build/CMakeFiles/generate_bindings",
 			"sourceGroupIndex" : 0
 		},
 		{
 			"backtrace" : 0,
 			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-build/CMakeFiles/generate_bindings.rule",
+			"path" : "build/godot-cpp-build/CMakeFiles/generate_bindings.rule",
 			"sourceGroupIndex" : 1
 		},
 		{

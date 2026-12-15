@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Call Of Gody — Parallelize &amp; EntityManager Full Code Comparison</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #161b22;
+      --panel-2: #1c222d;
+      --border: #2d3646;
+      --text: #e6edf3;
+      --muted: #9aa7b8;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --purple: #bc8cff;
+      --cyan: #56d4dd;
+      --code-bg: #0b0e14;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(180deg, #161d29 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 26px 24px 18px;
+    }
+
+    .container {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 14px;
+      font-size: 0.96rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .badge.green {
+      border-color: rgba(63, 185, 80, 0.45);
+      color: #7ee787;
+      background: rgba(63, 185, 80, 0.1);
+    }
+
+    .badge.blue {
+      border-color: rgba(88, 166, 255, 0.45);
+      color: #79c0ff;
+      background: rgba(88, 166, 255, 0.1);
+    }
+
+    .badge.yellow {
+      border-color: rgba(210, 153, 34, 0.45);
+      color: #f2cc60;
+      background: rgba(210, 153, 34, 0.1);
+    }
+
+    .badge.red {
+      border-color: rgba(248, 81, 73, 0.45);
+      color: #ffa198;
+      background: rgba(248, 81, 73, 0.1);
+    }
+
+    .badge.purple {
+      border-color: rgba(188, 140, 255, 0.45);
+      color: #d2a8ff;
+      background: rgba(188, 140, 255, 0.1);
+    }
+
+    .badge.cyan {
+      border-color: rgba(86, 212, 221, 0.45);
+      color: #7ce8f0;
+      background: rgba(86, 212, 221, 0.1);
+    }
+
+    .controls-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 23, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: var(--panel-2);
+    }
+
+    button.active {
+      background: rgba(88, 166, 255, 0.18);
+      border-color: var(--accent);
+      color: #a5d6ff;
+    }
+
+    select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .section {
+      margin-top: 26px;
+    }
+
+    .section-title {
+      font-size: 1.22rem;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card.highlight-em {
+      border-color: rgba(86, 212, 221, 0.45);
+    }
+
+    .card-header {
+      padding: 15px 18px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .triple-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .single-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1280px) {
+      .triple-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .file-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      margin-bottom: 8px;
+    }
+
+    .file-tab-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      border-radius: 6px;
+    }
+
+    .file-block {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--code-bg);
+    }
+
+    .file-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: #131820;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.8rem;
+      color: #a5d6ff;
+    }
+
+    .copy-btn {
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 13px 15px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #e6edf3;
+      tab-size: 2;
+    }
+
+    .kw {
+      color: #ff7b72;
+    }
+
+    .ty {
+      color: #79c0ff;
+    }
+
+    .cm {
+      color: #8b949e;
+      font-style: italic;
+    }
+
+    .str {
+      color: #a5d6ff;
+    }
+
+    .num {
+      color: #79c0ff;
+    }
+
+    .mac {
+      color: #ffa657;
+      font-weight: 600;
+    }
+
+    .pros-cons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .pros-cons {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 0.88rem;
+    }
+
+    .box.pro {
+      border-color: rgba(63, 185, 80, 0.35);
+      background: rgba(63, 185, 80, 0.06);
+    }
+
+    .box.con {
+      border-color: rgba(248, 81, 73, 0.35);
+      background: rgba(248, 81, 73, 0.06);
+    }
+
+    .box.info {
+      border-color: rgba(88, 166, 255, 0.35);
+      background: rgba(88, 166, 255, 0.06);
+    }
+
+    .box.warn {
+      border-color: rgba(210, 153, 34, 0.4);
+      background: rgba(210, 153, 34, 0.08);
+    }
+
+    .box h4 {
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .box.pro h4 {
+      color: #7ee787;
+    }
+
+    .box.con h4 {
+      color: #ffa198;
+    }
+
+    .box.info h4 {
+      color: #79c0ff;
+    }
+
+    .box.warn h4 {
+      color: #f2cc60;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      background: var(--panel);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-2);
+      font-weight: 700;
+      color: #a5d6ff;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: none;
+    }
+
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: rgba(110, 118, 129, 0.22);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.86em;
+      color: #e6edf3;
+    }
+
+    .compare-pickers {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .compare-pickers.visible {
+      display: flex;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .toggle-pill button {
+      border: none;
+      border-radius: 0;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    .toggle-pill button+button {
+      border-left: 1px solid var(--border);
+    }
+
+    .before-after {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .before-after {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container" style="padding-bottom: 0;">
+      <h1>Call Of Gody — Full Code Comparison: <code>EntityManager</code> &amp; <code>WorkerThreadPool</code></h1>
+      <p class="subtitle">
+        Every file (<span class="inline-code">utils.hpp</span>, <span class="inline-code">utils.cpp</span>,
+        <span class="inline-code">entity_manager.hpp</span>, <span class="inline-code">entity_manager.cpp</span>,
+        and <span class="inline-code">arena.cpp</span>) shown in full — calibrated to <strong>CallOfRay</strong> syntax
+        with
+        <span class="inline-code">using namespace godot;</span> and <strong>zero <span class="inline-code">-&gt;</span>
+          arrow operators</strong>.
+      </p>
+      <div class="badges">
+        <span class="badge green">Zero -&gt; Arrows (100% Dot . Syntax)</span>
+        <span class="badge blue">WorkerThreadPool: -1 (All Cores), true (High Priority)</span>
+        <span class="badge cyan">NEW: EntityManager Styles A, B &amp; C</span>
+        <span class="badge purple">NEW: Ultra-Simple std::function + PARALLEL_CALL</span>
+        <span class="badge yellow">using namespace godot; Everywhere</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="tab-group">
+      <span style="color: var(--muted); font-size: 0.83rem; font-weight: 600;">View:</span>
+      <button id="btn-compare" class="active" onclick="setMode('compare')">Side-by-Side Compare (Pick Any 2)</button>
+      <button id="btn-em" onclick="setMode('em')">EntityManager Only (A / B / C)</button>
+      <button id="btn-standalone" onclick="setMode('standalone')">Standalone Parallelize (1 – 5)</button>
+      <button id="btn-all" onclick="setMode('all')">Show All 8</button>
+    </div>
+
+    <div class="tab-group">
+      <span style="color: var(--muted); font-size: 0.83rem; font-weight: 600;">Engine Internals:</span>
+      <div class="toggle-pill">
+        <button id="btn-chunked" class="active" onclick="setChunkMode(true)">Auto-Chunked (min_batch=64)</button>
+        <button id="btn-direct" onclick="setChunkMode(false)">Direct 1-by-1 (Shortest)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Arena Before vs After with EntityManager -->
+    <div class="section">
+      <h2 class="section-title">0. The Big Picture: How <span class="inline-code">EntityManager</span> Changes <span
+          class="inline-code">src/arena.cpp</span></h2>
+      <div class="before-after">
+        <div class="file-block" style="margin-top: 0;">
+          <div class="file-header" style="color: #ffa198;">
+            <span>BEFORE: Current src/arena.cpp (_process + _draw) — ~115 lines of loose vector loops</span>
+          </div>
+          <pre><code data-lang="cpp">// Loose globals scattered across entities.hpp:
+// enemies, active_bullets, active_ammo
+
+for (auto &amp;zombie : enemies) {
+  zombie.chasing(player.position, frame);
+}
+
+// 50 lines of nested bullet vs closest-zombie search,
+// damage, ammo drops, and erase loops...
+for (size_t i = 0; i &lt; active_bullets.size();) {
+  // ... find closest enemy, seek/move, collision, erase ...
+}
+
+// 15 lines of ammo seek + pickup + swap-and-pop...
+for (size_t a = 0; a &lt; active_ammo.size();) {
+  // ...
+}
+
+// Inside _draw():
+for (const auto &amp;ammo : active_ammo) ammo.draw(*this);
+for (const auto &amp;bullet : active_bullets) bullet.draw(*this);
+for (const auto &amp;zombie : enemies) zombie.draw(*this);</code></pre>
+        </div>
+
+        <div class="file-block" style="margin-top: 0; border-color: rgba(63,185,80,0.45);">
+          <div class="file-header" style="color: #7ee787;">
+            <span>AFTER: With EntityManager (world) in src/arena.cpp — 4 clean lines!</span>
+          </div>
+          <pre><code data-lang="cpp">// Inside CallOfGodyArena::_process(double delta):
+world.update_enemies(player.position, frame); // Parallel on ALL cores!
+world.update_bullets(dt);                     // 2-phase Parallel + Apply!
+world.update_dropped(player, dt);             // Parallel seek + pickup!
+
+// Inside CallOfGodyArena::_draw():
+world.draw_all(*this);
+
+// HUD closest zombie check:
+if (!world.enemies.empty()) {
+  float closest_dist = world.closest_enemy_distance(player.position);
+  // draw text...
+}
+
+// On RESET or cleanup():
+world.clear();</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Side-by-Side Full Code Comparison -->
+    <div class="section">
+      <h2 class="section-title">1. Full Code Inspector — Every <span class="inline-code">.hpp</span> and <span
+          class="inline-code">.cpp</span> File</h2>
+
+      <div id="compare-pickers" class="compare-pickers visible">
+        <strong>Left Panel:</strong>
+        <select id="select-left" onchange="renderOptions()">
+          <optgroup label="EntityManager Pattern (Recommended to compare!)">
+            <option value="emA" selected>EM Style A — EntityManager + this-pointer Workers (Zero
+              Templates/Lambdas/Macros!)</option>
+            <option value="emB">EM Style B — EntityManager + std::function parallelize_index (1-line utils.hpp)</option>
+            <option value="emC">EM Style C — EntityManager + std::function + PARALLEL_CALL Macro (1-line methods)
+            </option>
+          </optgroup>
+          <optgroup label="Standalone Parallelize (No EntityManager)">
+            <option value="opt5">Option 5 — Ultra-Simple: std::function + PARALLEL_CALL Macro</option>
+            <option value="opt1">Option 1 — Template parallelize(vec, &amp;Class::method, args...)</option>
+            <option value="opt2">Option 2 — PARALLEL_FOR(item, vec) { ... }; Macro</option>
+            <option value="opt3">Option 3 — Template parallelize_index(count, [&amp;](int i) { ... })</option>
+            <option value="opt4">Option 4 — Raw WorkerThreadPool (Manual Job Struct per Loop)</option>
+          </optgroup>
+        </select>
+
+        <strong style="margin-left: 10px;">Right Panel:</strong>
+        <select id="select-right" onchange="renderOptions()">
+          <optgroup label="EntityManager Pattern (Recommended to compare!)">
+            <option value="emA">EM Style A — EntityManager + this-pointer Workers (Zero Templates/Lambdas/Macros!)
+            </option>
+            <option value="emB">EM Style B — EntityManager + std::function parallelize_index (1-line utils.hpp)</option>
+            <option value="emC" selected>EM Style C — EntityManager + std::function + PARALLEL_CALL Macro (1-line
+              methods)</option>
+          </optgroup>
+          <optgroup label="Standalone Parallelize (No EntityManager)">
+            <option value="opt5">Option 5 — Ultra-Simple: std::function + PARALLEL_CALL Macro</option>
+            <option value="opt1">Option 1 — Template parallelize(vec, &amp;Class::method, args...)</option>
+            <option value="opt2">Option 2 — PARALLEL_FOR(item, vec) { ... }; Macro</option>
+            <option value="opt3">Option 3 — Template parallelize_index(count, [&amp;](int i) { ... })</option>
+            <option value="opt4">Option 4 — Raw WorkerThreadPool (Manual Job Struct per Loop)</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div id="options-mount" class="split-grid"></div>
+    </div>
+
+    <!-- Master Comparison Table -->
+    <div class="section">
+      <h2 class="section-title">2. Full Tradeoffs Matrix (EntityManager vs. Standalone)</h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Templates?</th>
+              <th>Lambdas?</th>
+              <th>Macros?</th>
+              <th>Job Structs?</th>
+              <th>Lines in <span class="inline-code">utils.hpp</span></th>
+              <th>Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>EM Style A</strong> <span class="badge cyan">EntityManager + this</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td><span class="badge green">NO</span> (<span class="inline-code">this</span> IS the job!)</td>
+              <td><strong>2 lines</strong></td>
+              <td><strong>100% CallOfRay C++</strong> — zero advanced syntax anywhere!</td>
+            </tr>
+            <tr>
+              <td><strong>EM Style B</strong> <span class="badge cyan">EntityManager + std::function</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td>Inside EM only</td>
+              <td><span class="badge green">NO</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td><strong>1 line</strong></td>
+              <td>Clean modern C++17, zero macros, reusable on ANY vector anywhere.</td>
+            </tr>
+            <tr>
+              <td><strong>EM Style C</strong> <span class="badge cyan">EntityManager + PARALLEL_CALL</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td>Hidden by macro</td>
+              <td>1 tiny macro</td>
+              <td><span class="badge green">NO</span></td>
+              <td><strong>4 lines</strong></td>
+              <td>Shortest 1-line method calls inside EM + anywhere else you want.</td>
+            </tr>
+            <tr>
+              <td><strong>Option 5</strong> (Ultra-Simple Standalone)</td>
+              <td><span class="badge green">NO</span></td>
+              <td>Hidden by macro</td>
+              <td>1 tiny macro</td>
+              <td><span class="badge green">NO</span></td>
+              <td><strong>4 lines</strong></td>
+              <td>Keeping loose vectors in <span class="inline-code">arena.cpp</span> with shortest possible code.</td>
+            </tr>
+            <tr>
+              <td><strong>Option 1</strong> (<span class="inline-code">parallelize(vec, &amp;C::fn)</span>)</td>
+              <td>In <span class="inline-code">utils.hpp</span></td>
+              <td>Optional</td>
+              <td><span class="badge green">NO</span></td>
+              <td>Hidden</td>
+              <td>~35 lines</td>
+              <td>Pure C++ (no macros), max inlining, zero <span class="inline-code">std::function</span> overhead.</td>
+            </tr>
+            <tr>
+              <td><strong>Option 2</strong> (<span class="inline-code">PARALLEL_FOR</span>)</td>
+              <td>In <span class="inline-code">utils.hpp</span></td>
+              <td>Hidden</td>
+              <td>Yes (<span class="inline-code">};</span>)</td>
+              <td>Hidden</td>
+              <td>~60 lines</td>
+              <td>Making loops look like <span class="inline-code">for (auto &amp;x : vec)</span> directly in <span
+                  class="inline-code">arena.cpp</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Option 3</strong> (<span class="inline-code">parallelize_index</span> template)</td>
+              <td>In <span class="inline-code">utils.hpp</span></td>
+              <td>At call site</td>
+              <td><span class="badge green">NO</span></td>
+              <td>Hidden</td>
+              <td>~25 lines</td>
+              <td>Fastest zero-overhead lambdas for multi-array index loops.</td>
+            </tr>
+            <tr>
+              <td><strong>Option 4</strong> (Raw <span class="inline-code">run_worker_group</span>)</td>
+              <td><span class="badge green">NO</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td><span class="badge green">NO</span></td>
+              <td><strong>1 per loop</strong></td>
+              <td><strong>2 lines</strong></td>
+              <td>Learning raw Godot API without <span class="inline-code">EntityManager</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Thread Safety Box -->
+    <div class="section">
+      <div class="split-grid">
+        <div class="box info">
+          <h4>Why EntityManager + 2-Phase Bullets Is Huge</h4>
+          <ul>
+            <li>Your slowest loop is <strong>every bullet scanning every enemy</strong> (<span
+                class="inline-code">O(bullets &times; enemies)</span>).</li>
+            <li>With <strong>2-phase update</strong> inside <span
+                class="inline-code">EntityManager::update_bullets(dt)</span>:
+              <br><strong>Phase 1 (Parallel on ALL CPU cores)</strong>: Each bullet <span class="inline-code">i</span>
+              finds its closest zombie index into <span class="inline-code">bullet_targets[i]</span> and moves/seeks.
+              Zero shared writes!
+              <br><strong>Phase 2 (Fast single-thread)</strong>: Applies damage, spawns ammo into <span
+                class="inline-code">dropped_objects</span>, sets <span class="inline-code">plays["death"] = true</span>,
+              and removes dead bullets/zombies safely.
+            </li>
+          </ul>
+        </div>
+        <div class="box warn">
+          <h4>Golden Thread-Safety Rules (Applies to ALL 8 Options)</h4>
+          <ul>
+            <li><strong style="color:#7ee787;">SAFE on worker threads:</strong> Reading <span
+                class="inline-code">player.position</span>, <span class="inline-code">frame</span>, <span
+                class="inline-code">dt</span>, <span class="inline-code">enemies[j].position</span>, and writing ONLY to
+              slot <span class="inline-code">[i]</span> (<span class="inline-code">enemies[i]</span>, <span
+                class="inline-code">bullets[i]</span>, <span class="inline-code">dropped_objects[i]</span>, <span
+                class="inline-code">bullet_targets[i]</span>).</li>
+            <li><strong style="color:#ffa198;">NEVER on worker threads:</strong> <span
+                class="inline-code">push_back</span>, <span class="inline-code">erase</span>, <span
+                class="inline-code">pop_back</span>, <span class="inline-code">canvas.draw_*</span>, <span
+                class="inline-code">get_random_value</span>, or mutating shared variables (<span
+                class="inline-code">player.mag</span>, <span class="inline-code">plays[...]</span>, <span
+                class="inline-code">enemies[target].life</span>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentMode = 'compare'; // 'compare' | 'em' | 'standalone' | 'all'
+    let useChunked = true;
+
+    // --- Shared C++ builders ---
+    function getRawWorkerCpp() {
+      if (useChunked) {
+        return `#include "utils.hpp"
+#include <godot_cpp/classes/worker_thread_pool.hpp>
+#include <algorithm>
+
+using namespace godot;
+
+struct ChunkDispatch {
+  WorkerFunc element_fn;
+  void *userdata;
+  int total;
+  int chunk_size;
+
+  static void run_chunk(void *chunk_data, uint32_t chunk_idx) {
+    ChunkDispatch &c = *static_cast<ChunkDispatch *>(chunk_data);
+    int start = static_cast<int>(chunk_idx) * c.chunk_size;
+    int end = std::min(start + c.chunk_size, c.total);
+    for (int i = start; i < end; i++) {
+      c.element_fn(c.userdata, static_cast<uint32_t>(i));
+    }
+  }
+};
+
+void run_worker_group(WorkerFunc worker_fn, void *userdata, int count) {
+  if (count <= 0) {
+    return;
+  }
+
+  WorkerThreadPool *pool_ptr = WorkerThreadPool::get_singleton();
+  if (pool_ptr == nullptr || count < 64) {
+    for (int i = 0; i < count; i++) {
+      worker_fn(userdata, static_cast<uint32_t>(i));
+    }
+    return;
+  }
+
+  int chunk_size = std::max(1, count / 64);
+  int num_chunks = (count + chunk_size - 1) / chunk_size;
+  ChunkDispatch dispatch = {worker_fn, userdata, count, chunk_size};
+
+  WorkerThreadPool &pool = *pool_ptr;
+  WorkerThreadPool::GroupID id = pool.add_native_group_task(
+      &ChunkDispatch::run_chunk, &dispatch, num_chunks, -1, true);
+  pool.wait_for_group_task_completion(id);
+}`;
+      } else {
+        return `#include "utils.hpp"
+#include <godot_cpp/classes/worker_thread_pool.hpp>
+
+using namespace godot;
+
+void run_worker_group(WorkerFunc worker_fn, void *userdata, int count) {
+  if (count <= 0) {
+    return;
+  }
+
+  WorkerThreadPool *pool_ptr = WorkerThreadPool::get_singleton();
+  if (pool_ptr == nullptr) {
+    for (int i = 0; i < count; i++) {
+      worker_fn(userdata, static_cast<uint32_t>(i));
+    }
+    return;
+  }
+
+  WorkerThreadPool &pool = *pool_ptr;
+  WorkerThreadPool::GroupID id =
+      pool.add_native_group_task(worker_fn, userdata, count, -1, true);
+  pool.wait_for_group_task_completion(id);
+}`;
+      }
+    }
+
+    function getStdFuncCpp() {
+      if (useChunked) {
+        return `#include "utils.hpp"
+#include <godot_cpp/classes/worker_thread_pool.hpp>
+#include <algorithm>
+
+using namespace godot;
+
+struct TaskChunk {
+  std::function<void(int)> *task;
+  int total;
+  int chunk_size;
+
+  static void run_chunk(void *userdata, uint32_t chunk_idx) {
+    TaskChunk &c = *static_cast<TaskChunk *>(userdata);
+    std::function<void(int)> &fn = *c.task;
+    int start = static_cast<int>(chunk_idx) * c.chunk_size;
+    int end = std::min(start + c.chunk_size, c.total);
+    for (int i = start; i < end; i++) {
+      fn(i);
+    }
+  }
+};
+
+void parallelize_index(size_t count, std::function<void(int)> task) {
+  int total = static_cast<int>(count);
+  if (total <= 0) {
+    return;
+  }
+
+  WorkerThreadPool *pool_ptr = WorkerThreadPool::get_singleton();
+  if (pool_ptr == nullptr || total < 64) {
+    for (int i = 0; i < total; i++) {
+      task(i);
+    }
+    return;
+  }
+
+  int chunk_size = std::max(1, total / 64);
+  int num_chunks = (total + chunk_size - 1) / chunk_size;
+  TaskChunk chunk = {&task, total, chunk_size};
+
+  WorkerThreadPool &pool = *pool_ptr;
+  WorkerThreadPool::GroupID id = pool.add_native_group_task(
+      &TaskChunk::run_chunk, &chunk, num_chunks, -1, true);
+  pool.wait_for_group_task_completion(id);
+}`;
+      } else {
+        return `#include "utils.hpp"
+#include <godot_cpp/classes/worker_thread_pool.hpp>
+
+using namespace godot;
+
+static void run_task_item(void *userdata, uint32_t i) {
+  std::function<void(int)> &task =
+      *static_cast<std::function<void(int)> *>(userdata);
+  task(static_cast<int>(i));
+}
+
+void parallelize_index(size_t count, std::function<void(int)> task) {
+  int total = static_cast<int>(count);
+  if (total <= 0) {
+    return;
+  }
+
+  WorkerThreadPool *pool_ptr = WorkerThreadPool::get_singleton();
+  if (pool_ptr == nullptr) {
+    for (int i = 0; i < total; i++) {
+      task(i);
+    }
+    return;
+  }
+
+  WorkerThreadPool &pool = *pool_ptr;
+  WorkerThreadPool::GroupID id =
+      pool.add_native_group_task(run_task_item, &task, total, -1, true);
+  pool.wait_for_group_task_completion(id);
+}`;
+      }
+    }
+
+    function getTemplateEngineHpp() {
+      if (useChunked) {
+        return `template <typename Func>
+void parallelize_index(size_t count, Func fn, int min_batch = 64) {
+  int total = static_cast<int>(count);
+  if (total <= 0) {
+    return;
+  }
+
+  if (total < min_batch) {
+    for (int i = 0; i < total; i++) {
+      fn(i);
+    }
+    return;
+  }
+
+  int chunk_size = std::max(1, total / 64);
+  int num_chunks = (total + chunk_size - 1) / chunk_size;
+
+  struct ChunkJob {
+    Func *func;
+    int total;
+    int chunk_size;
+
+    static void run(void *userdata, uint32_t chunk_idx) {
+      ChunkJob &job = *static_cast<ChunkJob *>(userdata);
+      Func &callback = *job.func;
+      int start = static_cast<int>(chunk_idx) * job.chunk_size;
+      int end = std::min(start + job.chunk_size, job.total);
+      for (int i = start; i < end; i++) {
+        callback(i);
+      }
+    }
+  };
+
+  ChunkJob job = {&fn, total, chunk_size};
+  run_worker_group(&ChunkJob::run, &job, num_chunks);
+}`;
+      } else {
+        return `template <typename Func>
+void parallelize_index(size_t count, Func fn) {
+  int total = static_cast<int>(count);
+  if (total <= 0) {
+    return;
+  }
+
+  struct IndexJob {
+    Func *func;
+
+    static void run(void *userdata, uint32_t i) {
+      IndexJob &job = *static_cast<IndexJob *>(userdata);
+      Func &callback = *job.func;
+      callback(static_cast<int>(i));
+    }
+  };
+
+  IndexJob job = {&fn};
+  run_worker_group(&IndexJob::run, &job, total);
+}`;
+      }
+    }
+
+    const EM_ARENA_CPP = `// Inside CallOfGodyArena::_ready():
+world.clear();
+world.spawn_enemies(starting_zombies);
+
+// Inside CallOfGodyArena::_process(double delta):
+world.update_enemies(player.position, frame); // Parallel on ALL cores!
+world.update_bullets(dt);                     // 2-phase Parallel + Apply!
+world.update_dropped(player, dt);             // Parallel seek + pickup!
+
+// Inside CallOfGodyArena::_draw():
+world.draw_all(*this);
+
+if (!world.enemies.empty()) {
+  float closest = world.closest_enemy_distance(player.position);
+  // draw "Stay away! closest zombie: %d"
+}
+
+// Inside CallOfGodyArena::cleanup():
+world.clear();`;
+
+    const EM_BULLET_PHASE2 = `  // Phase 2 (Fast sequential on main thread): apply hits, drops & removals
+  for (size_t i = 0; i < bullets.size();) {
+    Bullet &b = bullets[i];
+    bool remove_bullet = out_of_range(b.position, WIDTH, HEIGHT);
+
+    if (!remove_bullet && !enemies.empty()) {
+      int target = bullet_targets[i];
+      if (target >= 0 && target < static_cast<int>(enemies.size())) {
+        Enemy &z = enemies[target];
+        if (b.collision(z.size_r, z.position)) {
+          z.life -= b.damage;
+          remove_bullet = true;
+          if (z.life <= 0) {
+            plays["death"] = true;
+            if (happened(z.drop_chance)) {
+              dropped_objects.push_back(Ammo(z.position, "rifle"));
+            }
+            std::swap(enemies[target], enemies.back());
+            enemies.pop_back();
+          }
+        }
+      }
+    }
+
+    if (remove_bullet) {
+      std::swap(bullets[i], bullets.back());
+      bullets.pop_back();
+      std::swap(bullet_targets[i], bullet_targets.back());
+      bullet_targets.pop_back();
+    } else {
+      i += 1;
+    }
+  }`;
+
+    const EM_COMMON_METHODS = `void EntityManager::spawn_enemies(int count) {
+  for (int n = 0; n < count; n++) {
+    enemies.push_back(Enemy(random_sprite()));
+  }
+}
+
+void EntityManager::draw_all(Node2D &canvas) const {
+  for (const auto &item : dropped_objects) {
+    item.draw(canvas);
+  }
+  for (const auto &bullet : bullets) {
+    bullet.draw(canvas);
+  }
+  for (const auto &zombie : enemies) {
+    zombie.draw(canvas);
+  }
+}
+
+float EntityManager::closest_enemy_distance(Vector2 pos) const {
+  float closest = std::hypot(WIDTH, HEIGHT);
+  for (const auto &z : enemies) {
+    float d = two_points_distance(z.position, pos);
+    if (d < closest) {
+      closest = d;
+    }
+  }
+  return closest;
+}
+
+void EntityManager::clear() {
+  enemies.clear();
+  bullets.clear();
+  dropped_objects.clear();
+  bullet_targets.clear();
+}`;
+
+    function getOptionsData() {
+      const rawCpp = getRawWorkerCpp();
+      const fnCpp = getStdFuncCpp();
+      const tmplHpp = getTemplateEngineHpp();
+
+      return {
+        emA: {
+          isEM: true,
+          title: "EM Style A: EntityManager + this-Pointer Workers",
+          badge: { text: "ZERO Templates / Lambdas / Macros!", cls: "cyan" },
+          summary: "100% CallOfRay C++! Because EntityManager already owns all vectors + frame parameters, `this` IS the userdata — eliminating every single Job struct, template, lambda, and macro!",
+          newSyntax: "Only `static void worker(void *userdata, uint32_t i)` + `EntityManager &mgr = *static_cast<EntityManager *>(userdata);`. Zero templates, zero lambdas, zero macros!",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <cstdint>
+
+using namespace godot;
+
+// Clean alias so you never type ugly function-pointer syntax twice
+using WorkerFunc = void (*)(void *, uint32_t);
+
+// Implemented in src/utils.cpp (WorkerThreadPool: -1 cores, true priority)
+void run_worker_group(WorkerFunc worker_fn, void *userdata, int count);`
+            },
+            {
+              name: "src/utils.cpp",
+              code: rawCpp
+            },
+            {
+              name: "include/entity_manager.hpp",
+              code: `#pragma once
+
+#include "entities.hpp"
+#include <vector>
+
+using namespace godot;
+
+class EntityManager {
+public:
+  // --- Main Entity Vectors ---
+  std::vector<Enemy> enemies;
+  std::vector<Bullet> bullets;
+  std::vector<Ammo> dropped_objects; // ammo boxes, future pickups
+
+  void spawn_enemies(int count);
+  void update_enemies(Vector2 player_pos, float frame);
+  void update_bullets(float dt);
+  void update_dropped(Character &player, float dt);
+  void draw_all(Node2D &canvas) const;
+  float closest_enemy_distance(Vector2 pos) const;
+  void clear();
+
+private:
+  // Scratch data read by worker threads during a frame (zero Job structs!)
+  Vector2 frame_player_pos;
+  float frame_ms = 0.0f;
+  float frame_dt = 0.0f;
+  int frame_magnet = 100;
+  std::vector<int> bullet_targets;
+
+  // Worker callbacks (userdata is ALWAYS 'this'!)
+  static void enemies_worker(void *userdata, uint32_t i);
+  static void bullets_worker(void *userdata, uint32_t i);
+  static void dropped_worker(void *userdata, uint32_t i);
+};
+
+extern EntityManager world;`
+            },
+            {
+              name: "src/entity_manager.cpp",
+              code: `#include "entity_manager.hpp"
+#include "settings.hpp"
+#include "utils.hpp"
+#include <cmath>
+#include <utility>
+
+using namespace godot;
+
+EntityManager world;
+
+// --- 1. Enemies (Parallel on ALL cores) ---
+void EntityManager::enemies_worker(void *userdata, uint32_t i) {
+  EntityManager &mgr = *static_cast<EntityManager *>(userdata);
+  mgr.enemies[i].chasing(mgr.frame_player_pos, mgr.frame_ms);
+}
+
+void EntityManager::update_enemies(Vector2 player_pos, float frame) {
+  frame_player_pos = player_pos;
+  frame_ms = frame;
+  run_worker_group(enemies_worker, this, static_cast<int>(enemies.size()));
+}
+
+// --- 2. Bullets (Phase 1 Parallel closest-zombie + move/seek, Phase 2 Apply) ---
+void EntityManager::bullets_worker(void *userdata, uint32_t i) {
+  EntityManager &mgr = *static_cast<EntityManager *>(userdata);
+  Bullet &b = mgr.bullets[i];
+
+  if (out_of_range(b.position, WIDTH, HEIGHT)) {
+    mgr.bullet_targets[i] = -1;
+    return;
+  }
+  if (mgr.enemies.empty()) {
+    b.move(mgr.frame_dt);
+    mgr.bullet_targets[i] = -1;
+    return;
+  }
+
+  // Find closest zombie (read-only on mgr.enemies -> 100% thread-safe!)
+  size_t closest_idx = 0;
+  float closest = two_points_distance(b.position, mgr.enemies[0].position);
+  for (size_t j = 1; j < mgr.enemies.size(); j++) {
+    float d = two_points_distance(b.position, mgr.enemies[j].position);
+    if (d < closest) {
+      closest = d;
+      closest_idx = j;
+    }
+  }
+
+  mgr.bullet_targets[i] = static_cast<int>(closest_idx);
+  if (b.seeking) {
+    b.seek(mgr.frame_dt, mgr.enemies[closest_idx].position);
+  } else {
+    b.move(mgr.frame_dt);
+  }
+}
+
+void EntityManager::update_bullets(float dt) {
+  frame_dt = dt;
+  bullet_targets.assign(bullets.size(), -1);
+
+  // Phase 1: Parallel on ALL cores!
+  run_worker_group(bullets_worker, this, static_cast<int>(bullets.size()));
+
+${EM_BULLET_PHASE2}
+}
+
+// --- 3. Dropped Objects (Parallel seek -> sequential pickup) ---
+void EntityManager::dropped_worker(void *userdata, uint32_t i) {
+  EntityManager &mgr = *static_cast<EntityManager *>(userdata);
+  mgr.dropped_objects[i].seek(mgr.frame_player_pos, mgr.frame_magnet,
+                              mgr.frame_dt);
+}
+
+void EntityManager::update_dropped(Character &player, float dt) {
+  frame_player_pos = player.position;
+  frame_magnet = player.magnet;
+  frame_dt = dt;
+
+  // Phase 1: Parallel magnetic pull on ALL cores
+  run_worker_group(dropped_worker, this,
+                   static_cast<int>(dropped_objects.size()));
+
+  // Phase 2: Fast sequential pickup & swap-and-pop
+  for (size_t a = 0; a < dropped_objects.size();) {
+    Ammo &ammo = dropped_objects[a];
+    if (ammo.collision(player.position, player.size)) {
+      player.mag += ammo.mag;
+      std::swap(dropped_objects[a], dropped_objects.back());
+      dropped_objects.pop_back();
+    } else {
+      a += 1;
+    }
+  }
+}
+
+${EM_COMMON_METHODS}`
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: EM_ARENA_CPP
+            }
+          ],
+          pros: [
+            "ZERO templates, ZERO lambdas, ZERO macros, ZERO Job structs in the entire codebase!",
+            "100% plain CallOfRay-level C++ you can read top-to-bottom.",
+            "arena.cpp shrinks to 4 clean 1-line calls.",
+            "Cleanly parallelizes bullets (your heaviest loop) with reusable bullet_targets buffer."
+          ],
+          cons: [
+            "Requires 1 small static worker method per parallelized vector inside EntityManager.",
+            "Stores temporary frame_player_pos/frame_dt fields on EntityManager (never call two update_* methods simultaneously from different threads)."
+          ]
+        },
+
+        emB: {
+          isEM: true,
+          title: "EM Style B: EntityManager + std::function parallelize_index",
+          badge: { text: "Cleanest Pure C++17", cls: "cyan" },
+          summary: "No static worker methods and no frame_* fields on EntityManager! `include/utils.hpp` is literally 1 line (`parallelize_index`), and every EntityManager method writes its parallel loop right inline.",
+          newSyntax: "Lambda `[&](int i) { ... }` inside `entity_manager.cpp`. Zero templates, zero macros, zero `void*` in headers!",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <cstddef>
+#include <functional>
+
+using namespace godot;
+
+// 1-line declaration! All WorkerThreadPool logic lives in src/utils.cpp
+void parallelize_index(size_t count, std::function<void(int)> task);`
+            },
+            {
+              name: "src/utils.cpp",
+              code: fnCpp
+            },
+            {
+              name: "include/entity_manager.hpp",
+              code: `#pragma once
+
+#include "entities.hpp"
+#include <vector>
+
+using namespace godot;
+
+class EntityManager {
+public:
+  // --- Main Entity Vectors ---
+  std::vector<Enemy> enemies;
+  std::vector<Bullet> bullets;
+  std::vector<Ammo> dropped_objects;
+
+  void spawn_enemies(int count);
+  void update_enemies(Vector2 player_pos, float frame);
+  void update_bullets(float dt);
+  void update_dropped(Character &player, float dt);
+  void draw_all(Node2D &canvas) const;
+  float closest_enemy_distance(Vector2 pos) const;
+  void clear();
+
+private:
+  // Only needs the reusable scratch buffer — ZERO worker functions or frame_* fields!
+  std::vector<int> bullet_targets;
+};
+
+extern EntityManager world;`
+            },
+            {
+              name: "src/entity_manager.cpp",
+              code: `#include "entity_manager.hpp"
+#include "settings.hpp"
+#include "utils.hpp"
+#include <cmath>
+#include <utility>
+
+using namespace godot;
+
+EntityManager world;
+
+// --- 1. Enemies ---
+void EntityManager::update_enemies(Vector2 player_pos, float frame) {
+  parallelize_index(enemies.size(), [&](int i) {
+    enemies[i].chasing(player_pos, frame);
+  });
+}
+
+// --- 2. Bullets (2-phase parallel closest-zombie + move/seek) ---
+void EntityManager::update_bullets(float dt) {
+  bullet_targets.assign(bullets.size(), -1);
+
+  // Phase 1: Parallel on ALL cores!
+  parallelize_index(bullets.size(), [&](int i) {
+    Bullet &b = bullets[i];
+    if (out_of_range(b.position, WIDTH, HEIGHT)) {
+      return;
+    }
+    if (enemies.empty()) {
+      b.move(dt);
+      return;
+    }
+
+    size_t closest_idx = 0;
+    float closest = two_points_distance(b.position, enemies[0].position);
+    for (size_t j = 1; j < enemies.size(); j++) {
+      float d = two_points_distance(b.position, enemies[j].position);
+      if (d < closest) {
+        closest = d;
+        closest_idx = j;
+      }
+    }
+
+    bullet_targets[i] = static_cast<int>(closest_idx);
+    if (b.seeking) {
+      b.seek(dt, enemies[closest_idx].position);
+    } else {
+      b.move(dt);
+    }
+  });
+
+${EM_BULLET_PHASE2}
+}
+
+// --- 3. Dropped Objects ---
+void EntityManager::update_dropped(Character &player, float dt) {
+  parallelize_index(dropped_objects.size(), [&](int i) {
+    dropped_objects[i].seek(player.position, player.magnet, dt);
+  });
+
+  for (size_t a = 0; a < dropped_objects.size();) {
+    Ammo &ammo = dropped_objects[a];
+    if (ammo.collision(player.position, player.size)) {
+      player.mag += ammo.mag;
+      std::swap(dropped_objects[a], dropped_objects.back());
+      dropped_objects.pop_back();
+    } else {
+      a += 1;
+    }
+  }
+}
+
+${EM_COMMON_METHODS}`
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: EM_ARENA_CPP
+            }
+          ],
+          pros: [
+            "include/utils.hpp is literally 1 line (zero templates, zero macros, zero void*).",
+            "include/entity_manager.hpp has ZERO private worker declarations or frame_* scratch fields!",
+            "Works for ANY future vector or C-array anywhere in your project.",
+            "Pure C++17 — clean compiler errors and perfect clangd autocomplete."
+          ],
+          cons: [
+            "Uses `[&](int i) { ... }` lambdas inside entity_manager.cpp.",
+            "Tiny ~1-2 ns std::function indirect call overhead per item (unnoticeable in practice)."
+          ]
+        },
+
+        emC: {
+          isEM: true,
+          title: "EM Style C: EntityManager + std::function + PARALLEL_CALL",
+          badge: { text: "Shortest Overall Code!", cls: "green" },
+          summary: "Everything from EM Style B, PLUS a 2-line `PARALLEL_CALL(list, method, args...)` macro so simple entity updates are literally 1 line with zero lambdas and zero `&Class::method`!",
+          newSyntax: "`PARALLEL_CALL(enemies, chasing, player_pos, frame);` for simple 1-line methods, and `parallelize_index(...)` for custom multi-line loops like 2-phase bullets.",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <cstddef>
+#include <functional>
+#include <iterator>
+
+using namespace godot;
+
+// All WorkerThreadPool logic lives in src/utils.cpp (zero templates!)
+void parallelize_index(size_t count, std::function<void(int)> task);
+
+// 1-line helper for any std::vector, std::array, or raw C-array T[N]
+#define PARALLEL_CALL(list, method, ...) \\
+  parallelize_index(std::size(list), [&](int _i) { (list)[_i].method(__VA_ARGS__); })`
+            },
+            {
+              name: "src/utils.cpp",
+              code: fnCpp
+            },
+            {
+              name: "include/entity_manager.hpp",
+              code: `#pragma once
+
+#include "entities.hpp"
+#include <vector>
+
+using namespace godot;
+
+class EntityManager {
+public:
+  // --- Main Entity Vectors ---
+  std::vector<Enemy> enemies;
+  std::vector<Bullet> bullets;
+  std::vector<Ammo> dropped_objects;
+
+  void spawn_enemies(int count);
+  void update_enemies(Vector2 player_pos, float frame);
+  void update_bullets(float dt);
+  void update_dropped(Character &player, float dt);
+  void draw_all(Node2D &canvas) const;
+  float closest_enemy_distance(Vector2 pos) const;
+  void clear();
+
+private:
+  std::vector<int> bullet_targets;
+};
+
+extern EntityManager world;`
+            },
+            {
+              name: "src/entity_manager.cpp",
+              code: `#include "entity_manager.hpp"
+#include "settings.hpp"
+#include "utils.hpp"
+#include <cmath>
+#include <utility>
+
+using namespace godot;
+
+EntityManager world;
+
+// --- 1. Enemies (Literally 1 line!) ---
+void EntityManager::update_enemies(Vector2 player_pos, float frame) {
+  PARALLEL_CALL(enemies, chasing, player_pos, frame);
+}
+
+// --- 2. Bullets (Uses parallelize_index for 2-phase closest-zombie logic) ---
+void EntityManager::update_bullets(float dt) {
+  bullet_targets.assign(bullets.size(), -1);
+
+  parallelize_index(bullets.size(), [&](int i) {
+    Bullet &b = bullets[i];
+    if (out_of_range(b.position, WIDTH, HEIGHT)) {
+      return;
+    }
+    if (enemies.empty()) {
+      b.move(dt);
+      return;
+    }
+
+    size_t closest_idx = 0;
+    float closest = two_points_distance(b.position, enemies[0].position);
+    for (size_t j = 1; j < enemies.size(); j++) {
+      float d = two_points_distance(b.position, enemies[j].position);
+      if (d < closest) {
+        closest = d;
+        closest_idx = j;
+      }
+    }
+
+    bullet_targets[i] = static_cast<int>(closest_idx);
+    if (b.seeking) {
+      b.seek(dt, enemies[closest_idx].position);
+    } else {
+      b.move(dt);
+    }
+  });
+
+${EM_BULLET_PHASE2}
+}
+
+// --- 3. Dropped Objects (1 line for parallel magnetic pull!) ---
+void EntityManager::update_dropped(Character &player, float dt) {
+  PARALLEL_CALL(dropped_objects, seek, player.position, player.magnet, dt);
+
+  for (size_t a = 0; a < dropped_objects.size();) {
+    Ammo &ammo = dropped_objects[a];
+    if (ammo.collision(player.position, player.size)) {
+      player.mag += ammo.mag;
+      std::swap(dropped_objects[a], dropped_objects.back());
+      dropped_objects.pop_back();
+    } else {
+      a += 1;
+    }
+  }
+}
+
+${EM_COMMON_METHODS}`
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: EM_ARENA_CPP
+            }
+          ],
+          pros: [
+            "Shortest code everywhere: utils.hpp is 4 lines, update_enemies is 1 line, arena.cpp is 4 lines!",
+            "Zero templates, zero `&Enemy::chasing`, zero trailing `};`, zero Job structs.",
+            "PARALLEL_CALL works on ANY vector, std::array, or raw C-array — even overloaded methods!",
+            "Still has parallelize_index(...) ready whenever you need custom multi-line logic."
+          ],
+          cons: [
+            "PARALLEL_CALL is a 2-line `#define` macro (slightly noisier error if you misspell a method name).",
+            "For 0-argument methods like `x.update()`, needs a 2nd 1-line macro `PARALLEL_CALL0(list, update)` in C++17."
+          ]
+        },
+
+        opt5: {
+          isEM: false,
+          title: "Option 5 (Standalone): Ultra-Simple std::function + PARALLEL_CALL",
+          badge: { text: "Simplest Without EntityManager", cls: "purple" },
+          summary: "Keeps your current loose global vectors (`enemies`, `active_bullets`, `active_ammo`) in `arena.cpp`, with zero templates in `utils.hpp` and 1-line `PARALLEL_CALL` calls!",
+          newSyntax: "`PARALLEL_CALL(enemies, chasing, player.position, frame);` — zero `&`, zero `Enemy::`, zero lambdas, zero `};`!",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <cstddef>
+#include <functional>
+#include <iterator>
+
+using namespace godot;
+
+void parallelize_index(size_t count, std::function<void(int)> task);
+
+#define PARALLEL_CALL(list, method, ...) \\
+  parallelize_index(std::size(list), [&](int _i) { (list)[_i].method(__VA_ARGS__); })`
+            },
+            {
+              name: "src/utils.cpp",
+              code: fnCpp
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: `// Direct 1-line parallel calls in _process(double delta):
+PARALLEL_CALL(enemies, chasing, player.position, frame);
+PARALLEL_CALL(active_ammo, seek, player.position, player.magnet, dt);
+PARALLEL_CALL(active_bullets, move, dt);
+
+// Works on raw C-arrays or std::array too:
+Enemy bosses[100];
+PARALLEL_CALL(bosses, chasing, player.position, frame);`
+            }
+          ],
+          pros: [
+            "Zero structural refactor — drops straight into your existing arena.cpp.",
+            "utils.hpp is only 4 lines (zero templates, zero void*).",
+            "Simplest possible 1-line call syntax in C++17."
+          ],
+          cons: [
+            "arena.cpp still holds ~100 lines of bullet/ammo/enemy loop logic.",
+            "Uses a small `#define` macro."
+          ]
+        },
+
+        opt1: {
+          isEM: false,
+          title: "Option 1 (Standalone): Template parallelize(vec, &Class::method, ...)",
+          badge: { text: "Pure C++ / Zero Macros", cls: "green" },
+          summary: "Calls entity methods directly in 1 line using C++17 `std::invoke` — zero macros, zero `std::function` overhead, works with methods, regular functions, AND lambdas.",
+          newSyntax: "`&Enemy::chasing` (pointer-to-member method syntax).",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <algorithm>
+#include <cstdint>
+#include <functional>
+#include <iterator>
+
+using namespace godot;
+
+using WorkerFunc = void (*)(void *, uint32_t);
+void run_worker_group(WorkerFunc worker_fn, void *userdata, int count);
+
+${tmplHpp}
+
+template <typename Container, typename Func, typename... Args>
+void parallelize(Container &items, Func fn, const Args &...args) {
+  parallelize_index(std::size(items), [&](int i) {
+    std::invoke(fn, items[i], args...);
+  });
+}`
+            },
+            {
+              name: "src/utils.cpp",
+              code: rawCpp
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: `parallelize(enemies, &Enemy::chasing, player.position, frame);
+parallelize(active_ammo, &Ammo::seek, player.position, player.magnet, dt);
+parallelize(active_bullets, &Bullet::move, dt);`
+            }
+          ],
+          pros: [
+            "Pure C++ (zero macros), maximum compiler inlining speed.",
+            "Works with &Class::method, regular functions, and lambdas.",
+            "Works on std::vector, std::array, and raw C-arrays T[N]."
+          ],
+          cons: [
+            "Requires typing `&ClassName::method` (ambiguous on overloaded methods).",
+            "Templates and ChunkJob struct live inside utils.hpp."
+          ]
+        },
+
+        opt2: {
+          isEM: false,
+          title: "Option 2 (Standalone): PARALLEL_FOR(item, vec) { ... }; Macro",
+          badge: { text: "CallOfRay for-Loop Style", cls: "purple" },
+          summary: "Looks almost identical to `for (auto &zombie : enemies)` and supports multi-line `if / else` blocks directly inside `arena.cpp`.",
+          newSyntax: "Trailing semicolon `};` and `return;` instead of `continue;`.",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <algorithm>
+#include <cstdint>
+#include <iterator>
+
+using namespace godot;
+
+using WorkerFunc = void (*)(void *, uint32_t);
+void run_worker_group(WorkerFunc worker_fn, void *userdata, int count);
+
+${tmplHpp}
+
+template <typename Container>
+struct ParallelForRunner {
+  Container &items;
+
+  template <typename Func>
+  void operator+(Func fn) const {
+    parallelize_index(std::size(items), [&](int i) { fn(items[i]); });
+  }
+};
+
+template <typename Container>
+ParallelForRunner<Container> make_parallel_for(Container &items) {
+  return ParallelForRunner<Container>{items};
+}
+
+#define PARALLEL_FOR(item, container) \\
+  make_parallel_for(container) + [&](auto &item)`
+            },
+            {
+              name: "src/utils.cpp",
+              code: rawCpp
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: `PARALLEL_FOR(zombie, enemies) {
+  zombie.chasing(player.position, frame);
+}; // <-- trailing semicolon required
+
+PARALLEL_FOR(ammo, active_ammo) {
+  ammo.seek(player.position, player.magnet, dt);
+};`
+            }
+          ],
+          pros: [
+            "Looks almost identical to a normal range-based for loop.",
+            "Multi-line if/else logic right inside arena.cpp."
+          ],
+          cons: [
+            "Easy to forget the trailing `;` after `};`.",
+            "Macro errors can be noisy; no `break` or `continue`."
+          ]
+        },
+
+        opt3: {
+          isEM: false,
+          title: "Option 3 (Standalone): Template parallelize_index(count, [&](int i) { ... })",
+          badge: { text: "Standard C++17", cls: "blue" },
+          summary: "Zero macros, zero `std::function` overhead, works great when indexing multiple arrays at once.",
+          newSyntax: "Lambda `[&](int i) { ... }` at every call site.",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <algorithm>
+#include <cstdint>
+
+using namespace godot;
+
+using WorkerFunc = void (*)(void *, uint32_t);
+void run_worker_group(WorkerFunc worker_fn, void *userdata, int count);
+
+${tmplHpp}`
+            },
+            {
+              name: "src/utils.cpp",
+              code: rawCpp
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: `parallelize_index(enemies.size(), [&](int i) {
+  enemies[i].chasing(player.position, frame);
+});
+
+parallelize_index(active_ammo.size(), [&](int i) {
+  active_ammo[i].seek(player.position, player.magnet, dt);
+});`
+            }
+          ],
+          pros: [
+            "Zero macros, zero std::function overhead, full compiler inlining.",
+            "Great for multi-array index loops."
+          ],
+          cons: [
+            "Must write `[&](int i) { ... }` at every call site.",
+            "Template plumbing lives in utils.hpp."
+          ]
+        },
+
+        opt4: {
+          isEM: false,
+          title: "Option 4 (Standalone): Raw WorkerThreadPool (Manual Job Structs)",
+          badge: { text: "Raw Baseline", cls: "yellow" },
+          summary: "Zero templates, zero lambdas, zero macros — but without `EntityManager`, you must write a new `struct ...Job` + `static void` worker for every loop.",
+          newSyntax: "Manual `struct ...Job` + `void *userdata` + `*static_cast<...>(userdata)` for every array.",
+          files: [
+            {
+              name: "include/utils.hpp",
+              code: `#include <cstdint>
+
+using namespace godot;
+
+using WorkerFunc = void (*)(void *, uint32_t);
+void run_worker_group(WorkerFunc worker_fn, void *userdata, int count);`
+            },
+            {
+              name: "src/utils.cpp",
+              code: rawCpp
+            },
+            {
+              name: "src/arena.cpp (Usage)",
+              code: `struct ZombieChaseJob {
+  Enemy *list;
+  Vector2 player_pos;
+  float frame;
+};
+
+static void zombie_chase_worker(void *userdata, uint32_t i) {
+  ZombieChaseJob &job = *static_cast<ZombieChaseJob *>(userdata);
+  job.list[i].chasing(job.player_pos, job.frame);
+}
+
+// Inside _process(double delta):
+ZombieChaseJob chase_job = {enemies.data(), player.position, frame};
+run_worker_group(zombie_chase_worker, &chase_job,
+                 static_cast<int>(enemies.size()));`
+            }
+          ],
+          pros: [
+            "Zero templates, zero lambdas, zero macros.",
+            "Shows the exact raw Godot API directly."
+          ],
+          cons: [
+            "Repetitive Job struct + worker function for every loop (EM Style A fixes this!).",
+            "Easy to mismatch static_cast types."
+          ]
+        }
+      };
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightCpp(raw) {
+      let code = escapeHtml(raw);
+      const tokens = [];
+      const stash = (html) => {
+        const id = `___TOK${tokens.length}___`;
+        tokens.push(html);
+        return id;
+      };
+
+      code = code.replace(/\/\/[^\n]*/g, m => stash(`<span class="cm">${m}</span>`));
+      code = code.replace(/"[^"\n]*"/g, m => stash(`<span class="str">${m}</span>`));
+      code = code.replace(/(#include\s+)(&lt;[^&;\n]+&gt;)/g, (_, inc, hdr) =>
+        stash(`<span class="mac">${inc}</span><span class="str">${hdr}</span>`)
+      );
+      code = code.replace(/^\s*#(define|include|pragma)\b/gm, m => stash(`<span class="mac">${m}</span>`));
+      code = code.replace(/\b(PARALLEL_CALL|PARALLEL_FOR_INDEX|PARALLEL_FOR)\b/g, m => stash(`<span class="mac">${m}</span>`));
+
+      code = code.replace(
+        /\b(void|int|float|double|bool|struct|class|public|private|extern|template|typename|return|if|else|for|static|const|auto|using|namespace|nullptr|true|false|this|operator|static_cast)\b/g,
+        '<span class="kw">$1</span>'
+      );
+
+      code = code.replace(
+        /\b(WorkerThreadPool|GroupID|WorkerFunc|EntityManager|Node2D|Character|Vector2|Enemy|Bullet|Ammo|uint32_t|size_t|Container|Func|Args|ChunkJob|ChunkDispatch|TaskChunk|IndexJob|ParallelForRunner|ZombieChaseJob)\b/g,
+        '<span class="ty">$1</span>'
+      );
+
+      code = code.replace(/\b(\d+(\.\d+)?f?)\b/g, '<span class="num">$1</span>');
+      code = code.replace(/___TOK(\d+)___/g, (_, idx) => tokens[Number(idx)]);
+      return code;
+    }
+
+    function buildCard(key, data) {
+      const prosHtml = data.pros.map(p => `<li>${escapeHtml(p)}</li>`).join("");
+      const consHtml = data.cons.map(c => `<li>${escapeHtml(c)}</li>`).join("");
+
+      const filesHtml = data.files.map((f) => `
+      <div class="file-block">
+        <div class="file-header">
+          <span>${escapeHtml(f.name)}</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>${highlightCpp(f.code)}</code></pre>
+      </div>
+    `).join("");
+
+      return `
+      <div class="card ${data.isEM ? 'highlight-em' : ''}">
+        <div class="card-header">
+          <h3 class="card-title">${escapeHtml(data.title)}</h3>
+          <span class="badge ${data.badge.cls}">${escapeHtml(data.badge.text)}</span>
+        </div>
+        <div class="card-body">
+          <p style="margin: 0 0 10px; color: var(--muted); font-size: 0.91rem;">${escapeHtml(data.summary)}</p>
+
+          <div class="box info" style="margin-bottom: 10px;">
+            <h4>Only New C++ Syntax Beyond CallOfRay</h4>
+            <p style="margin: 0;">${escapeHtml(data.newSyntax)}</p>
+          </div>
+
+          ${filesHtml}
+
+          <div class="pros-cons">
+            <div class="box pro">
+              <h4>Pros</h4>
+              <ul>${prosHtml}</ul>
+            </div>
+            <div class="box con">
+              <h4>Tradeoffs / Cons</h4>
+              <ul>${consHtml}</ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    }
+
+    function renderOptions() {
+      const all = getOptionsData();
+      const mount = document.getElementById("options-mount");
+      const pickers = document.getElementById("compare-pickers");
+
+      if (currentMode === "compare") {
+        pickers.classList.add("visible");
+        mount.className = "split-grid";
+        const leftKey = document.getElementById("select-left").value;
+        const rightKey = document.getElementById("select-right").value;
+        mount.innerHTML = buildCard(leftKey, all[leftKey]) + buildCard(rightKey, all[rightKey]);
+      } else if (currentMode === "em") {
+        pickers.classList.remove("visible");
+        mount.className = "triple-grid";
+        mount.innerHTML = ["emA", "emB", "emC"].map(k => buildCard(k, all[k])).join("");
+      } else if (currentMode === "standalone") {
+        pickers.classList.remove("visible");
+        mount.className = "split-grid";
+        mount.innerHTML = ["opt5", "opt1", "opt2", "opt3", "opt4"].map(k => buildCard(k, all[k])).join("");
+      } else {
+        pickers.classList.remove("visible");
+        mount.className = "split-grid";
+        mount.innerHTML = ["emA", "emB", "emC", "opt5", "opt1", "opt2", "opt3", "opt4"]
+          .map(k => buildCard(k, all[k]))
+          .join("");
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".controls-bar .tab-group:first-child button").forEach(b => b.classList.remove("active"));
+      document.getElementById("btn-" + mode).classList.add("active");
+      renderOptions();
+    }
+
+    function setChunkMode(chunked) {
+      useChunked = chunked;
+      document.getElementById("btn-chunked").classList.toggle("active", chunked);
+      document.getElementById("btn-direct").classList.toggle("active", !chunked);
+      renderOptions();
+    }
+
+    function copyCode(btn) {
+      const codeText = btn.closest(".file-block").querySelector("pre").innerText;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      });
+    }
+
+    // Highlight static before/after code blocks on load
+    document.querySelectorAll('code[data-lang="cpp"]').forEach(el => {
+      el.innerHTML = highlightCpp(el.textContent);
+    });
+
+    renderOptions();
+  </script>
+</body>
+
+</html>

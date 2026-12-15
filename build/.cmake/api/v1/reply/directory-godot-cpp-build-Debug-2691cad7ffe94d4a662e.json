@@ -13,7 +13,7 @@
 	"installers" : [],
 	"paths" : 
 	{
-		"build" : "_deps/godot-cpp-build",
+		"build" : "godot-cpp-build",
 		"source" : "build/_deps/godot-cpp-src"
 	}
 }
