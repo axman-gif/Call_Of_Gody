@@ -12,7 +12,6 @@
 #include <godot_cpp/variant/string.hpp>
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <string>
 #include <utility>

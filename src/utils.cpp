@@ -12,7 +12,6 @@
 #include <godot_cpp/variant/vector2i.hpp>
 
 #include <algorithm>
-#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 
@@ -33,29 +32,30 @@ Ref<Texture2D> ammo_box;
 
 Vector2 rotate_pt(Vector2 center, float angle, float length) {
   float rad = Math::deg_to_rad(angle);
-  float x = center.x + std::sin(rad) * length;
-  float y = center.y - std::cos(rad) * length;
+  float x = center.x + Math::sin(rad) * length;
+  float y = center.y - Math::cos(rad) * length;
   return {x, y};
 }
 
 Vector2 move_pt(Vector2 point, float movement, float angle) {
   float rad = Math::deg_to_rad(angle);
-  float x = point.x + movement * std::sin(rad);
-  float y = point.y - movement * std::cos(rad);
+  float x = point.x + movement * Math::sin(rad);
+  float y = point.y - movement * Math::cos(rad);
   return {x, y};
 }
 
 Vector2 chase(Vector2 target_pos, Vector2 entity_pos, float movement) {
   float dx = target_pos.x - entity_pos.x;
   float dy = target_pos.y - entity_pos.y;
-  float dist = static_cast<float>(target_pos.distance_squared_to(entity_pos));
+  float dist = static_cast<float>(target_pos.distance_to(entity_pos));
+  if (dist < 1.0f) {
+    return entity_pos;
+  }
   return {entity_pos.x + ((dx / dist) * movement),
           entity_pos.y + ((dy / dist) * movement)};
 }
 
-float two_points_distance(Vector2 p1, Vector2 p2) {
-  return std::hypot(p1.x - p2.x, p1.y - p2.y);
-}
+float two_points_distance(Vector2 p1, Vector2 p2) { return p1.distance_to(p2); }
 
 bool out_of_range(Vector2 position, float limit_x, float limit_y) {
   return (position.x > limit_x || position.x < 0.0f || position.y > limit_y ||
@@ -64,9 +64,7 @@ bool out_of_range(Vector2 position, float limit_x, float limit_y) {
 
 bool distance_trigger(Vector2 target_pos, Vector2 entity_pos,
                       float trigger_distance) {
-  float dx = target_pos.x - entity_pos.x;
-  float dy = target_pos.y - entity_pos.y;
-  float distance = dx * dx + dy * dy;
+  float distance = target_pos.distance_squared_to(entity_pos);
   return distance < (trigger_distance * trigger_distance);
 }
 

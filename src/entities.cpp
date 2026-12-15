@@ -5,7 +5,6 @@
 #include <godot_cpp/core/math.hpp>
 
 #include <algorithm>
-#include <cmath>
 #include <string>
 #include <utility>
 
@@ -106,8 +105,8 @@ void Enemy::draw(Node2D &canvas) const {
   if (zombie_atlas.is_valid()) {
     Rect2 src_rect = zombie_rects[sprite_idx];
     Rect2 dest_rect(position.x - static_cast<float>(size_r),
-                    position.y - static_cast<float>(size_r),
-                    src_rect.size.x, src_rect.size.y);
+                    position.y - static_cast<float>(size_r), src_rect.size.x,
+                    src_rect.size.y);
     canvas.draw_texture_rect_region(zombie_atlas, dest_rect, src_rect, WHITE_C);
   } else {
     canvas.draw_circle(position, static_cast<float>(size_r), color);
@@ -121,12 +120,12 @@ void Enemy::draw_label(Node2D &canvas, const Ref<Font> &font) const {
 
   const Font &font_obj = *font.ptr();
   String label = String::num_int64(life);
-  Vector2 text_size = font_obj.get_string_size(
-      label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize);
+  Vector2 text_size = font_obj.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT,
+                                               -1.0f, fontsize);
   Vector2 text_pos(position.x - text_size.x / 2.0f,
                    position.y + static_cast<float>(size_r + 5 + fontsize));
-  canvas.draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT,
-                     -1.0f, fontsize, YELLOW_C);
+  canvas.draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f,
+                     fontsize, YELLOW_C);
 }
 
 Character::Character(Vector2 pos) {
@@ -180,8 +179,7 @@ void Character::draw(Node2D &canvas, float w, float h) const {
     canvas.draw_set_transform(sight, Math::deg_to_rad(angle),
                               Vector2(1.0f, 1.0f));
     canvas.draw_texture(Gun, origin_offset, WHITE_C);
-    canvas.draw_set_transform(Vector2(0.0f, 0.0f), 0.0f,
-                              Vector2(1.0f, 1.0f));
+    canvas.draw_set_transform(Vector2(0.0f, 0.0f), 0.0f, Vector2(1.0f, 1.0f));
   }
 }
 
@@ -241,10 +239,10 @@ void Character::handle_input(float dt) {
     } else {
       plays["rifle"] = true;
     }
-    float drift = angle +
-                  (static_cast<float>(get_random_value(
-                       -3 * rifle_accuracy * 100, 3 * rifle_accuracy * 100)) /
-                   100.0f);
+    float drift =
+        angle + (static_cast<float>(get_random_value(
+                     -3 * rifle_accuracy * 100, 3 * rifle_accuracy * 100)) /
+                 100.0f);
     active_bullets.push_back(Bullet(
         sight, drift, seeking, static_cast<int>(active_bullets.size()), 70));
     rifle_timer.reset();
@@ -258,9 +256,10 @@ void Character::handle_input(float dt) {
       }
       mag -= 1;
       float drift =
-          angle + (static_cast<float>(get_random_value(
-                       -3 * shotgun_accuracy * 100, 3 * shotgun_accuracy * 100)) /
-                   100.0f);
+          angle +
+          (static_cast<float>(get_random_value(-3 * shotgun_accuracy * 100,
+                                               3 * shotgun_accuracy * 100)) /
+           100.0f);
       active_bullets.push_back(Bullet(
           sight, drift, seeking, static_cast<int>(active_bullets.size()), 70));
     }
