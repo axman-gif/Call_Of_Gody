@@ -1,16 +1,11 @@
 {
     "configurations": [
         {
-            "name": "Godot-CPP-Portable",
+            "name": "Godot-CPP-MSYS2-UCRT64",
             "includePath": [
                 "${workspaceFolder}/include",
                 "${workspaceFolder}/src",
-                "${workspaceFolder}/build/_deps/godot-cpp-src/include",
-                "${workspaceFolder}/build/_deps/godot-cpp-src/gdextension",
-                "${workspaceFolder}/build/_deps/godot-cpp-build/gen/include",
-                "${workspaceFolder}/build/godot-cpp-src/include",
-                "${workspaceFolder}/build/godot-cpp-src/gdextension",
-                "${workspaceFolder}/build/godot-cpp-build/gen/include"
+                "C:/msys64/ucrt64/include"
             ],
             "defines": [
                 "DEBUG_ENABLED",
@@ -18,8 +13,10 @@
                 "THREADS_ENABLED",
                 "WINDOWS_ENABLED"
             ],
+            "compilerPath": "C:/msys64/ucrt64/bin/g++.exe",
             "cStandard": "c17",
-            "cppStandard": "c++17"
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-gcc-x64"
         }
     ],
     "version": 4

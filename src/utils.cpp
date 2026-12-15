@@ -45,11 +45,10 @@ Vector2 move_pt(Vector2 point, float movement, float angle) {
   return {x, y};
 }
 
-Vector2 chase(Vector2 target_pos, Vector2 entity_pos,
-              float movement) {
+Vector2 chase(Vector2 target_pos, Vector2 entity_pos, float movement) {
   float dx = target_pos.x - entity_pos.x;
   float dy = target_pos.y - entity_pos.y;
-  float dist = target_pos.distance_s if (dist <= 1.0f) { return entity_pos; }
+  float dist = static_cast<float>(target_pos.distance_squared_to(entity_pos));
   return {entity_pos.x + ((dx / dist) * movement),
           entity_pos.y + ((dy / dist) * movement)};
 }
@@ -75,8 +74,7 @@ int get_random_value(int min_val, int max_val) {
   if (min_val > max_val) {
     std::swap(min_val, max_val);
   }
-  return static_cast<int>(
-      UtilityFunctions::randi_range(min_val, max_val));
+  return static_cast<int>(UtilityFunctions::randi_range(min_val, max_val));
 }
 
 int random_sprite() { return get_random_value(0, 1); }

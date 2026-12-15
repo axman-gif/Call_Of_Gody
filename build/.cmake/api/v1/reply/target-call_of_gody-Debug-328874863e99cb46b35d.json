@@ -19,8 +19,7 @@
 			"add_library",
 			"target_link_options",
 			"target_link_libraries",
-			"target_include_directories",
-			"set_target_properties"
+			"target_include_directories"
 		],
 		"files" : 
 		[
@@ -34,31 +33,25 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 91,
+				"line" : 104,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 106,
+				"line" : 119,
 				"parent" : 0
 			},
 			{
 				"command" : 2,
 				"file" : 0,
-				"line" : 101,
+				"line" : 114,
 				"parent" : 0
 			},
 			{
 				"command" : 3,
 				"file" : 0,
-				"line" : 96,
-				"parent" : 0
-			},
-			{
-				"command" : 4,
-				"file" : 0,
-				"line" : 121,
+				"line" : 109,
 				"parent" : 0
 			}
 		]
@@ -72,7 +65,7 @@
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@8acf0a31d63a146c9006"
+			"id" : "godot::cpp::@6890427a1f51a3e7e1df"
 		}
 	],
 	"compileGroups" : 
@@ -82,14 +75,6 @@
 			[
 				{
 					"fragment" : "-g -std=c++17"
-				},
-				{
-					"backtrace" : 3,
-					"fragment" : "-gdwarf-4"
-				},
-				{
-					"backtrace" : 3,
-					"fragment" : "-g2"
 				}
 			],
 			"defines" : 
@@ -119,14 +104,6 @@
 				{
 					"backtrace" : 4,
 					"path" : "A:/Call_Of_Gody/include"
-				},
-				{
-					"backtrace" : 3,
-					"path" : "A:/Call_Of_Gody/build/godot-cpp-build/gen/include"
-				},
-				{
-					"backtrace" : 3,
-					"path" : "A:/Call_Of_Gody/build/_deps/godot-cpp-src/include"
 				}
 			],
 			"language" : "CXX",
@@ -134,7 +111,7 @@
 			{
 				"backtraces" : 
 				[
-					5
+					3
 				],
 				"standard" : "17"
 			},
@@ -148,26 +125,19 @@
 			]
 		}
 	],
-	"dependencies" : 
-	[
-		{
-			"backtrace" : 3,
-			"id" : "godot-cpp::@8acf0a31d63a146c9006"
-		}
-	],
 	"id" : "call_of_gody::@6890427a1f51a3e7e1df",
 	"interfaceCompileDependencies" : 
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@8acf0a31d63a146c9006"
+			"id" : "godot::cpp::@6890427a1f51a3e7e1df"
 		}
 	],
 	"interfaceLinkLibraries" : 
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@8acf0a31d63a146c9006"
+			"id" : "godot::cpp::@6890427a1f51a3e7e1df"
 		}
 	],
 	"link" : 
@@ -205,7 +175,7 @@
 			},
 			{
 				"backtrace" : 3,
-				"fragment" : "bin\\libgodot-cpp.windows.template_debug.x86_64.a",
+				"fragment" : "C:\\msys64\\ucrt64\\lib\\libgodot-cpp.a",
 				"role" : "libraries"
 			},
 			{
@@ -219,7 +189,7 @@
 	[
 		{
 			"backtrace" : 3,
-			"id" : "godot-cpp::@8acf0a31d63a146c9006"
+			"id" : "godot::cpp::@6890427a1f51a3e7e1df"
 		}
 	],
 	"name" : "call_of_gody",

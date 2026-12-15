@@ -2,46 +2,6 @@
 	"globsDependent" : 
 	[
 		{
-			"expression" : "A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/*.cpp",
-			"paths" : 
-			[
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/classes/editor_plugin_registration.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/classes/low_level.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/classes/wrapped.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/core/class_db.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/core/error_macros.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/core/memory.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/core/method_bind.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/core/object.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/core/print_string.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/godot.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/templates/hashfuncs.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/aabb.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/basis.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/callable_custom.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/callable_method_pointer.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/char_string.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/color.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/packed_arrays.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/plane.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/projection.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/quaternion.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/rect2.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/rect2i.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/transform2d.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/transform3d.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/variant.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/variant_internal.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/vector2.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/vector2i.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/vector3.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/vector3i.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/vector4.cpp",
-				"A:/Call_Of_Gody/build/_deps/godot-cpp-src/src/variant/vector4i.cpp"
-			],
-			"recurse" : true
-		},
-		{
 			"expression" : "A:/Call_Of_Gody/include/*.hpp",
 			"paths" : 
 			[
@@ -209,73 +169,12 @@
 			"path" : "C:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/GNU.cmake"
 		},
 		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/CMakeLists.txt"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/godotcpp.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/GodotCPPModule.cmake"
-		},
-		{
-			"isCMake" : true,
 			"isExternal" : true,
-			"path" : "C:/msys64/ucrt64/share/cmake/Modules/FindPython3.cmake"
+			"path" : "C:/msys64/ucrt64/lib/cmake/godot-cpp/godot-cppConfigVersion.cmake"
 		},
 		{
-			"isCMake" : true,
 			"isExternal" : true,
-			"path" : "C:/msys64/ucrt64/share/cmake/Modules/FindPython/Support.cmake"
-		},
-		{
-			"isCMake" : true,
-			"isExternal" : true,
-			"path" : "C:/msys64/ucrt64/share/cmake/Modules/FindPackageHandleStandardArgs.cmake"
-		},
-		{
-			"isCMake" : true,
-			"isExternal" : true,
-			"path" : "C:/msys64/ucrt64/share/cmake/Modules/FindPackageMessage.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/common_compiler_flags.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/android.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/ios.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/linux.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/macos.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/web.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/windows.cmake"
-		},
-		{
-			"isCMake" : true,
-			"isExternal" : true,
-			"path" : "C:/msys64/ucrt64/share/cmake/Modules/ProcessorCount.cmake"
-		},
-		{
-			"isGenerated" : true,
-			"path" : "build/_deps/godot-cpp-src/cmake/emsdkHack.cmake"
+			"path" : "C:/msys64/ucrt64/lib/cmake/godot-cpp/godot-cppConfig.cmake"
 		}
 	],
 	"kind" : "cmakeFiles",

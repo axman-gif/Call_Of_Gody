@@ -142,7 +142,7 @@
 					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "FILEPATH",
+			"type" : "UNINITIALIZED",
 			"value" : "C:/msys64/ucrt64/bin/g++.exe"
 		},
 		{
@@ -282,7 +282,7 @@
 					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "FILEPATH",
+			"type" : "UNINITIALIZED",
 			"value" : "C:/msys64/ucrt64/bin/gcc.exe"
 		},
 		{
@@ -418,8 +418,8 @@
 					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "BOOL",
-			"value" : "TRUE"
+			"type" : "UNINITIALIZED",
+			"value" : "ON"
 		},
 		{
 			"name" : "CMAKE_EXTRA_GENERATOR",
@@ -691,7 +691,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "2"
+			"value" : "1"
 		},
 		{
 			"name" : "CMAKE_OBJCOPY",
@@ -1720,6 +1720,18 @@
 			],
 			"type" : "STATIC",
 			"value" : "A:/Call_Of_Gody/build/godot-cpp-build"
+		},
+		{
+			"name" : "godot-cpp_DIR",
+			"properties" : 
+			[
+				{
+					"name" : "HELPSTRING",
+					"value" : "The directory containing a CMake configuration file for godot-cpp."
+				}
+			],
+			"type" : "PATH",
+			"value" : "C:/msys64/ucrt64/lib/cmake/godot-cpp"
 		},
 		{
 			"name" : "godot-cpp_IS_TOP_LEVEL",
