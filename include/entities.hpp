@@ -2,13 +2,7 @@
 
 #include "utils.hpp"
 
-#include <godot_cpp/classes/audio_stream.hpp>
-#include <godot_cpp/classes/audio_stream_player.hpp>
-#include <godot_cpp/classes/font.hpp>
-#include <godot_cpp/classes/node2d.hpp>
-#include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/variant/color.hpp>
-#include <godot_cpp/variant/vector2.hpp>
 
 #include <string>
 #include <unordered_map>
@@ -17,7 +11,7 @@
 using namespace godot;
 
 struct Bullet {
-  Vector2 position;
+  Vector2 pos;
   float angle = 0.0f;
   bool seeking = false;
   float seek_d = 150.0f;
@@ -28,22 +22,22 @@ struct Bullet {
   int units = 0;
   int penetration = 2;
 
-  Bullet(Vector2 pos, float ang, bool seek, int n, int dmg);
+  Bullet(Vector2 start_pos, float ang, bool seek, int n, int dmg);
   void move(float dt);
   void seek(float dt, Vector2 t_pos);
-  void draw(Node2D &canvas) const;
+  void draw() const;
   bool collision(int size, Vector2 t_pos) const;
 };
 
 struct Ammo {
-  Vector2 position;
+  Vector2 pos;
   int mag = 50;
   int size_r = 25;
   std::string type = "rifle";
   float speed = 500.0f;
 
-  Ammo(Vector2 pos, std::string t);
-  void draw(Node2D &canvas) const;
+  Ammo(Vector2 start_pos, std::string t);
+  void draw() const;
   bool collision(Vector2 t_pos, int t_size) const;
   void seek(Vector2 t_pos, int seek_d, float dt);
 };
@@ -52,7 +46,7 @@ class Enemy {
 public:
   int life = 200;
   int sprite_idx = 0;
-  Vector2 position;
+  Vector2 pos;
   int size_r = 25;
   Color color;
   float speed = 150.0f;
@@ -60,15 +54,14 @@ public:
   float drop_chance = 7.0f;
 
   Enemy(int spr);
-  void draw(Node2D &canvas) const;
-  void draw_label(Node2D &canvas,
-                  const Ref<Font> &font) const;
+  void draw() const;
+  void draw_label() const;
   void chasing(Vector2 player_pos, float frame);
 };
 
 class Character {
 public:
-  Vector2 position;
+  Vector2 pos;
   float angle = 0.0f;
   Vector2 sight;
   float speed = 300.0f;
@@ -85,33 +78,34 @@ public:
   TIMER shotgun_timer;
   int shotgun_accuracy = 6;
   bool seeking = false;
-  bool a_pressed_last = false;
   TIMER general_timer;
   CONTROLS actions;
 
   Character() = default;
-  Character(Vector2 pos);
+  Character(Vector2 start_pos);
   void update(float frametime);
-  void draw(Node2D &canvas, float w, float h) const;
+  void draw(float w, float h) const;
   void handle_input(float dt);
 };
 
 class SFX {
 public:
+  String name;
+  uint64_t player_id = 0;
   TIMER timer;
   float length = 1000.0f;
-  Ref<AudioStream> soundtrack;
-  AudioStreamPlayer *player_node = nullptr;
   float delay = 0.0f;
   float pitch = 1.0f;
 
   SFX() = default;
-  SFX(const Ref<AudioStream> &s, AudioStreamPlayer *node,
-      float del, float len);
+  SFX(const String &res_path, float volume = 1.0f, float del = 0.0f,
+      float len = 1000.0f);
   void update(float frame);
   void change_pitch();
+  void play();
   void play_sfx();
   void stop(float max_time);
+  bool is_playing() const;
 };
 
 extern std::vector<Bullet> active_bullets;

@@ -1,19 +1,12 @@
 #include "arena.hpp"
+#include "settings.hpp"
+#include "utils.hpp"
 
-#include <godot_cpp/classes/engine.hpp>
-#include <godot_cpp/classes/font.hpp>
-#include <godot_cpp/classes/rendering_server.hpp>
-#include <godot_cpp/classes/scene_tree.hpp>
-#include <godot_cpp/classes/theme_db.hpp>
-#include <godot_cpp/classes/viewport.hpp>
-#include <godot_cpp/core/class_db.hpp>
-#include <godot_cpp/core/memory.hpp>
 #include <godot_cpp/variant/rect2.hpp>
-#include <godot_cpp/variant/string.hpp>
+#include <godot_cpp/variant/variant.hpp>
 
 #include <algorithm>
 #include <cstddef>
-#include <string>
 #include <utility>
 #include <vector>
 
@@ -29,32 +22,13 @@ void CallOfGodyArena::cleanup() {
   active_ammo.clear();
   plays.clear();
   SFXS.clear();
-
-  bgm_player = nullptr;
-  rifle_player = nullptr;
-  shotgun_player = nullptr;
-  pistol_player = nullptr;
-  death_player = nullptr;
-  clipping_player = nullptr;
+  bgm = SFX();
+  clear_active_arena();
 
   if (initialized) {
     unload_assets();
     initialized = false;
   }
-}
-
-AudioStreamPlayer *CallOfGodyArena::create_audio_channel(const char *node_name,
-                                                         float volume_linear) {
-  AudioStreamPlayer *channel_ptr = memnew(AudioStreamPlayer);
-  AudioStreamPlayer &channel = *channel_ptr;
-
-  channel.set_name(String(node_name));
-  float volume_db =
-      (volume_linear > 0.001f) ? (20.0f * std::log10(volume_linear)) : -80.0f;
-  channel.set_volume_db(volume_db);
-
-  add_child(channel_ptr);
-  return channel_ptr;
 }
 
 void CallOfGodyArena::_ready() {
@@ -71,41 +45,10 @@ void CallOfGodyArena::_ready() {
     HEIGHT = viewport_rect.size.y;
   }
 
+  set_active_arena(get_instance_id());
   load_assets();
   initialized = true;
-
-  // Query active graphics driver (Vulkan on Desktop/Mobile or GLES3 on Android)
-  RenderingServer *rs_ptr = RenderingServer::get_singleton();
-  if (rs_ptr != nullptr) {
-    RenderingServer &rs = *rs_ptr;
-    String driver = rs.get_current_rendering_driver_name();
-    String api_ver = rs.get_video_adapter_api_version();
-    String gpu_name = rs.get_video_adapter_name();
-
-    String combined = driver;
-    if (!api_ver.is_empty()) {
-      combined += String(" ") + api_ver;
-    }
-    if (!gpu_name.is_empty()) {
-      combined += String(" (") + gpu_name + String(")");
-    }
-
-    CharString utf8 = combined.utf8();
-    graphics_api_version =
-        (utf8.get_data() != nullptr) ? utf8.get_data() : "Unknown";
-  }
-
-  rifle_player = create_audio_channel("SFX_Rifle", 0.6f);
-  pistol_player = create_audio_channel("SFX_Pistol", 0.5f);
-  shotgun_player = create_audio_channel("SFX_Shotgun", 0.3f);
-  death_player = create_audio_channel("SFX_ZombieDeath", 0.7f);
-  clipping_player = create_audio_channel("SFX_EmptyMag", 0.7f);
-  bgm_player = create_audio_channel("BGM_DarkFuture", 1.0f);
-
-  if (bgm_player != nullptr && BGM_music.is_valid()) {
-    AudioStreamPlayer &bgm = *bgm_player;
-    bgm.set_stream(BGM_music);
-  }
+  graphics_api_version = get_graphics_api_version();
 
   Vector2 center = {WIDTH / 2.0f, HEIGHT / 2.0f};
   player = Character(center);
@@ -113,11 +56,12 @@ void CallOfGodyArena::_ready() {
     enemies.push_back(Enemy(random_sprite()));
   }
 
-  SFXS["rifle"] = SFX(auto_fire, rifle_player, 10.0f, 1000.0f);
-  SFXS["shotgun"] = SFX(shotgun, shotgun_player, 50.0f, 1000.0f);
-  SFXS["pistol"] = SFX(single_shot, pistol_player, 0.0f, 1000.0f);
-  SFXS["death"] = SFX(zombie_death, death_player, 250.0f, 1000.0f);
-  SFXS["clipping"] = SFX(empty_mag, clipping_player, 125.0f, 1000.0f);
+  bgm = SFX("res://assets/Dark_future.ogg");
+  SFXS["rifle"] = SFX("res://assets/Game_machine_gun.ogg", 0.6f, 10.0f);
+  SFXS["shotgun"] = SFX("res://assets/shotgun_echo.ogg", 0.3f, 50.0f);
+  SFXS["pistol"] = SFX("res://assets/Gun_shot.ogg", 0.5f);
+  SFXS["death"] = SFX("res://assets/Zombie_Killed.ogg", 0.7f, 250.0f);
+  SFXS["clipping"] = SFX("res://assets/Gun_Clipping.ogg", 0.7f, 125.0f);
 
   plays["rifle"] = false;
   plays["shotgun"] = false;
@@ -125,11 +69,7 @@ void CallOfGodyArena::_ready() {
   plays["death"] = false;
   plays["clipping"] = false;
 
-  Engine *engine_ptr = Engine::get_singleton();
-  bool in_editor =
-      (engine_ptr != nullptr) ? (*engine_ptr).is_editor_hint() : false;
-  if (!in_editor && bgm_player != nullptr && BGM_music.is_valid()) {
-    AudioStreamPlayer &bgm = *bgm_player;
+  if (!engine().is_editor_hint()) {
     bgm.play();
   }
 
@@ -145,19 +85,13 @@ void CallOfGodyArena::_process(double delta) {
     HEIGHT = viewport_rect.size.y;
   }
 
-  Engine *engine_ptr = Engine::get_singleton();
-  bool in_editor =
-      (engine_ptr != nullptr) ? (*engine_ptr).is_editor_hint() : false;
-  if (in_editor) {
+  if (engine().is_editor_hint()) {
     queue_redraw();
     return;
   }
 
-  if (bgm_player != nullptr && BGM_music.is_valid()) {
-    AudioStreamPlayer &bgm = *bgm_player;
-    if (!bgm.is_playing()) {
-      bgm.play();
-    }
+  if (!bgm.is_playing()) {
+    bgm.play();
   }
 
   last_frame_ms = static_cast<float>(delta) * 1000.0f;
@@ -175,16 +109,12 @@ void CallOfGodyArena::_process(double delta) {
   player.handle_input(dt);
 
   if (game_over) {
-    SceneTree *tree_ptr = get_tree();
-    if (tree_ptr != nullptr) {
-      SceneTree &tree = *tree_ptr;
-      tree.quit();
-    }
+    quit_scene();
     return;
   }
 
   for (auto &zombie : enemies) {
-    zombie.chasing(player.position, frame);
+    zombie.chasing(player.pos, frame);
   }
 
   // Collisions
@@ -192,7 +122,7 @@ void CallOfGodyArena::_process(double delta) {
     auto &b = active_bullets[i];
     bool remove_bullet = false;
 
-    if (out_of_range(b.position, WIDTH, HEIGHT)) {
+    if (out_of_range(b.pos, WIDTH, HEIGHT)) {
       remove_bullet = true;
     } else {
       if (enemies.empty()) {
@@ -200,10 +130,10 @@ void CallOfGodyArena::_process(double delta) {
       } else {
         // Closest zombie
         size_t closest_idx = 0;
-        float closest = two_points_distance(b.position, enemies[0].position);
+        float closest = two_points_distance(b.pos, enemies[0].pos);
         for (size_t j = 1; j < enemies.size(); j++) {
           auto &e = enemies[j];
-          float d = two_points_distance(b.position, e.position);
+          float d = two_points_distance(b.pos, e.pos);
           if (d < closest) {
             closest = d;
             closest_idx = j;
@@ -211,17 +141,17 @@ void CallOfGodyArena::_process(double delta) {
         }
         auto &z = enemies[closest_idx];
         if (b.seeking) {
-          b.seek(dt, z.position);
+          b.seek(dt, z.pos);
         } else {
           b.move(dt);
         }
-        if (b.collision(z.size_r, z.position)) {
+        if (b.collision(z.size_r, z.pos)) {
           z.life -= b.damage;
           remove_bullet = true;
           if (z.life <= 0) {
             plays["death"] = true;
             if (happened(z.drop_chance)) {
-              active_ammo.push_back(Ammo(z.position, "rifle"));
+              active_ammo.push_back(Ammo(z.pos, "rifle"));
             }
             enemies.erase(enemies.begin() + closest_idx);
           }
@@ -240,8 +170,8 @@ void CallOfGodyArena::_process(double delta) {
   for (size_t a = 0; a < active_ammo.size();) {
     Ammo &ammo = active_ammo[a];
 
-    ammo.seek(player.position, player.magnet, dt);
-    if (ammo.collision(player.position, player.size)) {
+    ammo.seek(player.pos, player.magnet, dt);
+    if (ammo.collision(player.pos, player.size)) {
       player.mag += ammo.mag;
       std::swap(active_ammo[a], active_ammo.back());
       active_ammo.pop_back();
@@ -293,59 +223,52 @@ void CallOfGodyArena::_process(double delta) {
 }
 
 void CallOfGodyArena::_draw() {
+  set_active_canvas(get_instance_id());
+
   draw_rect(Rect2(0.0f, 0.0f, WIDTH, HEIGHT), RED_C, true);
 
-  player.draw(*this, WIDTH, HEIGHT);
-
-  Ref<Font> default_font;
-  ThemeDB *theme_db_ptr = ThemeDB::get_singleton();
-  if (theme_db_ptr != nullptr) {
-    ThemeDB &theme_db = *theme_db_ptr;
-    default_font = theme_db.get_fallback_font();
-  }
+  player.draw(WIDTH, HEIGHT);
 
   for (const auto &ammo : active_ammo) {
-    ammo.draw(*this);
+    ammo.draw();
   }
   for (const auto &bullet : active_bullets) {
-    bullet.draw(*this);
+    bullet.draw();
   }
   for (const auto &zombie : enemies) {
-    zombie.draw(*this);
+    zombie.draw();
   }
   /*for (const auto &zombie : enemies) {
-    zombie.draw_label(*this, default_font);
+    zombie.draw_label();
   }*/
 
   if (default_font.is_null()) {
+    clear_active_canvas();
     return;
   }
-  const Font &font_obj = *default_font.ptr();
 
   String txt2 =
-      text_format("Last frame took %d ms, bullets: %d", static_cast<int>(frame),
-                  static_cast<int>(active_bullets.size()));
-  Vector2 txt2_size = font_obj.get_string_size(txt2, HORIZONTAL_ALIGNMENT_LEFT,
-                                               -1.0f, fontsize2);
-  draw_string(default_font,
-              Vector2(WIDTH / 2.0f - txt2_size.x / 2.0f,
-                      HEIGHT / 2.0f + 20.0f + fontsize2),
-              txt2, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize2, YELLOW_C);
+      vformat("Last frame took %d ms, bullets: %d", static_cast<int>(frame),
+              static_cast<int>(active_bullets.size()));
+  float txt2_w = get_text_width(txt2, fontsize2);
+  draw_string(
+      default_font,
+      Vector2(WIDTH / 2.0f - txt2_w / 2.0f, HEIGHT / 2.0f + 20.0f + fontsize2),
+      txt2, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize2, YELLOW_C);
 
   if (!enemies.empty()) {
     float closest_dist = std::hypot(WIDTH, HEIGHT);
     for (const auto &z : enemies) {
-      float d = two_points_distance(z.position, player.position);
+      float d = two_points_distance(z.pos, player.pos);
       if (d < closest_dist) {
         closest_dist = d;
       }
     }
-    String txt1 = text_format("Stay away! closest zombie: %d",
-                              static_cast<int>(closest_dist));
-    Vector2 txt1_size = font_obj.get_string_size(
-        txt1, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize2);
+    String txt1 = vformat("Stay away! closest zombie: %d",
+                          static_cast<int>(closest_dist));
+    float txt1_w = get_text_width(txt1, fontsize2);
     draw_string(default_font,
-                Vector2(WIDTH / 2.0f - txt1_size.x / 2.0f,
+                Vector2(WIDTH / 2.0f - txt1_w / 2.0f,
                         HEIGHT / 2.0f - 20.0f + fontsize2),
                 txt1, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize2, YELLOW_C);
   }
@@ -354,23 +277,18 @@ void CallOfGodyArena::_draw() {
   draw_rect(Rect2(0.0f, 0.0f, 380.0f, 185.0f),
             Color(0.0f, 0.0f, 0.0f, 150.0f / 255.0f), true);
 
-  int current_fps = 0;
-  Engine *engine_ptr = Engine::get_singleton();
-  if (engine_ptr != nullptr) {
-    Engine &engine = *engine_ptr;
-    current_fps = static_cast<int>(engine.get_frames_per_second());
-  }
+  int current_fps = static_cast<int>(engine().get_frames_per_second());
 
   std::vector<String> hud_lines = {
-      text_format("FPS: %d", current_fps),
-      text_format("Enemies: %d", static_cast<int>(enemies.size())),
-      text_format("Fire Rates - Rifle: %.1f | Shotgun: %.1f",
-                  player.r_fire_rate, player.s_fire_rate),
-      text_format("Seeking (A): %s", player.seeking ? "ON" : "OFF"),
-      text_format("Frame: %.1f ms", last_frame_ms),
-      text_format("Bullets: %d", static_cast<int>(active_bullets.size())),
-      text_format("Mag: %d", player.mag),
-      text_format("API: %s", graphics_api_version.c_str())};
+      vformat("FPS: %d", current_fps),
+      vformat("Enemies: %d", static_cast<int>(enemies.size())),
+      vformat("Fire Rates - Rifle: %.1f | Shotgun: %.1f", player.r_fire_rate,
+              player.s_fire_rate),
+      vformat("Seeking (A): %s", player.seeking ? "ON" : "OFF"),
+      vformat("Frame: %.1f ms", last_frame_ms),
+      vformat("Bullets: %d", static_cast<int>(active_bullets.size())),
+      vformat("Mag: %d", player.mag),
+      vformat("API: %s", graphics_api_version)};
 
   for (size_t i = 0; i < hud_lines.size(); i++) {
     if (i != 6) {
@@ -384,6 +302,8 @@ void CallOfGodyArena::_draw() {
           hud_lines[6], HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize, WHITE_C);
     }
   }
+
+  clear_active_canvas();
 }
 
 void CallOfGodyArena::_bind_methods() {}

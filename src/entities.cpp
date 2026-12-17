@@ -5,7 +5,6 @@
 #include <godot_cpp/core/math.hpp>
 
 #include <algorithm>
-#include <string>
 #include <utility>
 
 using namespace godot;
@@ -15,8 +14,8 @@ std::vector<Enemy> enemies;
 std::vector<Ammo> active_ammo;
 std::unordered_map<std::string, bool> plays;
 
-Bullet::Bullet(Vector2 pos, float ang, bool seek, int n, int dmg) {
-  position = pos;
+Bullet::Bullet(Vector2 start_pos, float ang, bool seek, int n, int dmg) {
+  pos = start_pos;
   angle = ang;
   seeking = seek;
   seek_d = 150.0f;
@@ -30,29 +29,29 @@ Bullet::Bullet(Vector2 pos, float ang, bool seek, int n, int dmg) {
 
 void Bullet::move(float dt) {
   float movement = speed * dt;
-  position = move_pt(position, movement, angle);
+  pos = move_pt(pos, movement, angle);
 }
 
 bool Bullet::collision(int size, Vector2 t_pos) const {
-  return distance_trigger(t_pos, position, static_cast<float>(size + size_r));
+  return distance_trigger(t_pos, pos, static_cast<float>(size + size_r));
 }
 
 void Bullet::seek(float dt, Vector2 t_pos) {
-  if (distance_trigger(t_pos, position, seek_d)) {
+  if (distance_trigger(t_pos, pos, seek_d)) {
     float movement = speed * dt;
-    position = chase(t_pos, position, movement);
+    pos = chase(t_pos, pos, movement);
   } else {
     float movement = speed * dt;
-    position = move_pt(position, movement, angle);
+    pos = move_pt(pos, movement, angle);
   }
 }
 
-void Bullet::draw(Node2D &canvas) const {
-  canvas.draw_circle(position, static_cast<float>(size_r), YELLOW_C);
+void Bullet::draw() const {
+  active_canvas().draw_circle(pos, size_r, YELLOW_C);
 }
 
-Ammo::Ammo(Vector2 pos, std::string t) {
-  position = pos;
+Ammo::Ammo(Vector2 start_pos, std::string t) {
+  pos = start_pos;
   mag = 50;
   size_r = 25;
   type = std::move(t);
@@ -60,31 +59,25 @@ Ammo::Ammo(Vector2 pos, std::string t) {
 }
 
 bool Ammo::collision(Vector2 t_pos, int t_size) const {
-  return distance_trigger(t_pos, position, static_cast<float>(size_r + t_size));
+  return distance_trigger(t_pos, pos, static_cast<float>(size_r + t_size));
 }
 
-void Ammo::draw(Node2D &canvas) const {
-  if (ammo_box.is_valid()) {
-    Vector2 draw_pos(position.x - static_cast<float>(size_r),
-                     position.y - static_cast<float>(size_r));
-    canvas.draw_texture(ammo_box, draw_pos, WHITE_C);
-  } else {
-    canvas.draw_circle(position, static_cast<float>(size_r), BLUE_C);
-  }
+void Ammo::draw() const {
+  active_canvas().draw_texture(ammo_box, {pos.x - size_r, pos.y - size_r});
 }
 
 void Ammo::seek(Vector2 t_pos, int seek_d, float dt) {
-  if (distance_trigger(t_pos, position, static_cast<float>(seek_d))) {
+  if (distance_trigger(t_pos, pos, static_cast<float>(seek_d))) {
     float movement = speed * dt;
-    position = chase(t_pos, position, movement);
+    pos = chase(t_pos, pos, movement);
   }
 }
 
 Enemy::Enemy(int spr) {
   int max_x = std::max(1, static_cast<int>(100.0f * WIDTH));
   int max_y = std::max(1, static_cast<int>(100.0f * HEIGHT));
-  position = {static_cast<float>(get_random_value(0, max_x)) / 100.0f,
-              static_cast<float>(get_random_value(0, max_y)) / 100.0f};
+  pos = {static_cast<float>(get_random_value(0, max_x)) / 100.0f,
+         static_cast<float>(get_random_value(0, max_y)) / 100.0f};
   size_r = my_size;
   life = starting_life;
   sprite_idx = spr;
@@ -96,42 +89,32 @@ Enemy::Enemy(int spr) {
 
 void Enemy::chasing(Vector2 player_pos, float frame) {
   float step = speed * frame / 1000.0f;
-  if (distance_trigger(position, player_pos, detect_d)) {
-    position = chase(player_pos, position, step);
+  if (distance_trigger(pos, player_pos, detect_d)) {
+    pos = chase(player_pos, pos, step);
   }
 }
 
-void Enemy::draw(Node2D &canvas) const {
-  if (zombie_atlas.is_valid()) {
-    Rect2 src_rect = zombie_rects[sprite_idx];
-    Rect2 dest_rect(position.x - static_cast<float>(size_r),
-                    position.y - static_cast<float>(size_r), src_rect.size.x,
-                    src_rect.size.y);
-    canvas.draw_texture_rect_region(zombie_atlas, dest_rect, src_rect, WHITE_C);
-  } else {
-    canvas.draw_circle(position, static_cast<float>(size_r), color);
-  }
+void Enemy::draw() const {
+  active_canvas().draw_texture(zombie_sprites[sprite_idx],
+                               {pos.x - size_r, pos.y - size_r});
 }
 
-void Enemy::draw_label(Node2D &canvas, const Ref<Font> &font) const {
-  if (font.is_null()) {
+void Enemy::draw_label() const {
+  if (default_font.is_null()) {
     return;
   }
-
-  const Font &font_obj = *font.ptr();
   String label = String::num_int64(life);
-  Vector2 text_size = font_obj.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT,
-                                               -1.0f, fontsize);
-  Vector2 text_pos(position.x - text_size.x / 2.0f,
-                   position.y + static_cast<float>(size_r + 5 + fontsize));
-  canvas.draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f,
-                     fontsize, YELLOW_C);
+  Vector2 label_pos(pos.x - get_text_width(label, fontsize) / 2.0f,
+                    pos.y + size_r + 5 + fontsize);
+  active_canvas().draw_string(default_font, label_pos, label,
+                              HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize,
+                              YELLOW_C);
 }
 
-Character::Character(Vector2 pos) {
-  position = pos;
+Character::Character(Vector2 start_pos) {
+  pos = start_pos;
   angle = 0.0f;
-  sight = rotate_pt(position, angle, static_cast<float>(my_size) * 2.0f);
+  sight = rotate_pt(pos, angle, static_cast<float>(my_size) * 2.0f);
   speed = 300.0f;
   mag = 1000;
   magnet = 100;
@@ -148,7 +131,6 @@ Character::Character(Vector2 pos) {
   shotgun_timer.time = shotgun_timer.trigger;
   shotgun_accuracy = 6;
   seeking = false;
-  a_pressed_last = false;
 
   general_timer = TIMER(10.0f);
   actions = CONTROLS();
@@ -160,27 +142,14 @@ void Character::update(float frametime) {
   general_timer.update(frametime);
 }
 
-void Character::draw(Node2D &canvas, float w, float h) const {
-  Vector2 direction = rotate_pt(position, angle, std::hypot(w, h));
-  canvas.draw_line(position, direction, BLACK_C, 2.0f);
-
-  if (player_sprite.is_valid()) {
-    Vector2 sprite_pos(position.x - static_cast<float>(my_size),
-                       position.y - static_cast<float>(my_size));
-    canvas.draw_texture(player_sprite, sprite_pos, WHITE_C);
-  } else {
-    canvas.draw_circle(position, static_cast<float>(my_size), SKIN_COLORS[2]);
-  }
-
-  if (Gun.is_valid()) {
-    const Texture2D &gun_tex = *Gun.ptr();
-    Vector2 origin_offset(-static_cast<float>(gun_tex.get_width()) / 2.0f,
-                          -static_cast<float>(gun_tex.get_height()) / 2.0f);
-    canvas.draw_set_transform(sight, Math::deg_to_rad(angle),
-                              Vector2(1.0f, 1.0f));
-    canvas.draw_texture(Gun, origin_offset, WHITE_C);
-    canvas.draw_set_transform(Vector2(0.0f, 0.0f), 0.0f, Vector2(1.0f, 1.0f));
-  }
+void Character::draw(float w, float h) const {
+  Node2D &canvas = active_canvas();
+  Vector2 direction = rotate_pt(pos, angle, std::hypot(w, h));
+  canvas.draw_line(pos, direction, BLACK_C, 2.0f);
+  canvas.draw_texture(player_sprite, {pos.x - my_size, pos.y - my_size});
+  canvas.draw_set_transform(sight, Math::deg_to_rad(angle));
+  canvas.draw_texture(Gun, -gun_half_size);
+  canvas.draw_set_transform({0.0f, 0.0f});
 }
 
 void Character::handle_input(float dt) {
@@ -188,9 +157,9 @@ void Character::handle_input(float dt) {
     game_over = true;
   }
   if (actions.is_released(RESET)) {
-    position = {WIDTH / 2.0f, HEIGHT / 2.0f};
+    pos = {WIDTH / 2.0f, HEIGHT / 2.0f};
     angle = 0.0f;
-    sight = rotate_pt(position, angle, static_cast<float>(my_size) * 2.0f);
+    sight = rotate_pt(pos, angle, static_cast<float>(my_size) * 2.0f);
     enemies.clear();
     for (int n = 0; n < starting_zombies; n++) {
       enemies.push_back(Enemy(random_sprite()));
@@ -212,20 +181,20 @@ void Character::handle_input(float dt) {
   if (actions.is_active(TURN_L) && !actions.is_active(TURN_R)) {
     angle -= angle_spd * dt;
     angle = std::fmod(angle, 360.0f);
-    sight = rotate_pt(position, angle, static_cast<float>(my_size * 2));
+    sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
   if (actions.is_active(TURN_R) && !actions.is_active(TURN_L)) {
     angle += angle_spd * dt;
     angle = std::fmod(angle, 360.0f);
-    sight = rotate_pt(position, angle, static_cast<float>(my_size * 2));
+    sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
   if (actions.is_active(FORWARD)) {
-    position = move_pt(position, speed * dt, angle);
-    sight = rotate_pt(position, angle, static_cast<float>(my_size * 2));
+    pos = move_pt(pos, speed * dt, angle);
+    sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
   if (actions.is_active(BACKWARD)) {
-    position = move_pt(position, -speed * dt, angle);
-    sight = rotate_pt(position, angle, static_cast<float>(my_size * 2));
+    pos = move_pt(pos, -speed * dt, angle);
+    sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
 
   if (actions.is_released(SEEK)) {
@@ -290,17 +259,17 @@ void Character::handle_input(float dt) {
     shotgun_timer.trigger = 1000.0f / s_fire_rate;
   }
 
-  if (position.x > WIDTH) {
-    position.x = WIDTH;
+  if (pos.x > WIDTH) {
+    pos.x = WIDTH;
   }
-  if (position.x < 0.0f) {
-    position.x = 0.0f;
+  if (pos.x < 0.0f) {
+    pos.x = 0.0f;
   }
-  if (position.y > HEIGHT) {
-    position.y = HEIGHT;
+  if (pos.y > HEIGHT) {
+    pos.y = HEIGHT;
   }
-  if (position.y < 0.0f) {
-    position.y = 0.0f;
+  if (pos.y < 0.0f) {
+    pos.y = 0.0f;
   }
 
   if (general_timer.ready()) {
@@ -308,21 +277,15 @@ void Character::handle_input(float dt) {
   }
 }
 
-SFX::SFX(const Ref<AudioStream> &s, AudioStreamPlayer *node, float del,
-         float len) {
-  soundtrack = s;
-  player_node = node;
+SFX::SFX(const String &res_path, float volume, float del, float len) {
+  name = name_from_path(res_path);
+  player_id = create_audio_player(res_path, volume);
   delay = del;
   length = len;
   timer = TIMER(del);
   timer.time = del;
   timer.limit = std::max(1000.0f, len);
   pitch = 1.0f;
-
-  if (player_node != nullptr && soundtrack.is_valid()) {
-    AudioStreamPlayer &audio_player = *player_node;
-    audio_player.set_stream(soundtrack);
-  }
 }
 
 void SFX::update(float frame) {
@@ -332,32 +295,25 @@ void SFX::update(float frame) {
 
 void SFX::change_pitch() {
   pitch = static_cast<float>(get_random_value(95, 105)) / 100.0f;
-  if (player_node != nullptr) {
-    AudioStreamPlayer &audio_player = *player_node;
-    audio_player.set_pitch_scale(pitch);
-  }
+  audio_set_pitch(player_id, pitch);
 }
+
+void SFX::play() { audio_play(player_id); }
 
 void SFX::play_sfx() {
   if (timer.ready()) {
-    if (player_node != nullptr && soundtrack.is_valid()) {
-      AudioStreamPlayer &audio_player = *player_node;
-      audio_player.play();
-    }
+    audio_play(player_id);
     timer.reset();
   }
 }
 
 void SFX::stop(float max_time) {
-  if (player_node == nullptr) {
-    return;
-  }
-  AudioStreamPlayer &audio_player = *player_node;
-
-  if (max_time > 0.0f && timer.time >= max_time && audio_player.is_playing()) {
-    audio_player.stop();
+  if (max_time > 0.0f && timer.time >= max_time && is_playing()) {
+    audio_stop(player_id);
     timer.reset();
-  } else if (max_time == 0.0f && audio_player.is_playing()) {
-    audio_player.stop();
+  } else if (max_time == 0.0f && is_playing()) {
+    audio_stop(player_id);
   }
 }
+
+bool SFX::is_playing() const { return audio_is_playing(player_id); }
