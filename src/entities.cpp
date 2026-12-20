@@ -1,10 +1,13 @@
 #include "entities.hpp"
+#include "assets.hpp"
 #include "settings.hpp"
 #include "utils.hpp"
 
+#include <godot_cpp/classes/global_constants.hpp>
 #include <godot_cpp/core/math.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 using namespace godot;

@@ -6,6 +6,7 @@
 			"paths" : 
 			[
 				"A:/Call_Of_Gody/include/arena.hpp",
+				"A:/Call_Of_Gody/include/assets.hpp",
 				"A:/Call_Of_Gody/include/entities.hpp",
 				"A:/Call_Of_Gody/include/register_types.hpp",
 				"A:/Call_Of_Gody/include/settings.hpp",
@@ -18,6 +19,7 @@
 			"paths" : 
 			[
 				"A:/Call_Of_Gody/src/arena.cpp",
+				"A:/Call_Of_Gody/src/assets.cpp",
 				"A:/Call_Of_Gody/src/entities.cpp",
 				"A:/Call_Of_Gody/src/register_types.cpp",
 				"A:/Call_Of_Gody/src/settings.cpp",

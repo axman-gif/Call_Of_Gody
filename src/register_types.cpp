@@ -1,6 +1,6 @@
 #include "register_types.hpp"
 #include "arena.hpp"
-#include "utils.hpp"
+#include "assets.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>

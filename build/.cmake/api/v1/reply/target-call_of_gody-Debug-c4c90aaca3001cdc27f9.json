@@ -117,11 +117,12 @@
 			},
 			"sourceIndexes" : 
 			[
-				5,
 				6,
 				7,
 				8,
-				9
+				9,
+				10,
+				11
 			]
 		}
 	],
@@ -209,18 +210,20 @@
 				1,
 				2,
 				3,
-				4
+				4,
+				5
 			]
 		},
 		{
 			"name" : "Source Files",
 			"sourceIndexes" : 
 			[
-				5,
 				6,
 				7,
 				8,
-				9
+				9,
+				10,
+				11
 			]
 		}
 	],
@@ -229,6 +232,11 @@
 		{
 			"backtrace" : 1,
 			"path" : "include/arena.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "include/assets.hpp",
 			"sourceGroupIndex" : 0
 		},
 		{
@@ -255,6 +263,12 @@
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
 			"path" : "src/arena.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "src/assets.cpp",
 			"sourceGroupIndex" : 1
 		},
 		{

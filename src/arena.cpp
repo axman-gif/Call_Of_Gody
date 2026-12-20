@@ -1,4 +1,5 @@
 #include "arena.hpp"
+#include "assets.hpp"
 #include "settings.hpp"
 #include "utils.hpp"
 
@@ -6,6 +7,7 @@
 #include <godot_cpp/variant/variant.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <utility>
 #include <vector>

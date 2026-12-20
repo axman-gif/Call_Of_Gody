@@ -139,10 +139,10 @@
 				},
 				{
 					"name" : "HELPSTRING",
-					"value" : "No help, variable specified on the command line."
+					"value" : "CXX compiler"
 				}
 			],
-			"type" : "UNINITIALIZED",
+			"type" : "STRING",
 			"value" : "C:/msys64/ucrt64/bin/g++.exe"
 		},
 		{
@@ -282,7 +282,7 @@
 					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "UNINITIALIZED",
+			"type" : "FILEPATH",
 			"value" : "C:/msys64/ucrt64/bin/gcc.exe"
 		},
 		{
@@ -418,8 +418,8 @@
 					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "UNINITIALIZED",
-			"value" : "ON"
+			"type" : "BOOL",
+			"value" : "TRUE"
 		},
 		{
 			"name" : "CMAKE_EXTRA_GENERATOR",
@@ -652,18 +652,6 @@
 			],
 			"type" : "STRING",
 			"value" : ""
-		},
-		{
-			"name" : "CMAKE_MSVC_RUNTIME_LIBRARY",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Select the MSVC runtime library for use by compilers targeting the MSVC ABI."
-				}
-			],
-			"type" : "STRING",
-			"value" : "MultiThreaded$<IF:$<BOOL:OFF>,DebugDLL,$<$<NOT:$<BOOL:ON>>:DLL>>"
 		},
 		{
 			"name" : "CMAKE_NM",
@@ -1286,144 +1274,16 @@
 			"value" : "A:/Call_Of_Gody"
 		},
 		{
-			"name" : "FETCHCONTENT_BASE_DIR",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Directory under which to collect all populated content"
-				}
-			],
-			"type" : "PATH",
-			"value" : "A:/Call_Of_Gody/build/_deps"
-		},
-		{
-			"name" : "FETCHCONTENT_FULLY_DISCONNECTED",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Disables all attempts to download or update content and assumes source dirs already exist"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
-			"name" : "FETCHCONTENT_QUIET",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enables QUIET option for all content population"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "ON"
-		},
-		{
-			"name" : "FETCHCONTENT_SOURCE_DIR_GODOT-CPP",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "When not empty, overrides where to find pre-populated content for godot-cpp"
-				}
-			],
-			"type" : "PATH",
-			"value" : ""
-		},
-		{
-			"name" : "FETCHCONTENT_UPDATES_DISCONNECTED",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enables UPDATE_DISCONNECTED behavior for all content population"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
-			"name" : "FETCHCONTENT_UPDATES_DISCONNECTED_GODOT-CPP",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enables UPDATE_DISCONNECTED behavior just for population of godot-cpp"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
-			"name" : "FIND_PACKAGE_MESSAGE_DETAILS_Python3",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Details about finding Python3"
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : "[C:/Python314/python.exe][found components: Interpreter ][v3.14.7(3.4)]"
-		},
-		{
-			"name" : "GIT_EXECUTABLE",
-			"properties" : 
-			[
-				{
-					"name" : "ADVANCED",
-					"value" : "1"
-				},
-				{
-					"name" : "HELPSTRING",
-					"value" : "Git command line client"
-				}
-			],
-			"type" : "FILEPATH",
-			"value" : "C:/Program Files/Git/cmd/git.exe"
-		},
-		{
 			"name" : "GODOTCPP_API_VERSION",
 			"properties" : 
 			[
 				{
 					"name" : "HELPSTRING",
 					"value" : "Godot API version"
-				},
-				{
-					"name" : "STRINGS",
-					"value" : ";4.3;4.4;4.5;4.6;4.7;4.8"
 				}
 			],
 			"type" : "STRING",
 			"value" : "4.7"
-		},
-		{
-			"name" : "GODOTCPP_BINDING_HOOK_FILE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Path to a Python file defining custom binding generator hooks. The file has to contain a class named `CustomBindingGeneratorHooks`"
-				}
-			],
-			"type" : "FILEPATH",
-			"value" : ""
-		},
-		{
-			"name" : "GODOTCPP_BUILD_PROFILE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Path to a file containing a feature build profile"
-				}
-			],
-			"type" : "PATH",
-			"value" : ""
 		},
 		{
 			"name" : "GODOTCPP_CUSTOM_API_FILE",
@@ -1438,288 +1298,16 @@
 			"value" : "A:/Call_Of_Gody/build/extension_api.json"
 		},
 		{
-			"name" : "GODOTCPP_DEBUG_CRT",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Compile with MSVC's debug CRT (/MDd)"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
-			"name" : "GODOTCPP_DEPRECATED",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enable compatibility code for deprecated and removed features"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "ON"
-		},
-		{
-			"name" : "GODOTCPP_DEV_BUILD",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Developer build with dev-only debugging code (DEV_ENABLED)"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
-			"name" : "GODOTCPP_DISABLE_EXCEPTIONS",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Force disabling exception handling code (ON|OFF)"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "ON"
-		},
-		{
-			"name" : "GODOTCPP_ENABLE_TESTING",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enable the godot-cpp.test.<target> integration testing targets"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
-			"name" : "GODOTCPP_GDEXTENSION_DIR",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Path to a custom directory containing GDExtension interface header and API JSON file ( /path/to/gdextension_dir )"
-				}
-			],
-			"type" : "PATH",
-			"value" : "gdextension"
-		},
-		{
-			"name" : "GODOTCPP_GENERATE_TEMPLATE_GET_NODE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Generate a template version of the Node class's get_node. (ON|OFF)"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "ON"
-		},
-		{
-			"name" : "GODOTCPP_PRECISION",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Set the floating-point precision level (single|double)"
-				}
-			],
-			"type" : "STRING",
-			"value" : "single"
-		},
-		{
-			"name" : "GODOTCPP_SYMBOL_VISIBILITY",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Symbols visibility on GNU platforms. Use 'auto' to apply the default value. (auto|visible|hidden)"
-				},
-				{
-					"name" : "STRINGS",
-					"value" : "auto;visible;hidden"
-				}
-			],
-			"type" : "STRING",
-			"value" : "hidden"
-		},
-		{
-			"name" : "GODOTCPP_SYSTEM_HEADERS",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Expose headers as SYSTEM."
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
 			"name" : "GODOTCPP_TARGET",
 			"properties" : 
 			[
 				{
 					"name" : "HELPSTRING",
 					"value" : "GDExtension target type"
-				},
-				{
-					"name" : "STRINGS",
-					"value" : "template_debug;template_release;editor"
 				}
 			],
 			"type" : "STRING",
 			"value" : "template_debug"
-		},
-		{
-			"name" : "GODOTCPP_THREADS",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enable threading support"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "ON"
-		},
-		{
-			"name" : "GODOTCPP_USE_HOT_RELOAD",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enable the extra accounting required to support hot reload. (ON|OFF)"
-				}
-			],
-			"type" : "BOOL",
-			"value" : ""
-		},
-		{
-			"name" : "GODOTCPP_USE_STATIC_CPP",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Link MinGW/MSVC C++ runtime libraries statically"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "ON"
-		},
-		{
-			"name" : "GODOTCPP_WARNING_AS_ERROR",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Treat warnings as errors"
-				}
-			],
-			"type" : "BOOL",
-			"value" : "OFF"
-		},
-		{
-			"name" : "_Python3_Compiler_REASON_FAILURE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Compiler reason failure"
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : ""
-		},
-		{
-			"name" : "_Python3_Development_REASON_FAILURE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Development reason failure"
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : ""
-		},
-		{
-			"name" : "_Python3_EXECUTABLE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Path to a program."
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : "C:/Python314/python.exe"
-		},
-		{
-			"name" : "_Python3_EXECUTABLE_DEBUG",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Path to a program."
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : "_Python3_EXECUTABLE_DEBUG-NOTFOUND"
-		},
-		{
-			"name" : "_Python3_INTERPRETER_PROPERTIES",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Python3 Properties"
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : "Python;3;14;7;64;32;<none>;cp314-win_amd64;;C:/Python314/Lib;C:/Python314/Lib;C:/Python314/Lib/site-packages;C:/Python314/Lib/site-packages"
-		},
-		{
-			"name" : "_Python3_INTERPRETER_SIGNATURE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : ""
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : "6cb1e320496fe57c628a661facd45fb3"
-		},
-		{
-			"name" : "_Python3_NumPy_REASON_FAILURE",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "NumPy reason failure"
-				}
-			],
-			"type" : "INTERNAL",
-			"value" : ""
-		},
-		{
-			"name" : "godot-cpp_BINARY_DIR",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Value Computed by CMake"
-				}
-			],
-			"type" : "STATIC",
-			"value" : "A:/Call_Of_Gody/build/godot-cpp-build"
 		},
 		{
 			"name" : "godot-cpp_DIR",
@@ -1732,30 +1320,6 @@
 			],
 			"type" : "PATH",
 			"value" : "C:/msys64/ucrt64/lib/cmake/godot-cpp"
-		},
-		{
-			"name" : "godot-cpp_IS_TOP_LEVEL",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Value Computed by CMake"
-				}
-			],
-			"type" : "STATIC",
-			"value" : "OFF"
-		},
-		{
-			"name" : "godot-cpp_SOURCE_DIR",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Value Computed by CMake"
-				}
-			],
-			"type" : "STATIC",
-			"value" : "A:/Call_Of_Gody/build/_deps/godot-cpp-src"
 		}
 	],
 	"kind" : "cache",
