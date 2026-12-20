@@ -35,8 +35,8 @@ void Bullet::move(float dt) {
   pos = move_pt(pos, movement, angle);
 }
 
-bool Bullet::collision(int size, Vector2 t_pos) const {
-  return distance_trigger(t_pos, pos, static_cast<float>(size + size_r));
+bool Bullet::collision(int t_size, Vector2 t_pos) const {
+  return distance_trigger(t_pos, pos, static_cast<float>(t_size + size_r));
 }
 
 void Bullet::seek(float dt, Vector2 t_pos) {

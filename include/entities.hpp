@@ -27,7 +27,7 @@ struct Bullet {
   void move(float dt);
   void seek(float dt, Vector2 t_pos);
   void draw() const;
-  bool collision(int size, Vector2 t_pos) const;
+  bool collision(int t_size, Vector2 t_pos) const;
 };
 
 struct Ammo {

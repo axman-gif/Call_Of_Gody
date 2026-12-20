@@ -19,7 +19,6 @@ private:
   Character player;
   SFX bgm;
   std::unordered_map<std::string, SFX> SFXS;
-
   String graphics_api_version = "Unknown";
   float frame = 0.0f;
   float last_frame_ms = 16.6f;
