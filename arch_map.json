@@ -3,18 +3,18 @@
   "project": "Call_Of_Gody",
   "ui_state": {
     "camera": {
-      "x": 984.978,
-      "y": -209.886,
-      "zoom": 0.8929
+      "x": 1354.63,
+      "y": -308.041,
+      "zoom": 0.8211
     },
     "font": {
-      "family": "Default",
-      "style": "Regular",
-      "size": 14,
-      "path": ""
+      "family": "Nachlieli CLM",
+      "style": "Bold",
+      "size": 16,
+      "path": "C:\\Windows\\Fonts\\NachlieliCLM-Bold.otf"
     },
     "highlight_mode": "keep",
-    "selected_node_id": "entities::Bullet::move",
+    "selected_node_id": null,
     "legend_visible": true,
     "color_codes": {
       "file_pairs": {
@@ -41,6 +41,68 @@
       }
     }
   },
+  "stages": [
+    {
+      "id": "stage_01_config",
+      "name": "1. Config & Settings",
+      "order": 1,
+      "x": 32.0,
+      "y": 20.0,
+      "width": 487.0,
+      "height": 2534.2,
+      "color": "#6C757D"
+    },
+    {
+      "id": "stage_02_assets",
+      "name": "2. Engine & Assets",
+      "order": 2,
+      "x": 622.0,
+      "y": 20.0,
+      "width": 946.63,
+      "height": 2349.81,
+      "color": "#E76F51"
+    },
+    {
+      "id": "stage_03_utils",
+      "name": "3. Math, Input & Timers",
+      "order": 3,
+      "x": 1765.44,
+      "y": 20.0,
+      "width": 662.0,
+      "height": 1673.6,
+      "color": "#2A9D8F"
+    },
+    {
+      "id": "stage_04_entities",
+      "name": "4. Gameplay Entities",
+      "order": 4,
+      "x": 2524.73,
+      "y": 20.0,
+      "width": 1049.0,
+      "height": 3562.6,
+      "color": "#E9C46A"
+    },
+    {
+      "id": "stage_05_arena",
+      "name": "5. Game Loop (Arena)",
+      "order": 5,
+      "x": 3742.16,
+      "y": 20.0,
+      "width": 409.5,
+      "height": 2044.81,
+      "color": "#457B9D"
+    },
+    {
+      "id": "stage_06_bootstrap",
+      "name": "6. GDExtension Entry",
+      "order": 6,
+      "x": 4245.74,
+      "y": 20.0,
+      "width": 630.5,
+      "height": 480.4,
+      "color": "#8E5EA2"
+    }
+  ],
   "file_pairs": {
     "settings": {
       "hpp": "include/settings.hpp",
@@ -244,12 +306,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 60.0,
+        "y": 72.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::HEIGHT",
@@ -281,12 +344,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 206.0,
+        "y": 202.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::FPS",
@@ -318,12 +382,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 352.0,
+        "y": 332.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::WHITE_C",
@@ -355,12 +420,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 498.0,
+        "y": 462.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::PINK_C",
@@ -392,12 +458,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 644.0,
+        "y": 592.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::GREEN_C",
@@ -429,12 +496,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 790.0,
+        "y": 722.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::BLACK_C",
@@ -466,12 +534,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 936.0,
+        "y": 852.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::RED_C",
@@ -503,12 +572,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 1082.0,
+        "y": 982.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::YELLOW_C",
@@ -540,12 +610,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 1228.0,
+        "y": 1112.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::BLUE_C",
@@ -577,12 +648,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 1374.0,
+        "y": 1242.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::PURPLE_C",
@@ -614,12 +686,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 1520.0,
+        "y": 1372.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::SKIN_COLORS",
@@ -661,12 +734,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 1666.0,
+        "y": 1502.0,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::fontsize",
@@ -698,12 +772,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 1814.0,
+        "y": 1642.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::fontsize2",
@@ -735,12 +810,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 1960.0,
+        "y": 1772.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::my_size",
@@ -772,12 +848,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 2106.0,
+        "y": 1902.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::starting_life",
@@ -809,12 +886,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 2252.0,
+        "y": 2032.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::starting_zombies",
@@ -846,12 +924,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 2398.0,
+        "y": 2162.2,
         "width": 300.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::global_angle",
@@ -883,12 +962,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 2544.0,
+        "y": 2292.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "settings::game_over",
@@ -920,12 +1000,13 @@
       },
       "gui": {
         "x": 60.0,
-        "y": 2690.0,
+        "y": 2422.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "settings",
         "collapsed": false
-      }
+      },
+      "stage": "stage_01_config"
     },
     {
       "id": "utils::rotate_pt",
@@ -963,13 +1044,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 60.0,
+        "x": 1793.44,
+        "y": 72.0,
         "width": 260.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::move_pt",
@@ -1007,13 +1089,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 228.0,
+        "x": 1793.44,
+        "y": 231.2,
         "width": 260.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::chase",
@@ -1051,13 +1134,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 396.0,
+        "x": 1793.44,
+        "y": 390.4,
         "width": 260.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::two_points_distance",
@@ -1091,13 +1175,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 564.0,
+        "x": 1793.44,
+        "y": 549.6,
         "width": 310.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::out_of_range",
@@ -1135,13 +1220,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 710.0,
+        "x": 1793.44,
+        "y": 686.8,
         "width": 260.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::distance_trigger",
@@ -1179,13 +1265,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 878.0,
+        "x": 1793.44,
+        "y": 846.0,
         "width": 280.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::get_random_value",
@@ -1219,13 +1306,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 1046.0,
+        "x": 1793.44,
+        "y": 1005.2,
         "width": 280.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::random_sprite",
@@ -1250,13 +1338,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 1192.0,
+        "x": 1793.44,
+        "y": 1142.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::happened",
@@ -1286,13 +1375,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 1338.0,
+        "x": 1793.44,
+        "y": 1272.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::name_from_path",
@@ -1322,13 +1412,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 1484.0,
+        "x": 1793.44,
+        "y": 1402.4,
         "width": 270.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::TIMER",
@@ -1369,13 +1460,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 1630.0,
+        "x": 1793.44,
+        "y": 1532.4,
         "width": 260.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::TIMER::TIMER",
@@ -1405,13 +1497,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 1798.0,
+        "x": 2139.44,
+        "y": 72.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::TIMER::update",
@@ -1441,13 +1534,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 1944.0,
+        "x": 2139.44,
+        "y": 202.0,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::TIMER::ready",
@@ -1472,13 +1566,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 2090.0,
+        "x": 2139.44,
+        "y": 339.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::TIMER::reset",
@@ -1503,13 +1598,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 2236.0,
+        "x": 2139.44,
+        "y": 469.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::Action",
@@ -1543,13 +1639,14 @@
         "cpp_lines": null
       },
       "gui": {
-        "x": 820.0,
-        "y": 2382.0,
+        "x": 2139.44,
+        "y": 599.2,
         "width": 260.0,
         "height": 184.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::CONTROLS",
@@ -1604,13 +1701,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 2602.0,
+        "x": 2139.44,
+        "y": 803.2,
         "width": 260.0,
-        "height": 158.0,
+        "height": 162.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::CONTROLS::CONTROLS",
@@ -1635,13 +1733,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 2796.0,
+        "x": 2139.44,
+        "y": 985.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::CONTROLS::get_input",
@@ -1666,13 +1765,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 2942.0,
+        "x": 2139.44,
+        "y": 1115.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::CONTROLS::reset",
@@ -1697,13 +1797,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 3088.0,
+        "x": 2139.44,
+        "y": 1245.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::CONTROLS::is_active",
@@ -1733,13 +1834,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 3234.0,
+        "x": 2139.44,
+        "y": 1375.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "utils::CONTROLS::is_released",
@@ -1769,13 +1871,14 @@
         ]
       },
       "gui": {
-        "x": 820.0,
-        "y": 3380.0,
+        "x": 2139.44,
+        "y": 1505.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
-      }
+      },
+      "stage": "stage_03_utils"
     },
     {
       "id": "assets::zombie_atlas",
@@ -1816,13 +1919,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 60.0,
+        "x": 650.0,
+        "y": 72.0,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::zombie_rects",
@@ -1863,13 +1967,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 208.0,
+        "x": 650.0,
+        "y": 212.2,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::zombie_sprites",
@@ -1910,13 +2015,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 356.0,
+        "x": 650.0,
+        "y": 352.4,
         "width": 280.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::player_sprite",
@@ -1957,13 +2063,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 504.0,
+        "x": 650.0,
+        "y": 492.6,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::Gun",
@@ -2004,13 +2111,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 652.0,
+        "x": 650.0,
+        "y": 632.8,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::gun_half_size",
@@ -2041,13 +2149,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 800.0,
+        "x": 650.0,
+        "y": 773.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::ammo_box",
@@ -2088,13 +2197,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 946.0,
+        "x": 650.0,
+        "y": 903.0,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::default_font",
@@ -2135,13 +2245,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 1094.0,
+        "x": 650.0,
+        "y": 1043.2,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::active_arena_id",
@@ -2169,13 +2280,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 1242.0,
+        "x": 650.0,
+        "y": 1183.4,
         "width": 280.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::current_canvas_ptr",
@@ -2203,13 +2315,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 1388.0,
+        "x": 650.0,
+        "y": 1313.4,
         "width": 330.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::engine",
@@ -2234,13 +2347,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 1534.0,
+        "x": 650.0,
+        "y": 1443.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::input",
@@ -2265,13 +2379,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 1680.0,
+        "x": 650.0,
+        "y": 1573.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::renderer",
@@ -2296,13 +2411,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 1826.0,
+        "x": 650.0,
+        "y": 1703.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::set_active_arena",
@@ -2332,13 +2448,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 1972.0,
+        "x": 650.0,
+        "y": 1833.4,
         "width": 280.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::clear_active_arena",
@@ -2363,13 +2480,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 2118.0,
+        "x": 650.0,
+        "y": 1970.6,
         "width": 300.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::set_active_canvas",
@@ -2399,13 +2517,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 2264.0,
+        "x": 650.0,
+        "y": 2100.6,
         "width": 290.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::clear_active_canvas",
@@ -2430,13 +2549,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 2410.0,
+        "x": 650.0,
+        "y": 2237.8,
         "width": 310.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::active_canvas",
@@ -2461,13 +2581,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 2556.0,
+        "x": 1178.0,
+        "y": 72.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::quit_scene",
@@ -2492,13 +2613,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 2702.0,
+        "x": 1178.0,
+        "y": 202.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::get_graphics_api_version",
@@ -2523,13 +2645,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 2848.0,
+        "x": 1178.0,
+        "y": 332.0,
         "width": 340.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::get_text_width",
@@ -2563,13 +2686,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 2994.0,
+        "x": 1178.0,
+        "y": 462.0,
         "width": 270.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::find_audio_player",
@@ -2596,13 +2720,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 3140.0,
+        "x": 1178.0,
+        "y": 599.2,
         "width": 290.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::load_ogg_asset",
@@ -2629,13 +2754,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 3286.0,
+        "x": 1178.0,
+        "y": 729.2,
         "width": 270.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::create_audio_player",
@@ -2669,13 +2795,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 3432.0,
+        "x": 1178.0,
+        "y": 859.2,
         "width": 310.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::audio_play",
@@ -2705,13 +2832,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 3578.0,
+        "x": 1178.0,
+        "y": 996.4,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::audio_stop",
@@ -2741,13 +2869,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 3724.0,
+        "x": 1178.0,
+        "y": 1133.6,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::audio_is_playing",
@@ -2777,13 +2906,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 3870.0,
+        "x": 1178.0,
+        "y": 1270.8,
         "width": 280.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::audio_set_pitch",
@@ -2817,13 +2947,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 4016.0,
+        "x": 1178.0,
+        "y": 1408.0,
         "width": 280.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::make_fallback_texture",
@@ -2858,13 +2989,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 4162.0,
+        "x": 1178.0,
+        "y": 1545.2,
         "width": 330.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::load_texture_asset",
@@ -2891,13 +3023,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 4330.0,
+        "x": 1178.0,
+        "y": 1704.4,
         "width": 300.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::load_image_from_texture_asset",
@@ -2924,13 +3057,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 4476.0,
+        "x": 1178.0,
+        "y": 1834.4,
         "width": 340.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::load_assets",
@@ -2965,13 +3099,30 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 4622.0,
+        "x": 1178.0,
+        "y": 1971.6,
         "width": 260.0,
-        "height": 134.0,
+        "height": 186.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "loops": [
+        {
+          "loop_type": "for_index",
+          "collection": "zombie_sprites",
+          "iterator_var": "i",
+          "condition": "i < 2",
+          "line": 307
+        },
+        {
+          "loop_type": "for_index",
+          "collection": "zombie_sprites",
+          "iterator_var": "i",
+          "condition": "i < 2",
+          "line": 318
+        }
+      ],
+      "stage": "stage_02_assets"
     },
     {
       "id": "assets::unload_assets",
@@ -2996,13 +3147,14 @@
         ]
       },
       "gui": {
-        "x": 420.0,
-        "y": 4792.0,
+        "x": 1178.0,
+        "y": 2183.8,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
-      }
+      },
+      "stage": "stage_02_assets"
     },
     {
       "id": "entities::Bullet",
@@ -3078,13 +3230,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 60.0,
+        "x": 2552.73,
+        "y": 72.0,
         "width": 260.0,
         "height": 286.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Bullet::Bullet",
@@ -3130,13 +3283,14 @@
         ]
       },
       "gui": {
-        "x": 1623.36,
-        "y": 57.76,
+        "x": 3205.73,
+        "y": 72.0,
         "width": 260.0,
         "height": 176.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Bullet::move",
@@ -3166,13 +3320,14 @@
         ]
       },
       "gui": {
-        "x": 1613.28,
-        "y": 257.44,
+        "x": 3205.73,
+        "y": 275.2,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Bullet::seek",
@@ -3206,13 +3361,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 418.0,
+        "x": 3205.73,
+        "y": 412.4,
         "width": 260.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Bullet::draw",
@@ -3237,13 +3393,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 586.0,
+        "x": 3205.73,
+        "y": 571.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Bullet::collision",
@@ -3277,13 +3434,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 732.0,
+        "x": 3205.73,
+        "y": 701.6,
         "width": 280.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Ammo",
@@ -3334,13 +3492,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 382.0,
+        "x": 2552.73,
+        "y": 385.2,
         "width": 260.0,
         "height": 176.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Ammo::Ammo",
@@ -3374,13 +3533,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 900.0,
+        "x": 3205.73,
+        "y": 860.8,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Ammo::draw",
@@ -3405,13 +3565,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 1046.0,
+        "x": 3205.73,
+        "y": 998.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Ammo::collision",
@@ -3445,13 +3606,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 1192.0,
+        "x": 3205.73,
+        "y": 1128.0,
         "width": 260.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Ammo::seek",
@@ -3489,13 +3651,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 1360.0,
+        "x": 3205.73,
+        "y": 1287.2,
         "width": 260.0,
         "height": 154.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Enemy",
@@ -3561,13 +3724,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 594.0,
+        "x": 2552.73,
+        "y": 588.4,
         "width": 260.0,
         "height": 242.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Enemy::Enemy",
@@ -3597,13 +3761,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 1550.0,
+        "x": 3205.73,
+        "y": 1468.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Enemy::draw",
@@ -3628,13 +3793,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 1696.0,
+        "x": 3205.73,
+        "y": 1598.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Enemy::draw_label",
@@ -3659,13 +3825,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 1842.0,
+        "x": 3205.73,
+        "y": 1728.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Enemy::chasing",
@@ -3699,13 +3866,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 1988.0,
+        "x": 3205.73,
+        "y": 1858.4,
         "width": 340.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Character",
@@ -3816,13 +3984,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 872.0,
+        "x": 2552.73,
+        "y": 857.6,
         "width": 260.0,
         "height": 440.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Character::Character",
@@ -3852,13 +4021,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 2156.0,
+        "x": 3205.73,
+        "y": 2017.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Character::update",
@@ -3888,13 +4058,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 2302.0,
+        "x": 3205.73,
+        "y": 2147.6,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Character::draw",
@@ -3928,13 +4099,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 2448.0,
+        "x": 3205.73,
+        "y": 2284.8,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::Character::handle_input",
@@ -3964,13 +4136,37 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 2594.0,
+        "x": 3205.73,
+        "y": 2422.0,
         "width": 260.0,
-        "height": 110.0,
+        "height": 166.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "loops": [
+        {
+          "loop_type": "for_index",
+          "collection": "enemies",
+          "iterator_var": "n",
+          "condition": "n < starting_zombies",
+          "line": 167
+        },
+        {
+          "loop_type": "for_index",
+          "collection": "enemies",
+          "iterator_var": "n",
+          "condition": "n < 100",
+          "line": 180
+        },
+        {
+          "loop_type": "for_index",
+          "collection": "active_bullets",
+          "iterator_var": "n",
+          "condition": "n < 5",
+          "line": 225
+        }
+      ],
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX",
@@ -4026,13 +4222,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 1348.0,
+        "x": 2552.73,
+        "y": 1324.8,
         "width": 260.0,
         "height": 198.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX::SFX",
@@ -4074,13 +4271,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 2740.0,
+        "x": 3205.73,
+        "y": 2612.2,
         "width": 260.0,
         "height": 154.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX::update",
@@ -4110,13 +4308,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 2930.0,
+        "x": 3205.73,
+        "y": 2793.4,
         "width": 260.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX::change_pitch",
@@ -4141,13 +4340,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 3076.0,
+        "x": 3205.73,
+        "y": 2930.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX::play",
@@ -4172,13 +4372,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 3222.0,
+        "x": 3205.73,
+        "y": 3060.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX::play_sfx",
@@ -4203,13 +4404,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 3368.0,
+        "x": 3205.73,
+        "y": 3190.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX::stop",
@@ -4239,13 +4441,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 3514.0,
+        "x": 3205.73,
+        "y": 3320.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::SFX::is_playing",
@@ -4270,13 +4473,14 @@
         ]
       },
       "gui": {
-        "x": 1620.0,
-        "y": 3660.0,
+        "x": 3205.73,
+        "y": 3450.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::active_bullets",
@@ -4317,13 +4521,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 1582.0,
+        "x": 2552.73,
+        "y": 1550.0,
         "width": 280.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::enemies",
@@ -4364,13 +4569,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 1730.0,
+        "x": 2552.73,
+        "y": 1690.2,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::active_ammo",
@@ -4411,13 +4617,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 1878.0,
+        "x": 2552.73,
+        "y": 1830.4,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "entities::plays",
@@ -4459,13 +4666,14 @@
         ]
       },
       "gui": {
-        "x": 1240.0,
-        "y": 2026.0,
+        "x": 2552.73,
+        "y": 1970.6,
         "width": 260.0,
-        "height": 112.0,
+        "height": 118.0,
         "color_key": "entities",
         "collapsed": false
-      }
+      },
+      "stage": "stage_04_entities"
     },
     {
       "id": "arena::CallOfGodyArena",
@@ -4537,13 +4745,14 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 60.0,
+        "x": 3770.16,
+        "y": 72.0,
         "width": 340.0,
         "height": 244.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "stage": "stage_05_arena"
     },
     {
       "id": "arena::CallOfGodyArena::cleanup",
@@ -4568,13 +4777,14 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 340.0,
+        "x": 3770.16,
+        "y": 344.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "stage": "stage_05_arena"
     },
     {
       "id": "arena::CallOfGodyArena::_bind_methods",
@@ -4599,13 +4809,14 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 486.0,
+        "x": 3770.16,
+        "y": 474.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "stage": "stage_05_arena"
     },
     {
       "id": "arena::CallOfGodyArena::~CallOfGodyArena",
@@ -4630,13 +4841,14 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 632.0,
+        "x": 3770.16,
+        "y": 604.2,
         "width": 270.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "stage": "stage_05_arena"
     },
     {
       "id": "arena::CallOfGodyArena::_ready",
@@ -4661,13 +4873,23 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 778.0,
+        "x": 3770.16,
+        "y": 734.2,
         "width": 260.0,
-        "height": 154.0,
+        "height": 178.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "loops": [
+        {
+          "loop_type": "for_index",
+          "collection": "enemies",
+          "iterator_var": "n",
+          "condition": "n < starting_zombies",
+          "line": 57
+        }
+      ],
+      "stage": "stage_05_arena"
     },
     {
       "id": "arena::CallOfGodyArena::_exit_tree",
@@ -4692,13 +4914,14 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 968.0,
+        "x": 3770.16,
+        "y": 940.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "stage": "stage_05_arena"
     },
     {
       "id": "arena::CallOfGodyArena::_process",
@@ -4728,13 +4951,58 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 1114.0,
+        "x": 3770.16,
+        "y": 1070.4,
         "width": 260.0,
-        "height": 374.0,
+        "height": 518.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "loops": [
+        {
+          "loop_type": "for_each",
+          "collection": "plays",
+          "iterator_var": "play",
+          "condition": null,
+          "line": 107
+        },
+        {
+          "loop_type": "for_each",
+          "collection": "enemies",
+          "iterator_var": "zombie",
+          "condition": null,
+          "line": 118
+        },
+        {
+          "loop_type": "for_index",
+          "collection": "active_bullets",
+          "iterator_var": "i",
+          "condition": "i < active_bullets.size()",
+          "line": 123
+        },
+        {
+          "loop_type": "for_index",
+          "collection": "enemies",
+          "iterator_var": "j",
+          "condition": "j < enemies.size()",
+          "line": 136
+        },
+        {
+          "loop_type": "for_index",
+          "collection": "active_ammo",
+          "iterator_var": "a",
+          "condition": "a < active_ammo.size()",
+          "line": 172
+        },
+        {
+          "loop_type": "for_each",
+          "collection": "plays",
+          "iterator_var": "play",
+          "condition": null,
+          "line": 200
+        }
+      ],
+      "stage": "stage_05_arena"
     },
     {
       "id": "arena::CallOfGodyArena::_draw",
@@ -4769,13 +5037,51 @@
         ]
       },
       "gui": {
-        "x": 2020.0,
-        "y": 1524.0,
+        "x": 3770.16,
+        "y": 1621.6,
         "width": 260.0,
-        "height": 288.0,
+        "height": 408.0,
         "color_key": "arena",
         "collapsed": false
-      }
+      },
+      "loops": [
+        {
+          "loop_type": "for_each",
+          "collection": "active_ammo",
+          "iterator_var": "ammo",
+          "condition": null,
+          "line": 234
+        },
+        {
+          "loop_type": "for_each",
+          "collection": "active_bullets",
+          "iterator_var": "bullet",
+          "condition": null,
+          "line": 237
+        },
+        {
+          "loop_type": "for_each",
+          "collection": "enemies",
+          "iterator_var": "zombie",
+          "condition": null,
+          "line": 240
+        },
+        {
+          "loop_type": "for_each",
+          "collection": "enemies",
+          "iterator_var": "z",
+          "condition": null,
+          "line": 263
+        },
+        {
+          "loop_type": "for_index",
+          "collection": "hud_lines",
+          "iterator_var": "i",
+          "condition": "i < hud_lines.size()",
+          "line": 295
+        }
+      ],
+      "stage": "stage_05_arena"
     },
     {
       "id": "register_types::initialize_call_of_gody_module",
@@ -4805,13 +5111,14 @@
         ]
       },
       "gui": {
-        "x": 2420.0,
-        "y": 60.0,
+        "x": 4273.74,
+        "y": 72.0,
         "width": 340.0,
-        "height": 110.0,
+        "height": 114.0,
         "color_key": "register_types",
         "collapsed": false
-      }
+      },
+      "stage": "stage_06_bootstrap"
     },
     {
       "id": "register_types::uninitialize_call_of_gody_module",
@@ -4841,13 +5148,14 @@
         ]
       },
       "gui": {
-        "x": 2420.0,
-        "y": 206.0,
+        "x": 4273.74,
+        "y": 209.2,
         "width": 340.0,
         "height": 110.0,
         "color_key": "register_types",
         "collapsed": false
-      }
+      },
+      "stage": "stage_06_bootstrap"
     },
     {
       "id": "register_types::call_of_gody_library_init",
@@ -4882,13 +5190,14 @@
         ]
       },
       "gui": {
-        "x": 2420.0,
-        "y": 352.0,
+        "x": 4273.74,
+        "y": 339.2,
         "width": 340.0,
-        "height": 132.0,
+        "height": 134.0,
         "color_key": "register_types",
         "collapsed": false
-      }
+      },
+      "stage": "stage_06_bootstrap"
     }
   ],
   "connections": [
@@ -5663,16 +5972,6 @@
       "highlighted": false
     },
     {
-      "id": "e_bullet_ctor_read_width",
-      "from_node": "entities::Bullet::Bullet",
-      "from_port": "symbol",
-      "to_node": "settings::WIDTH",
-      "to_port": "WIDTH",
-      "data_type": "float",
-      "relation": "member_read",
-      "highlighted": false
-    },
-    {
       "id": "e_bullet_ctor_read_height",
       "from_node": "entities::Bullet::Bullet",
       "from_port": "symbol",
@@ -5690,7 +5989,7 @@
       "to_port": "callee",
       "data_type": "Vector2",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "e_bullet_move_pos_to_move_pt",
@@ -5710,7 +6009,7 @@
       "to_port": "movement",
       "data_type": "float",
       "relation": "param_flow",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "e_bullet_move_angle_to_move_pt",
@@ -6123,16 +6422,6 @@
       "highlighted": false
     },
     {
-      "id": "e_char_ctor_to_rotate_pt",
-      "from_node": "entities::Character::Character",
-      "from_port": "start_pos",
-      "to_node": "utils::rotate_pt",
-      "to_port": "center",
-      "data_type": "Vector2",
-      "relation": "param_flow",
-      "highlighted": false
-    },
-    {
       "id": "e_char_ctor_read_my_size",
       "from_node": "entities::Character::Character",
       "from_port": "symbol",
@@ -6140,6 +6429,16 @@
       "to_port": "my_size",
       "data_type": "int",
       "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "e_char_ctor_to_rotate_pt",
+      "from_node": "entities::Character::Character",
+      "from_port": "symbol",
+      "to_node": "utils::rotate_pt",
+      "to_port": "callee",
+      "data_type": "Vector2",
+      "relation": "call",
       "highlighted": false
     },
     {
@@ -6173,22 +6472,22 @@
       "highlighted": false
     },
     {
-      "id": "e_char_draw_to_active_canvas",
-      "from_node": "entities::Character::draw",
-      "from_port": "symbol",
-      "to_node": "assets::active_canvas",
-      "to_port": "callee",
-      "data_type": "Node2D &",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
       "id": "e_char_draw_to_rotate_pt",
       "from_node": "entities::Character::draw",
       "from_port": "symbol",
       "to_node": "utils::rotate_pt",
       "to_port": "callee",
       "data_type": "Vector2",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "e_char_draw_to_active_canvas",
+      "from_node": "entities::Character::draw",
+      "from_port": "symbol",
+      "to_node": "assets::active_canvas",
+      "to_port": "callee",
+      "data_type": "Node2D &",
       "relation": "call",
       "highlighted": false
     },
@@ -6590,7 +6889,7 @@
       "to_port": "pos",
       "data_type": "Vector2",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "e_int_bullet_collision_read_size_r",
@@ -7420,7 +7719,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_057",
@@ -7430,7 +7729,7 @@
       "to_port": "dt",
       "data_type": "float",
       "relation": "param_flow",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_058",
@@ -8270,6 +8569,16 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "e_bullet_ctor_read_width",
+      "from_node": "entities::Bullet::Bullet",
+      "from_port": "symbol",
+      "to_node": "settings::WIDTH",
+      "to_port": "WIDTH",
+      "data_type": "float",
+      "relation": "member_read",
       "highlighted": false
     }
   ]

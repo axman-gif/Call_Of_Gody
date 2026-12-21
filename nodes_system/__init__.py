@@ -1,0 +1,262 @@
+"""Modular architecture map GUI and C++17 AST/diff/swarm package."""
+
+from __future__ import annotations
+
+import sys
+
+sys.dont_write_bytecode = True
+
+import pyray as _pyray
+from pyray import *
+
+from .cli_commands import (
+    _compute_pair_waves,
+    _generate_cpp_stub,
+    _is_const_method,
+    _match_nodes,
+    _print_node_report,
+    _read_lines_range,
+    compute_swarm_plan,
+    run_command_cli,
+    run_swarm_cli,
+)
+from .constants import (
+    CARD_DEFAULT_WIDTH,
+    CARD_MIN_DESC_WIDTH,
+    CARD_MIN_PORT_GAP,
+    DEFAULT_CHAR_WIDTH_RATIO,
+    DEFAULT_MAP_PATH,
+    DESC_MAX_LINES,
+    FILE_PAIR_PALETTE,
+    FIT_MAX_ZOOM,
+    HEADER_HEIGHT,
+    LOOP_PORT_NAMES,
+    MAX_ZOOM,
+    MIN_ASCII_GLYPH_COVERAGE,
+    MIN_ZOOM,
+    NODE_PAD_X,
+    PORT_HIT_RADIUS,
+    PORT_RADIUS,
+    PORT_ROW_HEIGHT,
+    ROOT_DIR,
+    STAGE_TITLE_HEIGHT,
+    TOOLBAR_HEIGHT,
+    VALID_IDENT_RE,
+    VALID_PAIR_RE,
+    hex_to_color,
+    load_arch_map,
+    save_arch_map_atomic,
+    type_to_color,
+)
+from .cpp_diff import (
+    _canonical_containers,
+    compute_source_vs_json_diff,
+    run_diff_cli,
+)
+from .cpp_lexer import (
+    _blank_preprocessor_lines,
+    _extract_local_containers_from_body,
+    _find_matching,
+    _iter_top_level_items,
+    _line_of_offset,
+    _parse_func_header,
+    _parse_parameter_list,
+    _parse_var_stmt,
+    _split_top_level,
+    _split_type_and_name,
+    _strip_leading_storage,
+    extract_includes,
+    normalize_cpp_type,
+    parse_container_from_type,
+    strip_comments_preserve_newlines,
+)
+from .cpp_scanner import (
+    _process_cpp_items,
+    _resolve_calls_for_bodies,
+    _strip_type_decorators,
+    scan_cpp_codebase,
+)
+from .font_manager import (
+    _decode_sfnt_name,
+    _infer_font_from_filename,
+    _load_gui_font,
+    _parse_sfnt_names_from_bytes,
+    count_ascii_glyphs,
+    count_ascii_glyphs_from_bytes,
+    discover_system_fonts,
+    draw_text_with_fallback,
+    estimate_headless_text_width,
+    font_has_full_ascii,
+    get_system_font_dirs,
+    group_fonts_by_family,
+    measure_text_width,
+    pop_last_grapheme,
+    split_graphemes,
+    unload_fallback_emoji_font,
+)
+from .gui_app import run_gui
+from .gui_canvas import (
+    _draw_bezier_arrow,
+    _eval_cubic_bezier,
+    _sample_bezier_distance,
+    draw_connections,
+    draw_node_cards,
+    draw_stages,
+    draw_world_grid,
+)
+from .gui_hit_test import (
+    _find_hover_link_target,
+    _hit_test_edge,
+    _hit_test_port,
+    hit_test_node_card,
+)
+from .gui_modals import (
+    MODAL_KIND_OPTIONS,
+    MODAL_LOOP_OPTIONS,
+    OverlayState,
+    _wrap_modal_lines,
+    compute_modal_field_rects,
+    draw_node_description_tooltip,
+    draw_overlay_button,
+    draw_text_modal,
+    draw_ui_text,
+    handle_modal_keyboard,
+    hit_test_text_modal,
+    is_text_modal_open,
+    make_overlay_state,
+    open_overlay_state,
+)
+from .gui_overlays import (
+    FONT_SIZE_PRESETS,
+    clear_expired_warning,
+    compute_overlay_rects,
+    compute_toolbar_rects,
+    draw_colors_submenu,
+    draw_fonts_submenu,
+    draw_hover_link_tooltip,
+    draw_legend_panel,
+    draw_toolbar,
+    draw_warning_banner,
+    handle_overlay_wheel,
+    hit_test_colors_submenu,
+    hit_test_fonts_submenu,
+    hit_test_toolbar,
+    set_warning,
+)
+from .layout_stages import (
+    add_stage,
+    apply_cursor_anchored_zoom,
+    assign_file_pair_color,
+    clamp_zoom,
+    compute_fit_camera,
+    delete_stage,
+    ensure_non_overlapping_layout,
+    move_stage,
+    rename_stage,
+    resize_stage,
+    sync_stage_membership,
+)
+from .node_mutations import (
+    _parse_modal_parameters,
+    add_manual_node,
+    apply_selection_highlight,
+    create_manual_connection,
+    create_manual_connection_checked,
+    delete_connection,
+    delete_node,
+    toggle_highlight_mode,
+    update_node_description,
+)
+from .ports_and_validation import (
+    MeasureTextFn,
+    _are_types_compatible,
+    _default_measure_text,
+    _estimate_pill_rows,
+    _format_container_type,
+    _get_node_container_tags,
+    _get_node_loop_pills,
+    _is_container_type_str,
+    _strip_cv_ref,
+    compute_layout_metrics,
+    compute_node_render_height,
+    compute_node_render_size,
+    compute_node_render_width,
+    find_invalid_connections,
+    get_port_world_positions,
+    rebuild_frame_caches,
+    resolve_node_ports,
+    validate_connection,
+    wrap_description_lines,
+)
+from .undo_redo import (
+    MAX_UNDO_STEPS,
+    UndoRedoManager,
+)
+
+_PACKAGE_EXPORTS = [
+    "ROOT_DIR", "DEFAULT_MAP_PATH", "TOOLBAR_HEIGHT", "MIN_ZOOM", "MAX_ZOOM",
+    "FIT_MAX_ZOOM", "PORT_RADIUS", "PORT_HIT_RADIUS", "HEADER_HEIGHT",
+    "STAGE_TITLE_HEIGHT", "PORT_ROW_HEIGHT", "NODE_PAD_X",
+    "MIN_ASCII_GLYPH_COVERAGE", "DESC_MAX_LINES", "CARD_MIN_PORT_GAP",
+    "CARD_DEFAULT_WIDTH", "CARD_MIN_DESC_WIDTH", "DEFAULT_CHAR_WIDTH_RATIO",
+    "VALID_PAIR_RE", "VALID_IDENT_RE", "FILE_PAIR_PALETTE", "LOOP_PORT_NAMES",
+    "load_arch_map", "save_arch_map_atomic", "hex_to_color", "type_to_color",
+    "_decode_sfnt_name", "_parse_sfnt_names_from_bytes",
+    "_infer_font_from_filename", "count_ascii_glyphs_from_bytes",
+    "count_ascii_glyphs", "font_has_full_ascii", "get_system_font_dirs",
+    "discover_system_fonts", "group_fonts_by_family", "_load_gui_font",
+    "measure_text_width", "draw_text_with_fallback",
+    "unload_fallback_emoji_font", "estimate_headless_text_width",
+    "split_graphemes", "pop_last_grapheme",
+    "MAX_UNDO_STEPS", "UndoRedoManager",
+    "strip_comments_preserve_newlines", "extract_includes",
+    "_blank_preprocessor_lines", "_line_of_offset", "_find_matching",
+    "_split_top_level", "normalize_cpp_type", "parse_container_from_type",
+    "_split_type_and_name", "_parse_parameter_list", "_strip_leading_storage",
+    "_iter_top_level_items", "_parse_var_stmt", "_parse_func_header",
+    "_extract_local_containers_from_body", "clamp_zoom",
+    "apply_cursor_anchored_zoom", "compute_fit_camera",
+    "sync_stage_membership", "ensure_non_overlapping_layout", "add_stage",
+    "rename_stage", "delete_stage",
+    "move_stage", "resize_stage", "assign_file_pair_color",
+    "MeasureTextFn", "_default_measure_text", "compute_layout_metrics",
+    "wrap_description_lines", "resolve_node_ports", "_get_node_loop_pills",
+    "_get_node_container_tags", "_estimate_pill_rows",
+    "compute_node_render_width", "compute_node_render_height",
+    "compute_node_render_size", "get_port_world_positions",
+    "rebuild_frame_caches", "_format_container_type",
+    "_is_container_type_str", "_strip_cv_ref", "_are_types_compatible",
+    "validate_connection", "find_invalid_connections",
+    "_process_cpp_items", "_strip_type_decorators",
+    "_resolve_calls_for_bodies", "scan_cpp_codebase",
+    "create_manual_connection_checked", "create_manual_connection",
+    "add_manual_node", "update_node_description", "delete_node",
+    "delete_connection", "apply_selection_highlight", "toggle_highlight_mode",
+    "_parse_modal_parameters", "_canonical_containers",
+    "compute_source_vs_json_diff", "run_diff_cli", "_eval_cubic_bezier",
+    "_draw_bezier_arrow", "_sample_bezier_distance", "draw_world_grid",
+    "draw_stages", "draw_connections", "draw_node_cards",
+    "MODAL_KIND_OPTIONS", "MODAL_LOOP_OPTIONS", "FONT_SIZE_PRESETS",
+    "OverlayState", "make_overlay_state", "is_text_modal_open", "set_warning",
+    "clear_expired_warning", "open_overlay_state", "compute_toolbar_rects",
+    "compute_overlay_rects", "compute_modal_field_rects",
+    "_wrap_modal_lines", "hit_test_toolbar", "hit_test_fonts_submenu",
+    "hit_test_colors_submenu", "hit_test_text_modal", "handle_modal_keyboard",
+    "handle_overlay_wheel", "draw_ui_text", "draw_overlay_button",
+    "draw_toolbar", "draw_hover_link_tooltip",
+    "draw_node_description_tooltip", "draw_warning_banner",
+    "draw_legend_panel", "draw_fonts_submenu", "draw_colors_submenu",
+    "draw_text_modal", "_read_lines_range", "_match_nodes",
+    "_is_const_method", "_print_node_report", "_compute_pair_waves",
+    "_generate_cpp_stub", "compute_swarm_plan", "run_swarm_cli",
+    "run_command_cli", "_find_hover_link_target", "_hit_test_port",
+    "_hit_test_edge", "hit_test_node_card", "run_gui",
+]
+
+_PYRAY_EXPORTS = [
+    name
+    for name in dir(_pyray)
+    if not name.startswith("_") and name not in _PACKAGE_EXPORTS
+]
+
+__all__ = _PACKAGE_EXPORTS + _PYRAY_EXPORTS

@@ -133,23 +133,121 @@ The `.agents/` docs (`README.md`, `CODE_STYLE_AND_KEYBOARD_RULES.md`, `ARCHITECT
 
 ---
 
-## 5. Multi-Agent `arch.py` Workflow & Project Hygiene
+## 5. Multi-Agent `arch.py` Workflow, `/teamwork/swarm` Coordination & Project Hygiene
 
 ### 5.1 Per-File-Pair Ownership & Clean Headers
-- Each `<name>.hpp` + `<name>.cpp` pair in `include/` and `src/` has a single module owner (`settings`, `utils`, `assets`, `entities`, `arena`, `register_types`, plus any future pairs).
+- Each `<name>.hpp` + `<name>.cpp` pair in `include/` and `src/` has a single module owner (`settings`, `utils`, `assets`, `entities`, `arena`, `register_types`, plus any future pairs created via `arch.py`).
 - **Clean `.hpp` Rule**: Never embed node IDs, JSON tags, graph metadata, or agent notes in `.hpp` files. All architecture metadata lives exclusively in `arch_map.json`.
-- **CMake Auto-Discovery**: `CMakeLists.txt` uses `file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "src/*.cpp" "include/*.hpp")`, so adding a new pair requires no `CMakeLists.txt` edit.
+- **CMake Auto-Discovery**: `CMakeLists.txt` uses `file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "src/*.cpp" "include/*.hpp")`, so adding a new `<pair>.hpp` / `<pair>.cpp` pair requires no `CMakeLists.txt` edit.
 
-### 5.2 Query-Before-Edit & Diff-After-Edit Protocol
+### 5.2 Query-Before-Edit & Visual Graph Editing
 1. **Before coding**: Query `arch_map.json` read-only via `arch.py` instead of scanning unrelated files or duplicating helpers:
    - `python arch.py --command "<symbol_or_intent>"` (aliases `--commands` and `--comand` are also supported)
    - Examples: `python arch.py --command "Bullet::collision"`, `python arch.py --command "pair entities"`, `python arch.py --command "add Bullet"`, `python arch.py --command "modify distance_trigger"`
 2. **Edit only owned files**: Coordinate cross-pair interface changes via agreed signatures in `arch_map.json`.
-3. **After coding**: Verify source-to-map synchronization:
-   - `python arch.py --diff` (or `python arch.py --command diff`)
-   - Update `arch_map.json` cleanly so `--diff` exits with code `0` and zero `[MISSING_IN_JSON]`, `[STALE_IN_JSON]`, or `[SIGNATURE_MISMATCH]` entries.
-4. **Visual Graph Inspection**: Launch `python arch.py` to inspect or interactively adjust node layout and parameter-level connections in the ComfyUI-style GUI.
+3. **Interactive Visual Graph (`python arch.py`)**: Launch `python arch.py` to inspect or edit the architecture visually—drag/organize **stage squares**, add/connect **loop nodes**, add or destroy nodes (including new `file_pair`s), customize per-pair colors consistently, and wire **type-validated connections** (invalid connections such as `bool -> Vector2` are blocked with an `"invalid connection"` warning). Every GUI edit persists atomically to `arch_map.json`.
+4. **After coding**: Verify compilation and source-to-map synchronization:
+   - `cmake --build build`
+   - `python arch.py --diff` (or `python arch.py --command diff`), ensuring exit code `0` and zero `[MISSING_IN_JSON]`, `[STALE_IN_JSON]`, or `[SIGNATURE_MISMATCH]` entries.
 
-### 5.3 Path-Agnostic & English-Only Rules
-- **Zero hardcoded drive letters or user-specific paths** in any config, script, or documentation file (`agents.md`, `.agents/*.md`, `arch_map.json`, `arch.py`, `.clangd`, `CMakeLists.txt`). Always resolve paths relative to the repository root.
+### 5.3 `/teamwork/swarm` & GUI-to-Codebase Coordination Workflow
+When a developer edits the architecture in the `python arch.py` GUI and then runs `/teamwork/swarm update the codebase` (or a similar `/command` swarm prompt), agents coordinate without file conflicts or broken builds by following this protocol:
+
+1. **User Visual Edit -> Atomic Map Persistence**:
+   - The user edits `arch_map.json` in `python arch.py` (organizing stage boxes, adding/wiring loop nodes, adding or deleting nodes, creating new `.hpp`/`.cpp` pairs with consistent colors, or adding/removing type-validated connections).
+   - Every GUI change is written atomically to `arch_map.json`.
+2. **Swarm Planning (`--command swarm`)**:
+   - Before spawning or editing, the orchestrator runs `python arch.py --command swarm` (or `--comand swarm`, `sync`, `plan`) **read-only**.
+   - `arch.py` compares `arch_map.json` against live `include/` and `src/` and outputs:
+     - **Bidirectional GUI-to-C++ Deltas**:
+       - `[ADD_TO_CPP]` (`STALE_IN_JSON` items: new `file_pairs`, `"manual": true` or `"kind": "loop"` nodes, and GUI-added connections present in `arch_map.json` but not yet implemented in C++).
+       - `[DELETE_FROM_CPP]` (`MISSING_IN_JSON` items: symbols or edges still in C++ that were deleted from `arch_map.json` in the GUI).
+       - `[MODIFY_CPP]` (`SIGNATURE_MISMATCH` items: return types, parameters, members, containers, or enum values updated in `arch_map.json`).
+     - **Stage Groupings & Dependency-Ordered Parallel Waves**: Using SCC condensation (Tarjan's algorithm) with deterministic cycle breaking over `file_pair` dependencies, `arch.py` schedules independent/leaf pairs in parallel waves before dependents (for example: leaf/core pairs such as `settings`, `assets`, `utils` -> `entities` -> `arena` -> `register_types`, alongside any new pairs).
+     - **Exact Locations & C++17 Stubs**: Target `.hpp`/`.cpp` paths, exact insertion/edit line ranges, cross-pair contracts, and C++17 stubs following the Zero-Arrow-Operator rule (`->` forbidden) and in-class default member initializers.
+3. **Disjoint Per-Pair Subagent Execution**:
+   - Assign **one subagent per `file_pair`** within each wave so concurrent subagents never edit the same `.hpp` or `.cpp` file.
+   - Each subagent queries `python arch.py --command "<symbol_or_intent>"` (or `--comand ...`) before editing to inspect exact surrounding lines, parameter orders (e.g., `Bullet::collision(int, Vector2)` vs `Ammo::collision(Vector2, int)`), containers, and upstream/downstream callers/callees.
+   - Each subagent edits **only** its assigned `include/<pair>.hpp` and `src/<pair>.cpp` (keeping `.hpp` clean of graph tags, isolating any low-level Godot pointer/ID plumbing in `src/assets.cpp`, using `.` dot syntax via references, and formatting strings with `vformat` / `String::num_int64`).
+4. **Build & Final Sync Verification**:
+   - Once all dependency waves complete, run `cmake --build build` (`CMakeLists.txt` automatically discovers any new `.hpp`/`.cpp` files via `GLOB_RECURSE`).
+   - Refresh line ranges / implemented node flags in `arch_map.json` (clearing `"manual": true` once implemented) and run `python arch.py --diff`, verifying exit code `0` with zero drift.
+
+### 5.4 `arch.py` CLI Reference (`--command` / `--commands` / `--comand` & `--diff`)
+
+All `--command`, `--commands`, and `--comand` flags accept both quoted (`--command "add Bullet"`) and unquoted (`--command add Bullet`) multi-word queries and are **strictly read-only** (never modifying `arch_map.json`, `include/`, or `src/`):
+
+| CLI Invocation | Purpose & Output |
+|---|---|
+| `python arch.py --command "<symbol>"` | Looks up a node (`Bullet::collision`, `distance_trigger`, `CallOfGodyArena::_process`), printing exact `.hpp`/`.cpp` paths and line ranges, extracted source snippets, `members` & `containers`, and upstream callers + downstream callees. |
+| `python arch.py --command "pair <name>"` | Summarizes a file pair (`pair entities`), including files, normalized includes, all nodes with line ranges, containers, and cross-file connections. |
+| `python arch.py --command "add <target>"` | Shows target file(s), exact insertion line range (e.g., struct/class closing brace or end of file), surrounding context snippet, existing members/containers, and connected nodes. |
+| `python arch.py --command "modify <symbol>"` | Shows exact `.hpp` + `.cpp` snippets, line ranges, ordered parameters/types, members/containers, and all impacted upstream callers + downstream callees. |
+| `python arch.py --command "delete <symbol>"` | Shows exact `.hpp` + `.cpp` line ranges to remove and every dependent node, connection, and file referencing that symbol. |
+| `python arch.py --command swarm` *(aliases: `sync`, `plan`)* | Generates the `/teamwork/swarm` execution plan: `[ADD_TO_CPP]` / `[DELETE_FROM_CPP]` / `[MODIFY_CPP]` deltas, stage groupings, SCC-condensed parallel waves by `file_pair`, exact file/line targets, C++17 stubs, and post-edit verification steps. |
+| `python arch.py --command stages` | Lists all visual stage squares ordered by `order`, showing bounding boxes, enclosed `file_pairs`, and contained nodes. |
+| `python arch.py --command "stage <name>"` | Filters the stage listing to stages matching `<name>` (case-insensitive substring or ID). |
+| `python arch.py --command loops` | Lists all GUI-modeled `"kind": "loop"` nodes and annotated C++ `loops` entries with locations, loop types, collections, iterators, and connected loop-back wires. |
+| `python arch.py --diff` *(or `--command diff` / `--comand diff`)* | Audits live `include/*.hpp` and `src/*.cpp` against `arch_map.json`, reporting `[MISSING_IN_JSON]`, `[STALE_IN_JSON]`, and `[SIGNATURE_MISMATCH]`; exits `0` when synchronized and `1` on drift. |
+
+*(Flags `--commands` and `--comand` are full aliases for `--command`, e.g., `python arch.py --comand swarm` or `python arch.py --commands "pair entities"`.)*
+
+### 5.5 Path-Agnostic & English-Only Rules
+- **Zero hardcoded drive letters or user-specific paths** in any config, script, or documentation file (`agents.md`, `.agents/*.md`, `arch_map.json`, `arch.py`, `nodes_system/*.py`, `.clangd`, `CMakeLists.txt`). Always resolve paths relative to the repository root (`Path(__file__).resolve().parent.parent` inside `nodes_system/`).
 - **English-only**: All C++ identifiers, comments, Python code, commit messages, and Markdown docs must be written in clear English.
+
+---
+
+## 6. `/command` + `/swarm` / `/teamwork` Coordination for `nodes_system/` (Modular Python Node-Graph Tool)
+
+The node-graph GUI and CLI live in the modular `nodes_system/` package, with `arch.py` kept at the repository root as a thin entrypoint and backward-compatible re-export facade (`<= 250` lines).
+
+### 6.1 Modular `nodes_system/` Subsystem Layout
+
+Every `.py` file inside `nodes_system/` MUST stay **strictly `<= 800` lines** with zero circular imports and zero raylib window creation at import time (`init_window` stays isolated inside `gui_app.run_gui()`):
+
+| File | Wave | Responsibility |
+|---|---|---|
+| `nodes_system/constants.py` | Wave 1 (leaf) | `ROOT_DIR`, `DEFAULT_MAP_PATH`, layout/UI constants, regex validators, palette, atomic JSON load/save, color helpers |
+| `nodes_system/font_manager.py` | Wave 1 (leaf) | Cross-platform OS font discovery, SFNT `name` table parsing, filename fallback, raylib font loading/unloading |
+| `nodes_system/cpp_lexer.py` | Wave 1 (leaf) | Comment-preserving C++17 tokenization, `#include` extraction, type normalization, container/signature/local parsing |
+| `nodes_system/layout_stages.py` | Wave 2 | Zoom clamping & cursor-anchored math, `compute_fit_camera`, stage box CRUD, spatial membership sync, file-pair color assignment |
+| `nodes_system/ports_and_validation.py` | Wave 2 | Port resolution (`loop` & standard nodes), pill/height sizing, port world positions, `rebuild_frame_caches`, `validate_connection` |
+| `nodes_system/cpp_scanner.py` | Wave 2 | Multi-file C++17 AST/symbol scanner (`scan_cpp_codebase`) and deterministic per-body call resolution |
+| `nodes_system/node_mutations.py` | Wave 3 | Checked connection creation, manual node/loop creation, node/edge deletion, highlight state toggles |
+| `nodes_system/cpp_diff.py` | Wave 3 | Source-vs-JSON comparison (`compute_source_vs_json_diff`, `run_diff_cli`) |
+| `nodes_system/gui_canvas.py` | Wave 3 | Cubic bezier math/hit-testing, world grid, stage boxes, connection wires, and node card rendering |
+| `nodes_system/gui_overlays.py` | Wave 3 | 2-row toolbar geometry, warning banner, legend panel, Fonts/Colors submenus, and text modals |
+| `nodes_system/cli_commands.py` | Wave 4 | Read-only `--command`/`--commands`/`--comand` queries (`<symbol>`, `pair`, `add`, `modify`, `delete`, `swarm`, `stages`, `loops`, `diff`) |
+| `nodes_system/gui_app.py` | Wave 4 | Interactive raylib GUI loop (`run_gui`), `sync_caches()` frame-cache synchronization, and LMB/keyboard state machine |
+| `nodes_system/__init__.py` | Wave 5 (facade) | Explicit package re-exports of public and tested helper symbols |
+| `arch.py` *(root, `<= 250` lines)* | Wave 5 (facade) | Thin CLI/GUI entrypoint, backward-compatible symbol re-exports, and `pyray` monkeypatch propagation into `gui_app`/`gui_canvas`/`gui_overlays` |
+
+### 6.2 `/command` + `/swarm` / `/teamwork` Protocol for Modifying `nodes_system/`
+
+Whenever the user requests changes, redesigns, or new features for the node-graph tool (`nodes_system/`), orchestrators and subagents follow this conflict-free protocol:
+
+1. **One Subagent Per `.py` Subsystem File**:
+   - Assign **one dedicated subagent per `nodes_system/<sub_system>.py` file** touched by the request. Never allow two concurrent subagents to edit the same `.py` file.
+   - Keep `include/` and `src/` untouched unless the user explicitly authorizes C++ edits.
+2. **Hard `<= 800` Lines Maximum Per Subsystem File**:
+   - Every `.py` file in `nodes_system/` MUST remain **`<= 800` lines** (`arch.py` **`<= 250` lines**).
+   - If a requested feature or refactor would push a module near or above 800 lines, **proactively split out a cohesive new `nodes_system/<new_sub_system>.py` module** and wire its exports through `nodes_system/__init__.py` and `arch.py` in the final wave.
+3. **Dependency-Ordered Parallel Waves**:
+   - **Wave 1**: `constants.py`, `font_manager.py`, `cpp_lexer.py` (in parallel)
+   - **Wave 2**: `layout_stages.py`, `ports_and_validation.py`, `cpp_scanner.py` (in parallel)
+   - **Wave 3**: `node_mutations.py`, `cpp_diff.py`, `gui_canvas.py`, `gui_overlays.py` (in parallel)
+   - **Wave 4**: `cli_commands.py`, `gui_app.py` (in parallel)
+   - **Wave 5**: `nodes_system/__init__.py` and `arch.py` (update re-exports after subsystem interfaces settle)
+   - Preserve backward-compatible `arch.<symbol>` imports, keep `init_window` strictly inside `gui_app.run_gui()`, and call `sync_caches()` / `rebuild_frame_caches` immediately after any mid-frame `arch_data` mutation or drag in `gui_app.py`.
+4. **Canonical `/command` + `/swarm` / `/teamwork` Invocation Pattern**:
+   ```text
+   /teamwork/swarm Update nodes_system/ for <feature_or_redesign>:
+   - Assign one subagent per nodes_system/<sub_system>.py file (disjoint ownership, dependency waves 1 -> 5).
+   - Enforce <= 800 lines max per nodes_system/*.py file (split into a new <sub_system>.py if needed) and <= 250 lines for arch.py.
+   - Update nodes_system/__init__.py and arch.py re-exports in Wave 5, keep init_window inside gui_app.run_gui(), and verify all gates before finishing.
+   ```
+5. **Mandatory Post-Change Verification Gates**:
+   - **Line-Count Gate**: Verify every `nodes_system/*.py` file is `<= 800` lines and `arch.py` is `<= 250` lines.
+   - **CLI & Sync Gates**: Run `python arch.py --diff` (exit code `0`), `python arch.py --command diff`, and read-only `--command` / `--comand` queries (`Bullet::collision`, `swarm`, `stages`, `loops`) confirming `arch_map.json` SHA-256 is unchanged.
+   - **Headless GUI & Cache-Safety Gates**: Run headless unit/regression checks covering `rebuild_frame_caches` / `sync_caches()` after mid-frame node add/delete, `validate_connection`, `compute_fit_camera`, `save_arch_map_atomic`, and zero unexpected changes to `include/` or `src/`.
