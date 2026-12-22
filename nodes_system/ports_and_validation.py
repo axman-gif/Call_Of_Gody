@@ -17,8 +17,22 @@ from .constants import (
     PORT_ROW_HEIGHT,
 )
 from .font_manager import estimate_headless_text_width, pop_last_grapheme, split_graphemes
+from .godot_safety import (
+    STL_CONTAINER_NAMES,
+    is_stl_container_type,
+    validate_connection_godot_safety,
+)
 
 MeasureTextFn = Callable[[str, float], float]
+
+_MAP_CONTAINERS = frozenset(
+    {
+        "std::unordered_map",
+        "std::map",
+        "std::multimap",
+        "std::unordered_multimap",
+    }
+)
 
 
 def _default_measure_text(text: str, size: float) -> float:
@@ -128,8 +142,9 @@ def resolve_node_ports(
             left_ports.append({"id": pid, "label": lbl, "type": dtype})
 
         iter_var = loop_info.get("iterator_var") or "item"
+        iter_type = str(loop_info.get("iterator_type") or "").strip() or "auto"
         for pid, lbl, dtype in (
-            ("item_out", f"item_out ({iter_var})", "auto"),
+            ("item_out", f"item_out ({iter_var})", iter_type),
             ("index_out", "index_out: size_t", "size_t"),
             ("body", "body: flow", "flow"),
             ("loop_out", "loop_out: flow", "flow"),
@@ -481,33 +496,27 @@ def rebuild_frame_caches(
 
 def _format_container_type(cont: Dict[str, Any]) -> Tuple[str, Optional[str]]:
     """Format a structured container entry into `(full_type_str, element_type)`."""
-    ctype = cont.get("container_type", "")
-    elems = cont.get("element_or_kv_types", [])
+    ctype = str(cont.get("container_type", "") or "").strip()
+    elems = cont.get("element_or_kv_types", []) or []
     cap = cont.get("capacity")
-    if ctype == "std::vector" and elems:
-        return f"std::vector<{elems[0]}>", elems[0]
-    if ctype == "std::unordered_map" and len(elems) >= 2:
-        return f"std::unordered_map<{elems[0]}, {elems[1]}>", elems[1]
     if ctype == "std::bitset" and cap is not None:
         return f"std::bitset<{cap}>", "bool"
     if ctype == "c_array" and elems and cap is not None:
         return f"{elems[0]} [{cap}]", elems[0]
     if ctype == "Ref" and elems:
         return f"Ref<{elems[0]}>", elems[0]
+    if ctype == "std::array" and elems:
+        if cap is not None:
+            return f"std::array<{elems[0]}, {cap}>", elems[0]
+        if len(elems) >= 2:
+            return f"std::array<{elems[0]}, {elems[1]}>", elems[0]
+        return f"std::array<{elems[0]}>", elems[0]
+    if ctype in _MAP_CONTAINERS and len(elems) >= 2:
+        return f"{ctype}<{elems[0]}, {elems[1]}>", elems[1]
+    if ctype in STL_CONTAINER_NAMES and elems:
+        joined = ", ".join(str(e) for e in elems)
+        return f"{ctype}<{joined}>", elems[-1]
     return "container", elems[0] if elems else None
-
-
-def _is_container_type_str(t: str) -> bool:
-    """Return True if `t` denotes a container or Ref<T> type string."""
-    s = (t or "").strip()
-    return (
-        s == "container"
-        or s.startswith("std::vector")
-        or s.startswith("std::unordered_map")
-        or s.startswith("std::bitset")
-        or "[" in s
-        or s.startswith("Ref<")
-    )
 
 
 def _strip_cv_ref(t: str) -> str:
@@ -515,6 +524,24 @@ def _strip_cv_ref(t: str) -> str:
     s = re.sub(r"\bconst\b", "", (t or "").strip())
     s = s.replace("&", "").strip()
     return " ".join(s.split())
+
+
+def _is_container_type_str(t: str) -> bool:
+    """Return True if `t` denotes a container or Ref<T> type string."""
+    s = (t or "").strip()
+    if not s:
+        return False
+    if s == "container" or "[" in s:
+        return True
+    stripped = _strip_cv_ref(s)
+    if s.startswith("Ref<") or stripped.startswith("Ref<"):
+        return True
+    if is_stl_container_type(s):
+        return True
+    return any(
+        stripped == prefix or stripped.startswith(f"{prefix}<")
+        for prefix in STL_CONTAINER_NAMES
+    )
 
 
 def _are_types_compatible(
@@ -537,7 +564,10 @@ def _are_types_compatible(
     if s == "void" or d == "void":
         return s == d
 
-    if s == "auto" or d == "auto":
+    s_base = _strip_cv_ref(s)
+    d_base = _strip_cv_ref(d)
+
+    if s == "auto" or d == "auto" or s_base == "auto" or d_base == "auto":
         return True
 
     if d == "container":
@@ -549,8 +579,6 @@ def _are_types_compatible(
     if s == d:
         return True
 
-    s_base = _strip_cv_ref(s)
-    d_base = _strip_cv_ref(d)
     if s_base == d_base:
         # Avoid silent pointer-vs-value mismatch unless both are pointers
         if ("*" in s) == ("*" in d):
@@ -582,7 +610,7 @@ def validate_connection(
     check_duplicates: bool = True,
     allow_existing: bool = False,
 ) -> Tuple[bool, str]:
-    """Validate a directed `from_node:from_port -> to_node:to_port` connection per SPEC §5.2(9)."""
+    """Validate a directed `from_node:from_port -> to_node:to_port` connection."""
     nodes_by_id = {n["id"]: n for n in arch_data.get("nodes", [])}
     if from_node_id not in nodes_by_id or to_node_id not in nodes_by_id:
         return False, "invalid connection: unknown source or target node"
@@ -614,8 +642,9 @@ def validate_connection(
 
     if fkind == "loop":
         if from_port == "item_out":
-            src_type = "auto"
-            coll_name = (fn.get("loop_info") or {}).get("collection") or ""
+            loop_info = fn.get("loop_info") or {}
+            src_type = str(loop_info.get("iterator_type") or "auto").strip() or "auto"
+            coll_name = loop_info.get("collection") or ""
             for n in arch_data.get("nodes", []):
                 for cont in n.get("containers", []):
                     if cont.get("name") == coll_name and cont.get(
@@ -669,7 +698,40 @@ def validate_connection(
     if src_type is None:
         src_type = "void"
 
-    # 2. Check target port rules
+    # 2. Resolve target port types & check Godot STL container memory safety first
+    dst_member_type: Optional[str] = None
+    for m in tn.get("members", []):
+        if m.get("name") == to_port:
+            dst_member_type = m.get("type")
+            break
+    if dst_member_type is None:
+        for cont in tn.get("containers", []):
+            if cont.get("name") == to_port:
+                dst_member_type, _ = _format_container_type(cont)
+                break
+
+    dst_type: Optional[str] = None
+    for p in tn.get("parameters", []):
+        if p.get("name") == to_port:
+            dst_type = p.get("type")
+            break
+    if dst_type is None and allow_existing and existing_match is not None:
+        dst_type = existing_match.get("data_type")
+
+    safety_ok, safety_err = validate_connection_godot_safety(
+        src_type,
+        dst_member_type or dst_type,
+        existing_data_type=(
+            existing_match.get("data_type")
+            if (allow_existing and existing_match is not None)
+            else None
+        ),
+        arch_data=arch_data,
+    )
+    if not safety_ok:
+        return False, f"invalid connection: {safety_err}"
+
+    # 3. Check target port rules
     tkind = tn.get("kind", "")
     if tkind == "loop":
         if to_port == "loop_in":
@@ -691,17 +753,6 @@ def validate_connection(
     if to_port == "symbol" and tkind in ("class", "struct", "enum"):
         return True, ""
 
-    dst_member_type: Optional[str] = None
-    for m in tn.get("members", []):
-        if m.get("name") == to_port:
-            dst_member_type = m.get("type")
-            break
-    if dst_member_type is None:
-        for cont in tn.get("containers", []):
-            if cont.get("name") == to_port:
-                dst_member_type, _ = _format_container_type(cont)
-                break
-
     if (
         tkind in ("global", "container", "class", "struct")
         and dst_member_type is not None
@@ -719,15 +770,6 @@ def validate_connection(
             False,
             f"invalid connection: cannot connect {src_type} -> {dst_member_type}",
         )
-
-    # Typed parameter target
-    dst_type: Optional[str] = None
-    for p in tn.get("parameters", []):
-        if p.get("name") == to_port:
-            dst_type = p.get("type")
-            break
-    if dst_type is None and allow_existing and existing_match is not None:
-        dst_type = existing_match.get("data_type")
 
     if dst_type is None:
         return False, f"invalid connection: unknown target port `{to_port}`"

@@ -15,7 +15,7 @@ from pyray import (
     Rectangle, Vector2,
     begin_drawing, begin_mode_2d, check_collision_point_rec,
     clear_background, close_window, end_drawing, end_mode_2d,
-    get_mouse_position, get_mouse_wheel_move, get_screen_height,
+    get_frame_time, get_mouse_position, get_mouse_wheel_move, get_screen_height,
     get_screen_to_world_2d, get_screen_width, init_window, is_key_down,
     is_key_pressed, is_mouse_button_down, is_mouse_button_pressed,
     is_mouse_button_released, set_config_flags, set_target_fps, unload_font,
@@ -31,21 +31,20 @@ from .font_manager import (
     group_fonts_by_family, measure_text_width, unload_fallback_emoji_font,
 )
 from .gui_canvas import (
-    PortCacheEntry, draw_connections, draw_node_cards, draw_stages,
-    draw_world_grid,
-)
-from .gui_hit_test import (
-    _find_hover_link_target, _hit_test_edge, _hit_test_port,
+    PortCacheEntry, _find_hover_link_target, _hit_test_edge, _hit_test_port,
+    draw_connections, draw_node_cards, draw_stages, draw_world_grid,
     hit_test_node_card,
 )
 from .gui_overlays import (
-    clear_expired_warning, compute_overlay_rects, compute_toolbar_rects,
-    draw_colors_submenu, draw_fonts_submenu, draw_hover_link_tooltip,
-    draw_legend_panel, draw_node_description_tooltip, draw_text_modal,
-    draw_toolbar, draw_warning_banner, handle_modal_keyboard,
-    handle_overlay_wheel, hit_test_colors_submenu, hit_test_fonts_submenu,
-    hit_test_text_modal, hit_test_toolbar, is_text_modal_open,
-    make_overlay_state, open_overlay_state, set_warning,
+    clear_expired_warning, compute_autocomplete_popup_rect,
+    compute_overlay_rects, compute_toolbar_rects, draw_colors_submenu,
+    draw_fonts_submenu, draw_hover_link_tooltip, draw_legend_panel,
+    draw_node_description_tooltip, draw_text_modal, draw_toolbar,
+    draw_warning_banner, handle_modal_click, handle_modal_drag,
+    handle_modal_keyboard, handle_overlay_wheel, hit_test_colors_submenu,
+    hit_test_fonts_submenu, hit_test_toolbar, is_modal_or_popup_hit,
+    is_text_modal_open, make_overlay_state, open_overlay_state,
+    resolve_edit_overlay_kind, scroll_popup_by, set_warning,
 )
 from .layout_stages import (
     add_stage, apply_cursor_anchored_zoom, assign_file_pair_color, clamp_zoom,
@@ -53,9 +52,8 @@ from .layout_stages import (
     move_stage, rename_stage, sync_stage_membership,
 )
 from .node_mutations import (
-    _parse_modal_parameters, add_manual_node, apply_selection_highlight,
-    create_manual_connection_checked, delete_connection, delete_node,
-    toggle_highlight_mode, update_node_description,
+    apply_selection_highlight, create_manual_connection_checked,
+    delete_connection, delete_node, submit_modal_form, toggle_highlight_mode,
 )
 from .ports_and_validation import (
     compute_node_render_size, find_invalid_connections, rebuild_frame_caches,
@@ -272,75 +270,35 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
         )
         kind_open = overlay_state.active_overlay
         fields = overlay_state.modal_fields
-        if kind_open in ("add_node", "add_loop"):
-            if kind_open == "add_node":
-                nkind = fields.get("kind", "function")
-                params = _parse_modal_parameters(fields.get("parameters", ""))
-                linfo = (
-                    {"loop_type": "for_each", "collection": "items", "iterator_var": "item", "condition": None}
-                    if nkind == "loop" else None
-                )
-                parent_arg, ret_arg = fields.get("parent", "") or None, fields.get("return_type", "") or None
-            else:
-                nkind, params, parent_arg, ret_arg = "loop", None, None, None
-                linfo = {
-                    "loop_type": fields.get("loop_type", "for_each"),
-                    "collection": fields.get("collection", "").strip() or None,
-                    "iterator_var": fields.get("iterator_var", "").strip() or "item",
-                    "condition": fields.get("condition", "").strip() or None,
-                }
-            pre_snap = cap_snap()
-            node, err = add_manual_node(
-                arch_data, fields.get("file_pair", ""), nkind, fields.get("name", ""),
-                parent=parent_arg, return_type=ret_arg, parameters=params,
-                loop_info=linfo, x=center_w.x, y=center_w.y,
-                description=fields.get("description", ""),
-            )
-            if node is None:
-                overlay_state.modal_error = err
-                return
+        pre_snap = cap_snap()
+        ok, err_msg, new_selected_id, did_mutate = submit_modal_form(
+            arch_data,
+            kind_open,
+            fields,
+            loop_type=fields.get("loop_type", "for_each"),
+            node_kind=fields.get("kind", "function"),
+            selected_node_id=selected_node_id,
+            selected_stage_id=selected_stage_id,
+            center_x=center_w.x,
+            center_y=center_w.y,
+            root_dir=ROOT_DIR,
+        )
+        if not ok:
+            overlay_state.modal_error = err_msg
+            return
+        overlay_state.modal_error = ""
+        overlay_state.active_overlay = None
+        overlay_state.dragging_text_field = None
+        if did_mutate:
             undo_mgr.push_snapshot(pre_snap)
-            selected_node_id, selected_edge_id, selected_stage_id = node["id"], None, None
-            apply_selection_highlight(arch_data, selected_node_id, None)
-            overlay_state.active_overlay = None
-            sync_caches()
-            sync_stage_membership(arch_data, node_sizes=node_sizes)
-            persist_state()
-        elif kind_open == "edit_node":
-            if not selected_node_id or selected_node_id not in nodes_by_id:
-                overlay_state.modal_error = "No node selected"
-                return
-            new_desc = fields.get("description", "")
-            cur_desc = str(nodes_by_id[selected_node_id].get("description") or "")
-            if new_desc.strip() == cur_desc.strip():
-                overlay_state.active_overlay = None
-                return
-            pre_snap = cap_snap()
-            ok, err = update_node_description(arch_data, selected_node_id, new_desc)
-            if not ok:
-                overlay_state.modal_error = err
-                return
-            undo_mgr.push_snapshot(pre_snap)
-            overlay_state.active_overlay = None
-            sync_caches()
-            persist_state()
-        elif kind_open == "rename_stage":
-            new_nm = fields.get("name", "").strip()
-            if not new_nm:
-                overlay_state.modal_error = "Stage name cannot be empty"
-                return
-            cur_st = next((s for s in stages if s.get("id") == selected_stage_id), None)
-            if cur_st is not None and str(cur_st.get("name", "")).strip() == new_nm:
-                overlay_state.active_overlay = None
-                return
-            pre_snap = cap_snap()
-            if selected_stage_id and rename_stage(arch_data, selected_stage_id, new_nm):
-                undo_mgr.push_snapshot(pre_snap)
-                overlay_state.active_overlay = None
-                sync_caches()
-                persist_state()
+            if kind_open in ("add_node", "add_loop", "edit_node", "edit_loop"):
+                selected_node_id, selected_edge_id, selected_stage_id = new_selected_id, None, None
             else:
-                overlay_state.modal_error = "No stage selected"
+                selected_node_id = new_selected_id
+            sync_caches()
+            if kind_open != "rename_stage":
+                sync_stage_membership(arch_data, node_sizes=node_sizes)
+            persist_state()
 
     def handle_toolbar_action(action: str, sw: float, sh: float) -> None:
         nonlocal selected_node_id, selected_edge_id, selected_stage_id
@@ -364,8 +322,10 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
             persist_state()
         elif action in ("fonts", "colors", "add_node", "add_loop"):
             open_overlay_state(overlay_state, action, arch_data, selected_node_id, selected_stage_id)
-        elif action == "edit_node" and selected_node_id:
-            open_overlay_state(overlay_state, "edit_node", arch_data, selected_node_id, selected_stage_id)
+        elif action == "edit_node":
+            edit_kind = resolve_edit_overlay_kind(arch_data, selected_node_id)
+            if edit_kind is not None:
+                open_overlay_state(overlay_state, edit_kind, arch_data, selected_node_id, selected_stage_id)
         elif action == "ren_stage" and selected_stage_id:
             open_overlay_state(overlay_state, "rename_stage", arch_data, selected_node_id, selected_stage_id)
         elif action == "add_stage":
@@ -392,6 +352,7 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
     try:
         while not window_should_close():
             sw, sh = float(get_screen_width()), float(get_screen_height())
+            frame_dt = float(get_frame_time() or (1.0 / 60.0))
             mouse = get_mouse_position()
             font_size = float(ui_state["font"].get("size", 14))
             sync_caches()
@@ -404,7 +365,7 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
             text_modal_open = is_text_modal_open(overlay_state.active_overlay)
 
             if text_modal_open:
-                if handle_modal_keyboard(overlay_state) == "submit":
+                if handle_modal_keyboard(overlay_state, arch_data, dt=frame_dt) == "submit":
                     submit_active_modal()
             else:
                 ctrl_held = is_key_down(KEY_LEFT_CONTROL) or is_key_down(KEY_RIGHT_CONTROL)
@@ -425,7 +386,9 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
                     overlay_state.active_overlay = None
                     overlay_state.warning_msg = ""
                 if not ctrl_held and is_key_pressed(KEY_E) and selected_node_id:
-                    open_overlay_state(overlay_state, "edit_node", arch_data, selected_node_id, selected_stage_id)
+                    edit_kind = resolve_edit_overlay_kind(arch_data, selected_node_id)
+                    if edit_kind is not None:
+                        open_overlay_state(overlay_state, edit_kind, arch_data, selected_node_id, selected_stage_id)
                 if not ctrl_held and is_key_pressed(KEY_R):
                     cx, cy, cz = compute_fit_camera(
                         nodes, sw, sh, TOOLBAR_HEIGHT, stages=stages, node_sizes=node_sizes
@@ -459,10 +422,12 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
             pair_list = sorted(set(arch_data.get("file_pairs", {}).keys()) | set(pair_colors.keys()))
             wheel = get_mouse_wheel_move()
             if abs(wheel) > 1e-4:
-                if (
-                    not handle_overlay_wheel(mouse, wheel, overlay_rects, family_names, pair_list, overlay_state)
-                    and not is_text_modal_open(overlay_state.active_overlay)
-                ):
+                if is_text_modal_open(overlay_state.active_overlay):
+                    if overlay_state.autocomplete_open:
+                        popup_rec = compute_autocomplete_popup_rect(overlay_rects["modal"], overlay_state)
+                        if popup_rec is not None and check_collision_point_rec(mouse, popup_rec):
+                            scroll_popup_by(overlay_state, -1 if wheel > 0 else 1)
+                elif not handle_overlay_wheel(mouse, wheel, overlay_rects, family_names, pair_list, overlay_state):
                     nx, ny, nz = apply_cursor_anchored_zoom(
                         camera.target.x, camera.target.y, camera.zoom, camera.zoom * (1.12 ** wheel), mouse.x, mouse.y
                     )
@@ -513,24 +478,22 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
                         undo_mgr.push_snapshot(pre_snap)
                         sync_caches()
                         persist_state()
-                elif is_text_modal_open(overlay_state.active_overlay) and check_collision_point_rec(
-                    mouse, overlay_rects["modal"]
+                elif is_text_modal_open(overlay_state.active_overlay) and is_modal_or_popup_hit(
+                    mouse, overlay_rects["modal"], overlay_state
                 ):
                     consumed = True
-                    btn_action, new_idx, field_update = hit_test_text_modal(
-                        mouse, overlay_rects["modal"], overlay_state.active_overlay, overlay_state.modal_field_order
+                    btn_action = handle_modal_click(
+                        mouse, overlay_rects["modal"], overlay_state, arch_data, active_font=active_font
                     )
-                    if field_update is not None:
-                        overlay_state.modal_fields[field_update[0]] = field_update[1]
-                    if new_idx is not None:
-                        overlay_state.modal_active_idx = new_idx
                     if btn_action == "submit":
                         submit_active_modal()
                     elif btn_action == "cancel":
                         overlay_state.active_overlay = None
+                        overlay_state.dragging_text_field = None
 
                 if not consumed and overlay_state.active_overlay is not None:
                     overlay_state.active_overlay = None
+                    overlay_state.dragging_text_field = None
                     consumed = True
 
                 if not consumed:
@@ -550,7 +513,9 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
                             apply_selection_highlight(arch_data, selected_node_id, None)
                             if is_dbl:
                                 last_node_click_id = None
-                                open_overlay_state(overlay_state, "edit_node", arch_data, selected_node_id, selected_stage_id)
+                                edit_kind = resolve_edit_overlay_kind(arch_data, selected_node_id)
+                                if edit_kind is not None:
+                                    open_overlay_state(overlay_state, edit_kind, arch_data, selected_node_id, selected_stage_id)
                             else:
                                 last_node_click_id, last_node_click_time = hit_node["id"], now
                                 dragging_node_id, node_drag_moved = hit_node["id"], False
@@ -597,7 +562,9 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
             drag_moved_this_frame = False
             if lmb_down:
                 dx, dy = mouse.x - last_mouse.x, mouse.y - last_mouse.y
-                if dragging_node_id and dragging_node_id in nodes_by_id:
+                if is_text_modal_open(overlay_state.active_overlay) and overlay_state.dragging_text_field:
+                    handle_modal_drag(mouse, overlay_rects["modal"], overlay_state, active_font)
+                elif dragging_node_id and dragging_node_id in nodes_by_id:
                     if abs(dx) > 0.01 or abs(dy) > 0.01:
                         g = nodes_by_id[dragging_node_id]["gui"]
                         g["x"] = round(float(g["x"]) + dx / camera.zoom, 2)
@@ -635,6 +602,7 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
                 )
 
             if lmb_released:
+                overlay_state.dragging_text_field = None
                 if linking_from is not None:
                     fn_id, fp_id, f_side = linking_from
                     if hover_link_target is not None:
@@ -738,6 +706,7 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
                     active_font, mouse, overlay_rects["modal"], overlay_state.active_overlay,
                     overlay_state.modal_fields, overlay_state.modal_field_order,
                     overlay_state.modal_active_idx, overlay_state.modal_error,
+                    arch_data=arch_data, overlay_state=overlay_state,
                 )
 
             end_drawing()

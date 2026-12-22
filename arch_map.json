@@ -3,9 +3,9 @@
   "project": "Call_Of_Gody",
   "ui_state": {
     "camera": {
-      "x": 1354.63,
-      "y": -308.041,
-      "zoom": 0.8211
+      "x": 1977.411,
+      "y": -1142.248,
+      "zoom": 0.4659
     },
     "font": {
       "family": "Nachlieli CLM",
@@ -14,7 +14,7 @@
       "path": "C:\\Windows\\Fonts\\NachlieliCLM-Bold.otf"
     },
     "highlight_mode": "keep",
-    "selected_node_id": null,
+    "selected_node_id": "arena::CallOfGodyArena::_ready",
     "legend_visible": true,
     "color_codes": {
       "file_pairs": {
@@ -1044,8 +1044,8 @@
         ]
       },
       "gui": {
-        "x": 1793.44,
-        "y": 72.0,
+        "x": 1792.15,
+        "y": 66.61,
         "width": 260.0,
         "height": 134.0,
         "color_key": "utils",
@@ -2581,8 +2581,8 @@
         ]
       },
       "gui": {
-        "x": 1178.0,
-        "y": 72.0,
+        "x": 1176.64,
+        "y": 74.73,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
@@ -4021,8 +4021,8 @@
         ]
       },
       "gui": {
-        "x": 3205.73,
-        "y": 2017.6,
+        "x": 3204.64,
+        "y": 2015.43,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
@@ -4874,7 +4874,7 @@
       },
       "gui": {
         "x": 3770.16,
-        "y": 734.2,
+        "y": 735.91,
         "width": 260.0,
         "height": 178.0,
         "color_key": "arena",
@@ -5037,8 +5037,8 @@
         ]
       },
       "gui": {
-        "x": 3770.16,
-        "y": 1621.6,
+        "x": 3783.07,
+        "y": 1617.31,
         "width": 260.0,
         "height": 408.0,
         "color_key": "arena",
@@ -7229,7 +7229,7 @@
       "to_port": "game_over",
       "data_type": "bool",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_008",
@@ -7239,7 +7239,7 @@
       "to_port": "active_bullets",
       "data_type": "std::vector<Bullet>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_009",
@@ -7249,7 +7249,7 @@
       "to_port": "enemies",
       "data_type": "std::vector<Enemy>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_010",
@@ -7259,7 +7259,7 @@
       "to_port": "active_ammo",
       "data_type": "std::vector<Ammo>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_011",
@@ -7269,7 +7269,7 @@
       "to_port": "plays",
       "data_type": "std::unordered_map<std::string, bool>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_012",
@@ -7279,7 +7279,7 @@
       "to_port": "WIDTH",
       "data_type": "float",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_013",
@@ -7289,7 +7289,7 @@
       "to_port": "HEIGHT",
       "data_type": "float",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_014",
@@ -7299,7 +7299,7 @@
       "to_port": "WIDTH",
       "data_type": "float",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_015",
@@ -7309,7 +7309,7 @@
       "to_port": "HEIGHT",
       "data_type": "float",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_016",
@@ -7319,7 +7319,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_017",
@@ -7329,7 +7329,7 @@
       "to_port": "node_id",
       "data_type": "uint64_t",
       "relation": "param_flow",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_018",
@@ -7339,7 +7339,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_019",
@@ -7349,7 +7349,7 @@
       "to_port": "callee",
       "data_type": "String",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_020",
@@ -7359,7 +7359,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_021",
@@ -7369,7 +7369,7 @@
       "to_port": "start_pos",
       "data_type": "Vector2",
       "relation": "param_flow",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_022",
@@ -7379,7 +7379,7 @@
       "to_port": "starting_zombies",
       "data_type": "int",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_023",
@@ -7389,7 +7389,7 @@
       "to_port": "callee",
       "data_type": "int",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_024",
@@ -7399,7 +7399,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_025",
@@ -7409,7 +7409,7 @@
       "to_port": "spr",
       "data_type": "int",
       "relation": "param_flow",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_026",
@@ -7419,7 +7419,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_027",
@@ -7429,7 +7429,7 @@
       "to_port": "callee",
       "data_type": "Engine &",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_028",
@@ -7439,7 +7439,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_out_029",
@@ -8409,7 +8409,7 @@
       "to_port": "initialized",
       "data_type": "bool",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_int_007",
@@ -8419,7 +8419,7 @@
       "to_port": "graphics_api_version",
       "data_type": "String",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_int_008",
@@ -8429,7 +8429,7 @@
       "to_port": "player",
       "data_type": "Character",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_int_009",
@@ -8439,7 +8439,7 @@
       "to_port": "bgm",
       "data_type": "SFX",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_int_010",
@@ -8449,7 +8449,7 @@
       "to_port": "SFXS",
       "data_type": "std::unordered_map<std::string, SFX>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "arena_int_011",

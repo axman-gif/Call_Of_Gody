@@ -7,7 +7,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from .constants import LOOP_PORT_NAMES, ROOT_DIR, VALID_IDENT_RE, VALID_PAIR_RE
 from .cpp_lexer import _parse_parameter_list, parse_container_from_type
-from .layout_stages import assign_file_pair_color, sync_stage_membership
+from .layout_stages import assign_file_pair_color, rename_stage, sync_stage_membership
+from .loop_lookup import validate_and_adjust_loop_fields
+from .node_lookup import validate_node_modal_fields
 from .ports_and_validation import (
     compute_node_render_height,
     resolve_node_ports,
@@ -18,6 +20,9 @@ __all__ = [
     "create_manual_connection_checked",
     "create_manual_connection",
     "add_manual_node",
+    "edit_node",
+    "edit_loop_node",
+    "submit_modal_form",
     "update_node_description",
     "delete_node",
     "delete_connection",
@@ -25,6 +30,30 @@ __all__ = [
     "toggle_highlight_mode",
     "_parse_modal_parameters",
 ]
+
+
+def _normalize_loop_info(loop_info: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Normalize `loop_info` fields and preserve `iterator_type` / `resolved_loop_type`."""
+    li = dict(loop_info or {})
+    ltype = str(li.get("loop_type") or "for_each").strip() or "for_each"
+    resolved = str(li.get("resolved_loop_type") or "").strip()
+    eff_type = resolved or ltype
+    default_itype = "bool" if eff_type in ("while", "do_while") else ("size_t" if eff_type == "for_index" else "auto")
+    ivar_raw = str(li.get("iterator_var") or "").strip()
+    if eff_type in ("while", "do_while") or (ltype == "auto" and "iterator_var" in li and not ivar_raw):
+        ivar: Optional[str] = ivar_raw or None
+    else:
+        ivar = ivar_raw or "item"
+    out: Dict[str, Any] = {
+        "loop_type": ltype,
+        "collection": str(li.get("collection") or "").strip() or None,
+        "iterator_type": str(li.get("iterator_type") or "").strip() or default_itype,
+        "iterator_var": ivar,
+        "condition": str(li.get("condition") or "").strip() or None,
+    }
+    if resolved:
+        out["resolved_loop_type"] = resolved
+    return out
 
 
 def create_manual_connection_checked(
@@ -229,13 +258,7 @@ def add_manual_node(
         },
     }
     if nkind == "loop":
-        li = dict(loop_info or {})
-        node["loop_info"] = {
-            "loop_type": li.get("loop_type") or "for_each",
-            "collection": li.get("collection") or None,
-            "iterator_var": li.get("iterator_var") or "item",
-            "condition": li.get("condition") or None,
-        }
+        node["loop_info"] = _normalize_loop_info(loop_info)
     if nkind in ("global", "container"):
         vtype = (return_type or "").strip() or (
             "std::vector<int>" if nkind == "container" else "int"
@@ -251,6 +274,330 @@ def add_manual_node(
     data.setdefault("nodes", []).append(node)
     sync_stage_membership(data)
     return node, ""
+
+
+def edit_node(
+    data: Dict[str, Any],
+    node_id: str,
+    file_pair: str,
+    kind: str,
+    name: str,
+    parent: Optional[str] = None,
+    return_type: Optional[str] = None,
+    parameters: Optional[List[Dict[str, str]]] = None,
+    loop_info: Optional[Dict[str, Any]] = None,
+    description: Optional[str] = None,
+    root_dir: Path = ROOT_DIR,
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """Update an existing node in place and cascade ID/edge/child/pair changes."""
+    nodes = data.get("nodes", [])
+    target = next((n for n in nodes if n.get("id") == node_id), None)
+    if target is None:
+        return None, f"Node `{node_id}` not found"
+
+    pair = (file_pair or "").strip()
+    sym = (name or "").strip()
+    if not VALID_PAIR_RE.match(pair):
+        return None, "Invalid file_pair stem: must match ^[A-Za-z_][A-Za-z0-9_]*$"
+    if not VALID_IDENT_RE.match(sym):
+        return None, "Invalid node name: must be a valid C++ identifier"
+
+    valid_kinds = {
+        "function",
+        "method",
+        "class",
+        "struct",
+        "enum",
+        "global",
+        "container",
+        "loop",
+    }
+    nkind = kind.strip().lower() if kind else "function"
+    if nkind not in valid_kinds:
+        return None, f"Invalid node kind: {kind}"
+
+    children_by_parent: Dict[str, List[Dict[str, Any]]] = {}
+    for n in nodes:
+        p = n.get("parent")
+        if p:
+            children_by_parent.setdefault(p, []).append(n)
+
+    descendant_nodes: List[Dict[str, Any]] = []
+    descendant_ids: Set[str] = set()
+    queue: List[str] = [node_id]
+    while queue:
+        cur_pid = queue.pop(0)
+        for child in children_by_parent.get(cur_pid, []):
+            cid = child.get("id", "")
+            if cid and cid != node_id and cid not in descendant_ids:
+                descendant_ids.add(cid)
+                descendant_nodes.append(child)
+                queue.append(cid)
+
+    new_parent_id: Optional[str] = None
+    if parent and parent.strip():
+        p_raw = parent.strip()
+        new_parent_id = p_raw if "::" in p_raw else f"{pair}::{p_raw}"
+        if new_parent_id == node_id or new_parent_id in descendant_ids:
+            return (
+                None,
+                "Invalid parent: cannot parent a node to itself or its descendant",
+            )
+
+    new_id = f"{new_parent_id}::{sym}" if new_parent_id else f"{pair}::{sym}"
+    id_map: Dict[str, str] = {node_id: new_id}
+    for child in descendant_nodes:
+        old_cid = child["id"]
+        old_cparent = child["parent"]
+        mapped_parent = id_map[old_cparent]
+        id_map[old_cid] = f"{mapped_parent}::{child['name']}"
+
+    existing_ids = {n["id"] for n in nodes}
+    non_cascaded_ids = existing_ids - set(id_map.keys())
+    seen_new_ids: Set[str] = set()
+    for new_k in id_map.values():
+        if new_k in non_cascaded_ids or new_k in seen_new_ids:
+            return None, f"Node `{new_k}` already exists"
+        seen_new_ids.add(new_k)
+
+    file_pairs = data.setdefault("file_pairs", {})
+    if pair not in file_pairs:
+        file_pairs[pair] = {
+            "hpp": f"include/{pair}.hpp",
+            "cpp": f"src/{pair}.cpp",
+            "subagent_role": f"{pair} pair owner",
+            "includes": {
+                "hpp_local": [],
+                "hpp_system": [],
+                "cpp_local": [f"{pair}.hpp"],
+                "cpp_system": [],
+            },
+        }
+        assign_file_pair_color(data, pair)
+    else:
+        pair_colors = (
+            data.setdefault("ui_state", {})
+            .setdefault("color_codes", {})
+            .setdefault("file_pairs", {})
+        )
+        if pair not in pair_colors:
+            assign_file_pair_color(data, pair)
+
+    old_pair = target.get("file_pair", "")
+    old_kind = target.get("kind", "")
+    old_name = target.get("name", "")
+
+    gui = target.setdefault("gui", {})
+    target["id"] = new_id
+    target["file_pair"] = pair
+    target["kind"] = nkind
+    target["name"] = sym
+    target["parent"] = new_parent_id
+    gui["color_key"] = pair
+
+    if nkind in ("function", "method"):
+        target["return_type"] = (return_type or "").strip() or "void"
+        target["parameters"] = list(parameters or [])
+        target.pop("loop_info", None)
+        if old_kind in ("global", "container"):
+            members = target.get("members") or []
+            if len(members) == 1 and members[0].get("name") == old_name:
+                target["members"] = []
+            containers = target.get("containers") or []
+            if containers and all(c.get("name") == old_name for c in containers):
+                target["containers"] = []
+    elif nkind in ("global", "container"):
+        target["return_type"] = None
+        target["parameters"] = []
+        existing_members = target.get("members") or []
+        default_value = (
+            existing_members[0].get("default_value") if existing_members else None
+        )
+        vtype = (return_type or "").strip() or (
+            "std::vector<int>" if nkind == "container" else "int"
+        )
+        target["members"] = [
+            {"name": sym, "type": vtype, "default_value": default_value}
+        ]
+        cont = parse_container_from_type(sym, vtype, "global")
+        target["containers"] = [cont] if cont is not None else []
+        target.pop("loop_info", None)
+    elif nkind == "loop":
+        target["return_type"] = None
+        target["parameters"] = []
+        if loop_info is not None:
+            target["loop_info"] = _normalize_loop_info(loop_info)
+        elif "loop_info" not in target or not isinstance(target.get("loop_info"), dict):
+            target["loop_info"] = _normalize_loop_info(None)
+        else:
+            target["loop_info"] = _normalize_loop_info(target.get("loop_info"))
+    else:
+        target["return_type"] = None
+        target["parameters"] = list(parameters or [])
+        target.setdefault("members", [])
+        target.setdefault("containers", [])
+        target.setdefault("enum_values", [])
+        target.pop("loop_info", None)
+
+    if new_id != node_id or old_pair != pair:
+        for child in descendant_nodes:
+            old_cid = child["id"]
+            old_cparent = child["parent"]
+            child["parent"] = id_map[old_cparent]
+            child["id"] = id_map[old_cid]
+            if old_pair != pair and child.get("file_pair") == old_pair:
+                child["file_pair"] = pair
+                child.setdefault("gui", {})["color_key"] = pair
+
+        for conn in data.get("connections", []):
+            fn = conn.get("from_node")
+            tn = conn.get("to_node")
+            if fn in id_map:
+                conn["from_node"] = id_map[fn]
+            if tn in id_map:
+                conn["to_node"] = id_map[tn]
+
+        ui_state = data.setdefault("ui_state", {})
+        sel_id = ui_state.get("selected_node_id")
+        if sel_id in id_map:
+            ui_state["selected_node_id"] = id_map[sel_id]
+
+    target["description"] = ""
+    lports, rports = resolve_node_ports(target, data.get("connections", []))
+    gui["height"] = compute_node_render_height(target, lports, rports)
+    target["description"] = (description or "").strip()
+
+    if old_pair and old_pair != pair:
+        if not any(n.get("file_pair") == old_pair for n in nodes):
+            hpp_exists = (root_dir / "include" / f"{old_pair}.hpp").exists()
+            cpp_exists = (root_dir / "src" / f"{old_pair}.cpp").exists()
+            if not hpp_exists and not cpp_exists:
+                data.get("file_pairs", {}).pop(old_pair, None)
+                (
+                    data.setdefault("ui_state", {})
+                    .get("color_codes", {})
+                    .get("file_pairs", {})
+                    .pop(old_pair, None)
+                )
+
+    sync_stage_membership(data)
+    return target, ""
+
+
+def edit_loop_node(
+    data: Dict[str, Any],
+    node_id: str,
+    file_pair: str,
+    name: str,
+    loop_info: Dict[str, Any],
+    description: Optional[str] = None,
+    root_dir: Path = ROOT_DIR,
+) -> Tuple[bool, str, Optional[str]]:
+    """Update an existing `loop` node while preserving parent, visibility, source_ref, and layout."""
+    target = next((n for n in data.get("nodes", []) if n.get("id") == node_id), None)
+    if target is None or target.get("kind") != "loop":
+        return False, "Edit Loop only edits existing loop nodes", None
+
+    prev_vis, prev_manual, prev_ref = target.get("visibility", "public"), target.get("manual"), target.get("source_ref")
+    updated, err = edit_node(
+        data, node_id, file_pair=file_pair, kind="loop", name=name,
+        parent=target.get("parent"), loop_info=_normalize_loop_info(loop_info),
+        description=description, root_dir=root_dir,
+    )
+    if updated is None:
+        return False, err, None
+    updated["visibility"] = prev_vis
+    if prev_manual is not None:
+        updated["manual"] = prev_manual
+    if prev_ref is not None:
+        updated["source_ref"] = prev_ref
+    return True, "", str(updated["id"])
+
+
+def submit_modal_form(
+    arch_data: Dict[str, Any],
+    overlay_kind: Optional[str],
+    fields: Dict[str, str],
+    loop_type: str = "for_each",
+    node_kind: str = "function",
+    selected_node_id: Optional[str] = None,
+    selected_stage_id: Optional[str] = None,
+    center_x: float = 120.0,
+    center_y: float = 120.0,
+    root_dir: Path = ROOT_DIR,
+) -> Tuple[bool, str, Optional[str], bool]:
+    """Validate and apply a modal submission purely without `gui_*` or `undo_redo` dependencies."""
+    if overlay_kind in ("add_node", "edit_node"):
+        if overlay_kind == "edit_node" and (not selected_node_id or not any(n.get("id") == selected_node_id for n in arch_data.get("nodes", []))):
+            return False, "No node selected", None, False
+        nkind = node_kind if node_kind != "function" else ((fields.get("kind") or "").strip() or "function")
+        ok_v, err_v = validate_node_modal_fields({**fields, "kind": nkind}, arch_data)
+        if not ok_v:
+            return False, err_v, None, False
+        params = _parse_modal_parameters(fields.get("parameters", ""))
+        parent_arg, ret_arg = (fields.get("parent") or "").strip() or None, (fields.get("return_type") or "").strip() or None
+        if overlay_kind == "add_node":
+            linfo = {"loop_type": "for_each", "collection": "items", "iterator_type": "auto", "iterator_var": "item", "condition": None} if nkind == "loop" else None
+            res, err = add_manual_node(
+                arch_data, fields.get("file_pair", ""), nkind, fields.get("name", ""),
+                parent=parent_arg, return_type=ret_arg, parameters=params,
+                loop_info=linfo, x=center_x, y=center_y, description=fields.get("description", ""),
+            )
+        else:
+            res, err = edit_node(
+                arch_data, selected_node_id or "",
+                file_pair=fields.get("file_pair", ""), kind=nkind, name=fields.get("name", ""),
+                parent=parent_arg, return_type=ret_arg, parameters=params,
+                description=fields.get("description", ""), root_dir=root_dir,
+            )
+        if res is None:
+            return False, err, None, False
+        new_id = str(res["id"])
+        apply_selection_highlight(arch_data, new_id, None)
+        return True, "", new_id, True
+
+    if overlay_kind in ("add_loop", "edit_loop"):
+        if overlay_kind == "edit_loop":
+            sel_node = next((n for n in arch_data.get("nodes", []) if n.get("id") == selected_node_id), None) if selected_node_id else None
+            if sel_node is None:
+                return False, "No node selected", None, False
+            if sel_node.get("kind") != "loop":
+                return False, "Edit Loop only edits existing loop nodes", None, False
+        eff_ltype = loop_type if loop_type != "for_each" else ((fields.get("loop_type") or "").strip() or "for_each")
+        ok_v, err_v, norm_li = validate_and_adjust_loop_fields({**fields, "loop_type": eff_ltype}, arch_data)
+        if not ok_v:
+            return False, err_v, None, False
+        if overlay_kind == "add_loop":
+            node, err = add_manual_node(
+                arch_data, fields.get("file_pair", ""), "loop", fields.get("name", ""),
+                loop_info=norm_li, x=center_x, y=center_y, description=fields.get("description", ""),
+            )
+            if node is None:
+                return False, err, None, False
+            new_id: Optional[str] = str(node["id"])
+        else:
+            ok_e, err_e, new_id = edit_loop_node(
+                arch_data, selected_node_id or "", file_pair=fields.get("file_pair", ""),
+                name=fields.get("name", ""), loop_info=norm_li,
+                description=fields.get("description", ""), root_dir=root_dir,
+            )
+            if not ok_e or new_id is None:
+                return False, err_e, None, False
+        apply_selection_highlight(arch_data, new_id, None)
+        return True, "", new_id, True
+
+    if overlay_kind == "rename_stage":
+        new_nm = (fields.get("name") or "").strip()
+        if not new_nm:
+            return False, "Stage name cannot be empty", None, False
+        cur_st = next((s for s in arch_data.get("stages", []) if s.get("id") == selected_stage_id), None)
+        if cur_st is not None and str(cur_st.get("name", "")).strip() == new_nm:
+            return True, "", selected_node_id, False
+        if selected_stage_id and rename_stage(arch_data, selected_stage_id, new_nm):
+            return True, "", selected_node_id, True
+        return False, "No stage selected", None, False
+
+    return False, f"Unsupported modal kind: {overlay_kind}", None, False
 
 
 def update_node_description(

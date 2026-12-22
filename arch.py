@@ -23,17 +23,15 @@ from nodes_system import (
     font_manager as _font_manager,
     gui_app as _gui_app,
     gui_canvas as _gui_canvas,
-    gui_hit_test as _gui_hit_test,
-    gui_modals as _gui_modals,
     gui_overlays as _gui_overlays,
+    gui_text_edit as _gui_text_edit,
 )
 
 _GUI_SUBMODULES = (
     _gui_app,
     _gui_canvas,
     _gui_overlays,
-    _gui_modals,
-    _gui_hit_test,
+    _gui_text_edit,
     _font_manager,
 )
 
@@ -59,6 +57,7 @@ def run_gui(json_path: Path = DEFAULT_MAP_PATH) -> None:
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
+    """Build the CLI argument parser for `--command` and `--diff` modes."""
     parser = argparse.ArgumentParser(
         description="Call_Of_Gody Architecture Map GUI and Headless CLI"
     )
@@ -79,6 +78,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Dispatch `arch.py` CLI queries, diff checks, or the interactive GUI."""
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 

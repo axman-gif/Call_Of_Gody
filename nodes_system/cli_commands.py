@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from .constants import DEFAULT_MAP_PATH, ROOT_DIR, load_arch_map
 from .cpp_diff import compute_source_vs_json_diff, run_diff_cli
 from .cpp_scanner import scan_cpp_codebase
+from .loop_lookup import resolve_agent_loop_type
 from .ports_and_validation import find_invalid_connections
 
 __all__ = [
@@ -39,6 +40,7 @@ def _build_invalid_edge_map(arch_data: Dict[str, Any]) -> Dict[int, str]:
 def _read_lines_range(
     file_path: Path, line_range: Optional[List[int]], context: int = 0
 ) -> Tuple[Optional[Tuple[int, int]], str]:
+    """Read an inclusive 1-based line range from `file_path` with optional `context` lines."""
     if not line_range or not file_path.exists():
         return None, ""
     lines = file_path.read_text(encoding="utf-8").splitlines()
@@ -49,6 +51,7 @@ def _read_lines_range(
 
 
 def _match_nodes(query: str, nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Return nodes matching `query` by exact ID, suffix/name, or partial substring."""
     q = query.strip()
     ql = q.lower()
     exact = [n for n in nodes if n["id"] == q]
@@ -73,6 +76,7 @@ def _match_nodes(query: str, nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]
 def _is_const_method(
     node: Dict[str, Any], hpp_rel: Optional[str], root_dir: Path
 ) -> bool:
+    """Return True if a method node's `.hpp` declaration has a trailing `const` qualifier."""
     if node.get("kind") != "method":
         return False
     hpp_lines = node.get("source_ref", {}).get("hpp_lines")
@@ -95,6 +99,7 @@ def _print_node_report(
     mode: str = "lookup",
     invalid_map: Optional[Dict[int, str]] = None,
 ) -> None:
+    """Print a detailed CLI report for `node`, including source snippets, members, and edges."""
     nid = node["id"]
     pair = node["file_pair"]
     pair_meta = arch_data.get("file_pairs", {}).get(pair, {})
@@ -311,7 +316,23 @@ def _compute_pair_waves(arch_data: Dict[str, Any]) -> Tuple[List[List[str]], Lis
     return waves, cycles
 
 
-def _generate_cpp_stub(node: Dict[str, Any]) -> Tuple[str, str]:
+def _resolve_loop_type(
+    li: Dict[str, Any], arch_data: Optional[Dict[str, Any]] = None
+) -> Tuple[str, str]:
+    """Return `(raw_loop_type, resolved_loop_type)` using `resolve_agent_loop_type`."""
+    raw_lt = str(li.get("loop_type") or "for_each").strip() or "for_each"
+    pre = str(li.get("resolved_loop_type") or "").strip()
+    target = pre if (pre and pre not in ("auto", "agent")) else raw_lt
+    resolved = resolve_agent_loop_type(
+        target, str(li.get("collection") or ""), str(li.get("iterator_type") or ""),
+        str(li.get("condition") or ""), arch_data,
+    )
+    return raw_lt, resolved
+
+
+def _generate_cpp_stub(
+    node: Dict[str, Any], arch_data: Optional[Dict[str, Any]] = None
+) -> Tuple[str, str]:
     """Generate Zero-Arrow-Operator + in-class initializer C++17 `.hpp` and `.cpp` stubs."""
     kind = node.get("kind", "function")
     name = node.get("name", "unnamed")
@@ -322,31 +343,30 @@ def _generate_cpp_stub(node: Dict[str, Any]) -> Tuple[str, str]:
 
     if kind == "loop":
         li = node.get("loop_info") or {}
-        ltype = li.get("loop_type", "for_each")
-        coll = li.get("collection") or "items"
-        ivar = li.get("iterator_var") or "item"
-        cond = li.get("condition") or f"{ivar} < {coll}.size()"
+        raw_ltype, ltype = _resolve_loop_type(li, arch_data)
+        coll = str(li.get("collection") or "").strip()
+        itype = str(li.get("iterator_type") or "").strip()
+        ivar = str(li.get("iterator_var") or "").strip()
+        cond = str(li.get("condition") or "").strip()
+        tag = f"{raw_ltype} -> {ltype}" if raw_ltype != ltype else ltype
+        hdr = f"// Loop `{name}` ({tag}) — Zero-Arrow dot syntax\n"
         if ltype == "for_each":
-            cpp = (
-                f"// Loop `{name}` ({ltype}) — Zero-Arrow dot syntax\n"
-                f"for (auto &{ivar} : {coll}) {{\n"
-                f"  // {ivar}.update(...);\n"
-                f"}}"
-            )
+            eff_coll, eff_ivar = coll or "items", ivar or "item"
+            eff_t = "auto &" if (not itype or itype == "auto") else itype
+            decl = f"{eff_t}{eff_ivar}" if eff_t.endswith(("&", "*")) else f"{eff_t} {eff_ivar}"
+            cpp = f"{hdr}for ({decl} : {eff_coll}) {{\n  // {eff_ivar}.update(...);\n}}"
         elif ltype == "for_index":
-            cpp = (
-                f"// Loop `{name}` ({ltype}) — Zero-Arrow dot syntax\n"
-                f"for (size_t {ivar} = 0; {cond}; {ivar}++) {{\n"
-                f"  // auto &elem = {coll}[{ivar}];\n"
-                f"}}"
-            )
+            eff_coll, eff_ivar = coll or "items", ivar or "i"
+            eff_t = "size_t" if (not itype or itype in ("auto", "const auto &", "auto &")) else itype
+            eff_cond = cond or f"{eff_ivar} < {eff_coll}.size()"
+            body = f"auto &elem = {eff_coll}[{eff_ivar}];" if coll else "..."
+            cpp = f"{hdr}for ({eff_t} {eff_ivar} = 0; {eff_cond}; {eff_ivar}++) {{\n  // {body}\n}}"
+        elif ltype == "do_while":
+            eff_cond = cond or (f"!{coll}.empty()" if coll else "running")
+            cpp = f"{hdr}do {{\n  // ...\n}} while ({eff_cond});"
         else:
-            cpp = (
-                f"// Loop `{name}` ({ltype}) — Zero-Arrow dot syntax\n"
-                f"while ({cond}) {{\n"
-                f"  // ...\n"
-                f"}}"
-            )
+            eff_cond = cond or (f"!{coll}.empty()" if coll else "running")
+            cpp = f"{hdr}while ({eff_cond}) {{\n  // ...\n}}"
         return "// (loop lives inside enclosing function body in .cpp)", cpp
 
     if kind in ("class", "struct"):
@@ -380,6 +400,7 @@ def _generate_cpp_stub(node: Dict[str, Any]) -> Tuple[str, str]:
 def compute_swarm_plan(
     arch_data: Dict[str, Any], root_dir: Path = ROOT_DIR
 ) -> Dict[str, Any]:
+    """Compute bidirectional JSON-to-C++ deltas and dependency-ordered parallel waves."""
     diff = compute_source_vs_json_diff(arch_data, root_dir)
     scanned = scan_cpp_codebase(root_dir)
     src_nodes = scanned["nodes"]
@@ -440,6 +461,7 @@ def compute_swarm_plan(
 def run_swarm_cli(
     json_path: Path = DEFAULT_MAP_PATH, root_dir: Path = ROOT_DIR
 ) -> int:
+    """Print the read-only `/teamwork/swarm` execution plan and return exit code `0`."""
     arch_data = load_arch_map(json_path)
     plan = compute_swarm_plan(arch_data, root_dir)
     json_pairs = arch_data.get("file_pairs", {})
@@ -459,7 +481,7 @@ def run_swarm_cli(
             print(f"  + New Pair `{p}`: create {pm.get('hpp')} & {pm.get('cpp')}")
         for n in plan["add_nodes"]:
             pm = json_pairs.get(n["file_pair"], {})
-            hpp_stub, cpp_stub = _generate_cpp_stub(n)
+            hpp_stub, cpp_stub = _generate_cpp_stub(n, arch_data)
             ndesc = _normalize_desc(n.get("description"))
             print(f"  + Node `{n['id']}` [{n['kind']}] -> {pm.get('hpp') or '-'} / {pm.get('cpp') or '-'}")
             if ndesc:
@@ -551,6 +573,7 @@ def run_command_cli(
     json_path: Path = DEFAULT_MAP_PATH,
     root_dir: Path = ROOT_DIR,
 ) -> int:
+    """Dispatch a read-only `--command` / `--commands` / `--comand` CLI query."""
     q = command_str.strip()
     if not q:
         print("Empty command.", file=sys.stderr)
@@ -599,12 +622,15 @@ def run_command_cli(
             print("  (none)")
         for ln in loop_nodes:
             li = ln.get("loop_info") or {}
+            raw_lt, res_lt = _resolve_loop_type(li, arch_data) if li.get("loop_type") else ("", "")
+            res_sfx = f"->{res_lt}" if res_lt and res_lt != raw_lt else ""
+            itype_sfx = f", iterator_type={li.get('iterator_type')}" if li.get("iterator_type") else ""
             ndesc = _normalize_desc(ln.get("description"))
             desc_sfx = f", desc: {ndesc}" if ndesc else ""
             print(
                 f"  - {ln['id']} (pair={ln['file_pair']}, stage={ln.get('stage')}): "
-                f"type={li.get('loop_type')}, collection={li.get('collection')}, "
-                f"iterator={li.get('iterator_var')}, condition={li.get('condition')}{desc_sfx}"
+                f"type={raw_lt}{res_sfx}, collection={li.get('collection')}, "
+                f"iterator={li.get('iterator_var')}{itype_sfx}, condition={li.get('condition')}{desc_sfx}"
             )
             for c in conns:
                 if c.get("from_node") == ln["id"] or c.get("to_node") == ln["id"]:

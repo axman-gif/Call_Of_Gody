@@ -202,52 +202,64 @@ All `--command`, `--commands`, and `--comand` flags accept both quoted (`--comma
 
 The node-graph GUI and CLI live in the modular `nodes_system/` package, with `arch.py` kept at the repository root as a thin entrypoint and backward-compatible re-export facade (`<= 250` lines).
 
-### 6.1 Modular `nodes_system/` Subsystem Layout
+### 6.1 Cohesive Modularity, Size Guideline & Merge / Split / Erase Rules
 
-Every `.py` file inside `nodes_system/` MUST stay **strictly `<= 800` lines** with zero circular imports and zero raylib window creation at import time (`init_window` stays isolated inside `gui_app.run_gui()`):
+- **Flexible Soft Size Guideline**: Aim for roughly **~200–1,200 lines** per cohesive `nodes_system/*.py` module (with `arch.py` kept thin at **`<= 250` lines**). Never split a module artificially at an arbitrary `800`-line threshold when doing so would fragment a single domain or create boilerplate forwarding shims.
+- **Zero Circular Imports & Window Isolation**: Intra-package imports MUST form a strict acyclic DAG (Waves 1 -> 8), `sys.dont_write_bytecode = True` MUST remain active in `arch.py` and `nodes_system/__init__.py`, and `init_window` MUST stay isolated strictly inside `nodes_system/gui_app.py:run_gui()`.
+- **Explicit Agent Decision Rules (Merge, Split, or Erase)**:
+  1. **Merge together** when files share one cohesive domain or state and were separated purely by line count, or when one file mainly forwards/re-exports symbols from another (e.g., `connection_validation` + `ports_and_validation`, `gui_hit_test` + `gui_canvas`, `gui_modals` + `gui_overlays`).
+  2. **Split apart** when a single file mixes orthogonal responsibilities or abstraction layers—such as pure-Python headless state/validation vs. Raylib screen/world rendering—where keeping them together bloats subagent context for unrelated edits.
+  3. **Erase redundant files** when a module is superseded by a merge or reduced to a pure forwarding shim, after migrating internal imports, preserving backward-compatible `nodes_system/__init__.py` and `arch.py` re-exports, and updating any tests targeting removed internal module paths.
+
+### 6.2 `nodes_system/` Module Map (19 Package Files + `arch.py`, Waves 1–8)
 
 | File | Wave | Responsibility |
 |---|---|---|
-| `nodes_system/constants.py` | Wave 1 (leaf) | `ROOT_DIR`, `DEFAULT_MAP_PATH`, layout/UI constants, regex validators, palette, atomic JSON load/save, color helpers |
-| `nodes_system/font_manager.py` | Wave 1 (leaf) | Cross-platform OS font discovery, SFNT `name` table parsing, filename fallback, raylib font loading/unloading |
+| `nodes_system/constants.py` | Wave 1 (leaf) | `ROOT_DIR`, `DEFAULT_MAP_PATH`, layout/UI constants, regex validators, palette, atomic JSON I/O, color helpers |
+| `nodes_system/undo_redo.py` | Wave 1 (leaf) | Self-contained 20-step `UndoRedoManager` snapshot engine |
 | `nodes_system/cpp_lexer.py` | Wave 1 (leaf) | Comment-preserving C++17 tokenization, `#include` extraction, type normalization, container/signature/local parsing |
-| `nodes_system/layout_stages.py` | Wave 2 | Zoom clamping & cursor-anchored math, `compute_fit_camera`, stage box CRUD, spatial membership sync, file-pair color assignment |
-| `nodes_system/ports_and_validation.py` | Wave 2 | Port resolution (`loop` & standard nodes), pill/height sizing, port world positions, `rebuild_frame_caches`, `validate_connection` |
-| `nodes_system/cpp_scanner.py` | Wave 2 | Multi-file C++17 AST/symbol scanner (`scan_cpp_codebase`) and deterministic per-body call resolution |
-| `nodes_system/node_mutations.py` | Wave 3 | Checked connection creation, manual node/loop creation, node/edge deletion, highlight state toggles |
-| `nodes_system/cpp_diff.py` | Wave 3 | Source-vs-JSON comparison (`compute_source_vs_json_diff`, `run_diff_cli`) |
-| `nodes_system/gui_canvas.py` | Wave 3 | Cubic bezier math/hit-testing, world grid, stage boxes, connection wires, and node card rendering |
-| `nodes_system/gui_overlays.py` | Wave 3 | 2-row toolbar geometry, warning banner, legend panel, Fonts/Colors submenus, and text modals |
-| `nodes_system/cli_commands.py` | Wave 4 | Read-only `--command`/`--commands`/`--comand` queries (`<symbol>`, `pair`, `add`, `modify`, `delete`, `swarm`, `stages`, `loops`, `diff`) |
-| `nodes_system/gui_app.py` | Wave 4 | Interactive raylib GUI loop (`run_gui`), `sync_caches()` frame-cache synchronization, and LMB/keyboard state machine |
-| `nodes_system/__init__.py` | Wave 5 (facade) | Explicit package re-exports of public and tested helper symbols |
-| `arch.py` *(root, `<= 250` lines)* | Wave 5 (facade) | Thin CLI/GUI entrypoint, backward-compatible symbol re-exports, and `pyray` monkeypatch propagation into `gui_app`/`gui_canvas`/`gui_overlays` |
+| `nodes_system/font_manager.py` | Wave 2 | Cross-platform OS font discovery, SFNT `name`/`cmap` parsing, grapheme helpers, fallback symbol rendering |
+| `nodes_system/godot_safety.py` | Wave 2 | Godot Object/Node/Resource STL memory-safety classifier (`validate_connection_godot_safety`, container checks) |
+| `nodes_system/cpp_scanner.py` | Wave 2 | Multi-file C++17 `.hpp`/`.cpp` symbol/call AST extractor (`scan_cpp_codebase`) and per-body call resolution |
+| `nodes_system/gui_text_edit.py` | Wave 3 | Pure grapheme-safe cursor, selection, line wrapping, and click-to-cursor math |
+| `nodes_system/ports_and_validation.py` | Wave 3 | Port resolution, card sizing, `rebuild_frame_caches`, type compatibility, and `validate_connection` / `find_invalid_connections` |
+| `nodes_system/node_lookup.py` | Wave 3 | Pure-Python node modal candidate discovery, parameter cursor analysis, and type validation |
+| `nodes_system/layout_stages.py` | Wave 4 | Camera zoom/fit math, stage box CRUD, spatial membership sync, non-overlapping reflow, file-pair colors |
+| `nodes_system/loop_lookup.py` | Wave 4 | Deterministic loop candidate discovery, structured condition builder, `resolve_agent_loop_type`, loop validation |
+| `nodes_system/cpp_diff.py` | Wave 4 | Source-vs-JSON architectural drift comparison (`compute_source_vs_json_diff`, `run_diff_cli`) |
+| `nodes_system/gui_canvas.py` | Wave 4 | World-space rendering (grid, stages, Bezier wires, node cards) and hit-testing (`hit_test_node_card`, `_hit_test_port`, `_hit_test_edge`) |
+| `nodes_system/modal_state.py` | Wave 5 | Pure-Python headless modal state machine (`OverlayState`, autocomplete, condition compose, selection anchors) |
+| `nodes_system/node_mutations.py` | Wave 5 | Graph mutations (`add_manual_node`, `edit_node`, `edit_loop_node`, `submit_modal_form`, `delete_node`, `create_manual_connection_checked`, highlight toggles) |
+| `nodes_system/cli_commands.py` | Wave 5 | Read-only `--command` / `--commands` / `--comand` and `--command swarm` planning engine |
+| `nodes_system/gui_overlays.py` | Wave 6 | Screen-space toolbar, Fonts/Colors submenus, legend, warning banner, tooltips, and modal dialog rendering/input |
+| `nodes_system/gui_app.py` | Wave 7 | Interactive Raylib event loop (`run_gui`), `sync_caches()` synchronization, LMB/keyboard state machine (sole `init_window` caller) |
+| `nodes_system/__init__.py` | Wave 8 (facade) | Explicit package re-exports (`_PACKAGE_EXPORTS` + `_PYRAY_EXPORTS`) |
+| `arch.py` *(root, `<= 250` lines)* | Wave 8 (entrypoint) | Thin CLI/GUI entrypoint, backward-compatible `__all__` exports, and `pyray` monkeypatch propagation via `_GUI_SUBMODULES` |
 
-### 6.2 `/command` + `/swarm` / `/teamwork` Protocol for Modifying `nodes_system/`
+### 6.3 Explicit Interface Contract Standard & Contract-First Subagent Protocol
 
-Whenever the user requests changes, redesigns, or new features for the node-graph tool (`nodes_system/`), orchestrators and subagents follow this conflict-free protocol:
+Every `.py` file in `nodes_system/` and `arch.py` MUST satisfy the **Explicit Interface Contract Standard**:
+1. **Module Docstring**: First top-level statement concisely states the module's single responsibility.
+2. **Explicit `__all__`**: Defines module-level `__all__` with zero unresolved symbols; in non-facade `nodes_system/*.py` modules, every non-`_`-prefixed top-level `def`, `class`, and `Assign`/`AnnAssign` target (public constants & type aliases) MUST be listed in `__all__`.
+3. **Complete Type Annotations**: Uses `from __future__ import annotations` with explicit parameter annotations (all args except `self`/`cls`) and explicit return annotations (`-> ...`, including `-> None`) on all public/`__all__` functions, classes, and methods.
+4. **Concise Public Docstrings**: Every public/`__all__` function, class, and non-dunder public method has a non-empty concise docstring.
 
-1. **One Subagent Per `.py` Subsystem File**:
-   - Assign **one dedicated subagent per `nodes_system/<sub_system>.py` file** touched by the request. Never allow two concurrent subagents to edit the same `.py` file.
-   - Keep `include/` and `src/` untouched unless the user explicitly authorizes C++ edits.
-2. **Hard `<= 800` Lines Maximum Per Subsystem File**:
-   - Every `.py` file in `nodes_system/` MUST remain **`<= 800` lines** (`arch.py` **`<= 250` lines**).
-   - If a requested feature or refactor would push a module near or above 800 lines, **proactively split out a cohesive new `nodes_system/<new_sub_system>.py` module** and wire its exports through `nodes_system/__init__.py` and `arch.py` in the final wave.
-3. **Dependency-Ordered Parallel Waves**:
-   - **Wave 1**: `constants.py`, `font_manager.py`, `cpp_lexer.py` (in parallel)
-   - **Wave 2**: `layout_stages.py`, `ports_and_validation.py`, `cpp_scanner.py` (in parallel)
-   - **Wave 3**: `node_mutations.py`, `cpp_diff.py`, `gui_canvas.py`, `gui_overlays.py` (in parallel)
-   - **Wave 4**: `cli_commands.py`, `gui_app.py` (in parallel)
-   - **Wave 5**: `nodes_system/__init__.py` and `arch.py` (update re-exports after subsystem interfaces settle)
-   - Preserve backward-compatible `arch.<symbol>` imports, keep `init_window` strictly inside `gui_app.run_gui()`, and call `sync_caches()` / `rebuild_frame_caches` immediately after any mid-frame `arch_data` mutation or drag in `gui_app.py`.
-4. **Canonical `/command` + `/swarm` / `/teamwork` Invocation Pattern**:
-   ```text
-   /teamwork/swarm Update nodes_system/ for <feature_or_redesign>:
-   - Assign one subagent per nodes_system/<sub_system>.py file (disjoint ownership, dependency waves 1 -> 5).
-   - Enforce <= 800 lines max per nodes_system/*.py file (split into a new <sub_system>.py if needed) and <= 250 lines for arch.py.
-   - Update nodes_system/__init__.py and arch.py re-exports in Wave 5, keep init_window inside gui_app.run_gui(), and verify all gates before finishing.
-   ```
-5. **Mandatory Post-Change Verification Gates**:
-   - **Line-Count Gate**: Verify every `nodes_system/*.py` file is `<= 800` lines and `arch.py` is `<= 250` lines.
-   - **CLI & Sync Gates**: Run `python arch.py --diff` (exit code `0`), `python arch.py --command diff`, and read-only `--command` / `--comand` queries (`Bullet::collision`, `swarm`, `stages`, `loops`) confirming `arch_map.json` SHA-256 is unchanged.
-   - **Headless GUI & Cache-Safety Gates**: Run headless unit/regression checks covering `rebuild_frame_caches` / `sync_caches()` after mid-frame node add/delete, `validate_connection`, `compute_fit_camera`, `save_arch_map_atomic`, and zero unexpected changes to `include/` or `src/`.
+**Contract-First Subagent Context-Loading Rules**:
+- **Read Contracts Before Bodies**: When modifying a module, subagents MUST inspect upstream dependencies via their **compact interface contracts first** (module docstring + `__all__` + public class/method/function signatures & docstrings) rather than guessing signatures or loading unrelated implementation bodies.
+- **One Subagent Per `.py` File Per Wave**: Assign strictly one subagent per `nodes_system/<sub_system>.py` file within dependency-ordered Waves 1 -> 8 (`constants`/`undo_redo`/`cpp_lexer` -> `font_manager`/`godot_safety`/`cpp_scanner` -> `gui_text_edit`/`ports_and_validation`/`node_lookup` -> `layout_stages`/`loop_lookup`/`cpp_diff`/`gui_canvas` -> `modal_state`/`node_mutations`/`cli_commands` -> `gui_overlays` -> `gui_app` -> `nodes_system/__init__` & `arch`).
+- **Protect C++ & Architecture Map**: Keep `include/`, `src/`, `CMakeLists.txt`, `.clangd`, and `arch_map.json` untouched unless explicitly authorized.
+- **Preserve Facade & Runtime Safety**: Keep backward-compatible `arch.<symbol>` and `nodes_system.<symbol>` exports intact, keep `init_window` isolated in `gui_app.run_gui()`, and call `sync_caches()` / `rebuild_frame_caches` immediately after any mid-frame `arch_data` mutation or drag in `gui_app.py`.
+
+```text
+/teamwork/swarm Update nodes_system/ for <feature_or_redesign>:
+- Assign one subagent per nodes_system/<sub_system>.py file (disjoint ownership, dependency waves 1 -> 8).
+- Follow flexible cohesive modularity (~200-1,200 lines; merge/split/erase only for domain cohesion & context safety; arch.py <= 250 lines).
+- Enforce Explicit Interface Contracts (module docstring, __all__, complete annotations, public docstrings) and contract-first context loading.
+- Update nodes_system/__init__.py and arch.py in Wave 8, keep init_window inside gui_app.run_gui(), and run all mandatory verification gates.
+```
+
+### 6.4 Mandatory Automated Anti-Hallucination Verification Gates
+
+1. **Interface-Contract, AST & Facade Gate**: Parse every `nodes_system/*.py` and `arch.py` (`python -B -m py_compile` + AST check): assert module docstrings, explicit `__all__` with zero unresolved symbols, every non-`_`-prefixed top-level symbol in non-facade modules exported in `__all__`, 100% parameter/return annotations and docstrings on all public/`__all__` callables & classes, zero circular imports across relative imports, `init_window` isolated strictly inside `gui_app.run_gui()`, `arch.py <= 250` lines, and zero `nodes_system/__pycache__`.
+2. **CLI & Sync Gates**: Run `python arch.py --diff` (exit `0`), `python arch.py --command diff` (exit `0`), and read-only `--command` / `--comand` queries (`Bullet::collision`, `swarm`, `stages`, `loops`), confirming `arch_map.json` SHA-256 is unchanged and `include/` + `src/` are unmodified.
+3. **Headless GUI & Cache-Safety Unit Gates**: Run `python -B -m unittest tests/test_nodes_system.py` covering `rebuild_frame_caches` / `sync_caches()`, `validate_connection`, `compute_fit_camera`, `save_arch_map_atomic`, modal/text/lookup/Godot-safety logic, and the automated interface-contract/modularity gates.

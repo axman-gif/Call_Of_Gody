@@ -40,6 +40,7 @@ def _process_cpp_items(
     parsed_nodes: Dict[str, Dict[str, Any]],
     body_map: Dict[str, str],
 ) -> None:
+    """Recursively parse top-level C++ declarations/definitions into `parsed_nodes` and `body_map`."""
     items = _iter_top_level_items(text, start, end)
     for kind, s_start, s_end, body_open in items:
         stmt = text[s_start:s_end]
@@ -351,6 +352,7 @@ def _process_cpp_items(
 
 
 def _strip_type_decorators(t: str) -> str:
+    """Strip `const`, `&`, and `*` decorators from a C++ type string."""
     s = re.sub(r"\bconst\b", "", t or "").replace("&", "").replace("*", "").strip()
     return s
 

@@ -79,6 +79,7 @@ def strip_comments_preserve_newlines(src: str) -> str:
 
 
 def extract_includes(raw_text: str) -> Tuple[List[str], List[str]]:
+    """Extract ordered unique `(local_includes, system_includes)` from `#include` lines."""
     local_incs: List[str] = []
     sys_incs: List[str] = []
     for line in raw_text.splitlines():
@@ -96,6 +97,7 @@ def extract_includes(raw_text: str) -> Tuple[List[str], List[str]]:
 
 
 def _blank_preprocessor_lines(clean_text: str) -> str:
+    """Replace `#...` preprocessor lines with spaces while preserving line numbers."""
     lines = clean_text.splitlines(keepends=True)
     out: List[str] = []
     for line in lines:
@@ -108,10 +110,12 @@ def _blank_preprocessor_lines(clean_text: str) -> str:
 
 
 def _line_of_offset(text: str, offset: int) -> int:
+    """Return the 1-based line number for character `offset` in `text`."""
     return text.count("\n", 0, offset) + 1
 
 
 def _find_matching(text: str, open_idx: int, open_ch: str, close_ch: str) -> int:
+    """Return the matching `close_ch` index for `open_ch` at `open_idx`, or -1."""
     depth = 0
     n = len(text)
     i = open_idx
@@ -150,6 +154,7 @@ def _find_matching(text: str, open_idx: int, open_ch: str, close_ch: str) -> int
 
 
 def _split_top_level(text: str, sep: str = ",") -> List[str]:
+    """Split `text` by `sep` at nesting depth 0 outside strings and brackets."""
     parts: List[str] = []
     buf: List[str] = []
     p_depth = 0
@@ -213,6 +218,7 @@ def _split_top_level(text: str, sep: str = ",") -> List[str]:
 
 
 def normalize_cpp_type(raw_type: str) -> str:
+    """Normalize whitespace, `godot::` prefixes, template spacing, and `&`/`*` tokens."""
     t = " ".join(raw_type.strip().split())
     t = re.sub(r"\bgodot::", "", t)
     t = re.sub(r"\s*<\s*", "<", t)
@@ -228,6 +234,7 @@ def normalize_cpp_type(raw_type: str) -> str:
 def parse_container_from_type(
     var_name: str, norm_type: str, scope: str
 ) -> Optional[Dict[str, Any]]:
+    """Extract container metadata dict for `std::vector`, `unordered_map`, `bitset`, C-array, or `Ref<T>`."""
     m = re.match(r"^std::vector<(.+)>$", norm_type)
     if m:
         return {
@@ -302,6 +309,7 @@ def _split_type_and_name(decl: str) -> Tuple[str, str, Optional[str]]:
 
 
 def _parse_parameter_list(param_text: str) -> List[Dict[str, str]]:
+    """Parse a C++ parameter list into `[{"name": ..., "type": ...}]`, stripping defaults."""
     text = param_text.strip()
     if not text or text == "void":
         return []
@@ -551,6 +559,7 @@ def _parse_func_header(
 
 
 def _extract_local_containers_from_body(body: str) -> List[Dict[str, Any]]:
+    """Extract local STL container and fixed C-array declarations from a function body."""
     containers: List[Dict[str, Any]] = []
     seen: Set[str] = set()
     # Match `std::vector<...> name`, `std::unordered_map<...> name`, `std::bitset<N> name`

@@ -269,12 +269,14 @@ def font_has_full_ascii(
 
 
 def _decode_sfnt_name(raw: bytes, platform_id: int) -> str:
+    """Decode an SFNT `name` record payload according to its platform encoding."""
     if platform_id in (0, 3):
         return raw.decode("utf-16-be", errors="ignore").strip("\x00").strip()
     return raw.decode("latin-1", errors="ignore").strip("\x00").strip()
 
 
 def _parse_sfnt_names_from_bytes(buf: bytes) -> Tuple[Optional[str], Optional[str]]:
+    """Extract `(family, style)` from an SFNT/TTC `name` table in `buf`."""
     if len(buf) < 12:
         return None, None
     tag = buf[:4]
@@ -345,6 +347,7 @@ def _parse_sfnt_names_from_bytes(buf: bytes) -> Tuple[Optional[str], Optional[st
 
 
 def _infer_font_from_filename(path: Path) -> Tuple[str, str]:
+    """Infer `(family, style)` from a font filename stem when SFNT names are absent."""
     stem = path.stem.replace("_", " ").replace("-", " ").strip()
     style_words = {"Bold", "Italic", "Oblique", "Regular", "Light", "Medium", "Semibold", "SemiBold", "Black", "Thin", "Condensed"}
     tokens = stem.split()
@@ -354,6 +357,7 @@ def _infer_font_from_filename(path: Path) -> Tuple[str, str]:
 
 
 def get_system_font_dirs() -> List[Path]:
+    """Return existing OS font search directories for Windows, macOS, and Linux."""
     dirs: List[Path] = []
     if sys.platform.startswith("win"):
         for env_key, sub in (("WINDIR", ("Fonts",)), ("SystemRoot", ("Fonts",)), ("LOCALAPPDATA", ("Microsoft", "Windows", "Fonts"))):
@@ -422,6 +426,7 @@ def discover_system_fonts(
 def group_fonts_by_family(
     fonts: List[Dict[str, str]],
 ) -> Dict[str, List[Dict[str, str]]]:
+    """Group discovered font metadata dictionaries by font `family` name."""
     grouped: Dict[str, List[Dict[str, str]]] = {}
     for item in fonts:
         grouped.setdefault(item["family"], []).append(item)
@@ -431,6 +436,7 @@ def group_fonts_by_family(
 def _load_gui_font(
     font_cfg: Dict[str, Any], system_fonts: List[Dict[str, str]]
 ) -> Tuple[Font, bool, Dict[str, Any]]:
+    """Load the configured GUI `Font` (or fall back to default), returning `(font, is_custom, normalized_cfg)`."""
     cfg = font_cfg if isinstance(font_cfg, dict) else {}
     try:
         size = max(10, min(32, int(14 if cfg.get("size", 14) is None else cfg.get("size", 14))))
