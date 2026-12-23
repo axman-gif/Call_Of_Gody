@@ -28,7 +28,7 @@ Whenever you (an AI assistant or human contributor) explain, modify, or add C++ 
   - Keep all low-level pointer/ID plumbing (`ObjectDB::get_instance`, `Object::cast_to`, `get_singleton()`, `memnew`) isolated inside `src/assets.cpp`, exposing clean dot-friendly helpers (`engine()`, `input()`, `renderer()`, `active_canvas()`, `audio_play(player_id)`).
 - **Historical Reference Note**: [`GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md`](../GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md) intentionally shows Version A (`.` syntax) and Version B (`->` syntax) side-by-side as a historical pedagogical comparison.
 
-## 2. Mirror `Call_Of_Pyray` (Python) & `CallOfRay` Readability Without Sacrificing Performance
+## 2. Keep `Call_Of_Gody` Pythonic & Readable Without Sacrificing Performance
 - **In-Class Default Member Initializers**: Initialize struct/class members directly in `.hpp` declarations (`float speed = 300.0f;`, `uint64_t player_id = 0;`, `float drop_chance = 7.0f;`) and use normal assignments inside `.cpp` constructor bodies `{ ... }` rather than C++ colon initializer lists (`: a(1), b(2)`).
 - **Entity Methods**: Keep clean Pythonic methods on entities (`Bullet::move`, `Bullet::seek`, `Bullet::collision`, `Bullet::draw`, `Ammo::seek`, `Ammo::collision`, `Ammo::draw`, `Enemy::chasing`, `Enemy::draw`, `Enemy::draw_label`, `Character::update`, `Character::draw`, `Character::handle_input`, `SFX::update`, `SFX::play_sfx`, etc.) so `src/arena.cpp` stays concise.
   - Note the live parameter orders: `Bullet::collision(int t_size, Vector2 t_pos) const` vs. `Ammo::collision(Vector2 t_pos, int t_size) const`.

@@ -1,6 +1,6 @@
 # `Call_Of_Gody` AI Agent & Developer Conventions (`agents.md`)
 
-`Call_Of_Gody` is a **Godot 4.7 C++17 GDExtension** (`libcall_of_gody`) running on Vulkan, ported from **CallOfRay** (C++17 + raylib) and **Call_Of_Pyray** (Python + raylib).  
+`Call_Of_Gody` is a **Godot 4.7 C++17 GDExtension** (`libcall_of_gody`) running on Vulkan, designed with Pythonic readability and zero-arrow C++17 ergonomics.  
 This guide is the authoritative rulebook for human contributors and AI agents editing C++ or coordinating across modules.
 
 ---
@@ -57,7 +57,7 @@ This guide is the authoritative rulebook for human contributors and AI agents ed
   ```
 
 ### 1.3 Naming, Pythonic Entity Methods & Performance Idioms
-- **Entity Methods**: Keep concise Pythonic methods matching `Call_Of_Pyray`:
+- **Entity Methods**: Keep concise Pythonic methods in `Call_Of_Gody`:
   - `Bullet`: `.move(float dt)`, `.seek(float dt, Vector2 t_pos)`, `.draw() const`, `.collision(int t_size, Vector2 t_pos) const`
   - `Ammo`: `.draw() const`, `.collision(Vector2 t_pos, int t_size) const`, `.seek(Vector2 t_pos, int seek_d, float dt)`
   - `Enemy`: `.draw() const`, `.draw_label() const`, `.chasing(Vector2 player_pos, float frame)`

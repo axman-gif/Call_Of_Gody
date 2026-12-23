@@ -1,411 +1,440 @@
-# 📘 The Godot 4.7 C++ Dual-Syntax Grimoire: Dot (`.`) vs. Arrow (`->`) 🧙‍♂️✨
+# The Godot 4.7 C++ Dual-Syntax Grimoire: Dot (`.`) vs. Arrow (`->`)
 
-<p align="center">
-  <b>A Complete Pedagogical Reference to the Godot 4.7 C++ API (<code>godot-cpp</code>) Featuring Side-by-Side Syntax Comparisons for Every Engine Subsystem Used in <i>Call Of Gody</i>.</b>
-</p>
-
-<p align="center">
-  <a href="./README.md">⬅️ Back to Main README.md</a>
-</p>
+> A pedagogical reference to the Godot 4.7 C++ API (`godot-cpp`) featuring side-by-side syntax comparisons for every engine subsystem used in **Call Of Gody**.
+>
+> Back to [Main `README.md`](./README.md) | See also [Authoritative Conventions (`agents.md`)](./agents.md)
 
 ---
 
-## 🧭 Table of Contents
+## Table of Contents
 
-1. [Why Two Syntaxes? (The Philosophy Behind This Grimoire)](#-1-why-two-syntaxes-the-philosophy-behind-this-grimoire)
-2. [Raylib & Python (`Call_Of_Pyray`) to Godot 4.7 C++ Rosetta Stone](#-2-raylib--python-call_of_pyray-to-godot-47-c-rosetta-stone)
-3. [Core Rule: How to Turn Any Pointer or `Ref<T>` into Dot (`.`) Syntax](#-3-core-rule-how-to-turn-any-pointer-or-reft-into-dot--syntax)
-4. [Subsystem 1: Engine Singletons (`Input`, `Engine`, `RenderingServer`, `ThemeDB`)](#-4-subsystem-1-engine-singletons-input-engine-renderingserver-themedb)
-5. [Subsystem 2: Reference-Counted Resources (`Ref<Image>`, `Ref<Texture2D>`, `Ref<AudioStream>`)](#-5-subsystem-2-reference-counted-resources-refimage-reftexture2d-refaudiostream)
-6. [Subsystem 3: Dynamic Texture Atlas Stitching (`Image::create_empty` & `Image::blit_rect`)](#-6-subsystem-3-dynamic-texture-atlas-stitching-imagecreate_empty--imageblit_rect)
-7. [Subsystem 4: SceneTree Nodes & Memory Allocation (`memnew`, `add_child`, `AudioStreamPlayer`)](#-7-subsystem-4-scenetree-nodes--memory-allocation-memnew-add_child-audiostreamplayer)
-8. [Subsystem 5: 2D Vulkan Canvas Drawing (`CanvasItem::_draw`, Transforms, Shapes & Text)](#-8-subsystem-5-2d-vulkan-canvas-drawing-canvasitem_draw-transforms-shapes--text)
-9. [Subsystem 6: 2-Map Input Controller (`inputs` vs. `released`) & Entity Methods](#-9-subsystem-6-2-map-input-controller-inputs-vs-released--entity-methods)
+1. [Why Two Syntaxes? (The Philosophy Behind This Grimoire)](#why-two-syntaxes-the-philosophy-behind-this-grimoire)
+2. [Raylib & Python to Godot 4.7 C++ Rosetta Stone](#raylib--python-to-godot-47-c-rosetta-stone)
+3. [Core Rule: How to Turn Any Pointer or `Ref<T>` into Dot (`.`) Syntax](#core-rule-how-to-turn-any-pointer-or-reft-into-dot--syntax)
+4. [Subsystem 1: Engine Singletons (`Input`, `Engine`, `RenderingServer`, `ThemeDB`)](#subsystem-1-engine-singletons-input-engine-renderingserver-themedb)
+5. [Subsystem 2: Reference-Counted Resources (`Ref<Image>`, `Ref<Texture2D>`, `Ref<Font>`, `Ref<AudioStream>`)](#subsystem-2-reference-counted-resources-refimage-reftexture2d-reffont-refaudiostream)
+6. [Subsystem 3: Dynamic Texture Atlas Stitching (`Image::blit_rect` & `AtlasTexture`)](#subsystem-3-dynamic-texture-atlas-stitching-imageblit_rect--atlastexture)
+7. [Subsystem 4: SceneTree Nodes, `memnew`, and ID-Based Audio (`assets.cpp` & `SFX`)](#subsystem-4-scenetree-nodes-memnew-and-id-based-audio-assetscpp--sfx)
+8. [Subsystem 5: 2D Vulkan Canvas Drawing (`CanvasItem::_draw`, Transforms, Shapes & Text)](#subsystem-5-2d-vulkan-canvas-drawing-canvasitem_draw-transforms-shapes--text)
+9. [Subsystem 6: Bitset `CONTROLS` (`enum Action`) & Entity Methods](#subsystem-6-bitset-controls-enum-action--entity-methods)
 
 ---
 
-## 💡 1. Why Two Syntaxes? (The Philosophy Behind This Grimoire)
+## Why Two Syntaxes? (The Philosophy Behind This Grimoire)
 
 In standard C++, whenever a function returns a **pointer** (such as `godot::Input *`) or a **smart reference wrapper** (such as `godot::Ref<godot::Texture2D>`), most documentation online uses the **arrow operator (`->`)** to call methods on that object.
 
 However:
-- On many keyboards (especially Latin American / Spanish layouts where `<` and `>` require awkward modifier chords or dead keys), typing `->` over and over is frustrating.
-- For C++ beginners coming from Python (`Call_Of_Pyray` / `Call_Of_Pythy`), using `.` everywhere makes C++ look and feel almost identical to Python!
+- On many international keyboard layouts, typing `->` repeatedly interrupts your coding flow.
+- For developers coming from Python, using `.` everywhere makes C++ in `Call_Of_Gody` read much more like Python.
 
-In **Call Of Gody**, **100% of our actual source code (`include/` and `src/`) uses ONLY the dot (`.`) operator**!
-At the same time, when you read official Godot forums, tutorials, or engine source code, you will frequently encounter `->`. Therefore, this Grimoire teaches you **both versions side by side**:
-- 🟢 **Version A — Dot (`.`) Syntax**: The keyboard-friendly, reference-based style used across `Call Of Gody`.
-- 🔵 **Version B — Arrow (`->`) Syntax**: The traditional pointer style you will see in external C++ tutorials.
+In **Call Of Gody**, **the arrow operator (`->`) is strictly forbidden anywhere in `include/` and `src/`**. All pointer dereferencing, singleton lookups, `ObjectDB::get_instance`, `Object::cast_to`, and `memnew` plumbing are isolated inside `src/assets.cpp`, while gameplay files (`utils.cpp`, `entities.cpp`, `arena.cpp`) stay 100% dot-syntax.
+
+At the same time, official Godot C++ tutorials and engine headers frequently use `->`. This guide shows **both styles side by side**:
+- **Version A — Dot (`.`) Syntax**: The reference-based style actually used in `Call Of Gody` (`include/` and `src/`).
+- **Version B — Arrow (`->`) Syntax**: The external C++ pointer style shown solely so you can read third-party tutorials and translate them into Version A.
 
 ---
 
-## 🪨 2. Raylib & Python (`Call_Of_Pyray`) to Godot 4.7 C++ Rosetta Stone
+## Raylib & Python to Godot 4.7 C++ Rosetta Stone
 
-Here is how every single function from your **CallOfRay** and **Call_Of_Pyray** repositories translates to the **Godot 4.7 C++ API**:
+How common **raylib** and **Python** game-loop primitives map to **Call Of Gody** (Godot 4.7 C++17):
 
-| Original Raylib / `Call_Of_Pyray` | Godot 4.7 C++ API (`Call_Of_Gody`) | Official Godot Documentation |
+| Raylib / Python Concept | Godot 4.7 C++ (`Call_Of_Gody`) | Live Location |
 |---|---|---|
-| `InitWindow(WIDTH, HEIGHT, ...)` | Configured in `project.godot` + `CallOfGodyArena::_ready()` | [Node::_ready](https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-private-method-ready) |
-| `while (!WindowShouldClose())` | `CallOfGodyArena::_process(double delta)` | [Node::_process](https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-private-method-process) |
-| `CloseWindow()` | `(*get_tree()).quit()` | [SceneTree::quit](https://docs.godotengine.org/en/stable/classes/class_scenetree.html#class-scenetree-method-quit) |
-| `GetFrameTime()` | `delta` parameter passed automatically to `_process(double delta)` | [Idle and Physics Processing](https://docs.godotengine.org/en/stable/tutorials/scripting/idle_and_physics_processing.html) |
-| `GetScreenWidth()` / `GetScreenHeight()` | `get_viewport_rect().size.x` / `get_viewport_rect().size.y` | [CanvasItem::get_viewport_rect](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-get-viewport-rect) |
-| `GetFPS()` | `(*Engine::get_singleton()).get_frames_per_second()` | [Engine::get_frames_per_second](https://docs.godotengine.org/en/stable/classes/class_engine.html#class-engine-method-get-frames-per-second) |
-| `glGetString(0x1F02)` | `(*RenderingServer::get_singleton()).get_video_adapter_api_version()` | [RenderingServer](https://docs.godotengine.org/en/stable/classes/class_renderingserver.html) |
-| `GetRandomValue(min, max)` | `get_random_value(min, max)` (`UtilityFunctions::randi_range`) | [@GlobalScope::randi_range](https://docs.godotengine.org/en/stable/classes/class_%40globalscope.html#class-globalscope-method-randi-range) |
-| `TextFormat("FPS: %d", fps)` / `f"FPS: {fps}"` | `text_format("FPS: %d", fps)` (returns `godot::String`) | [String](https://docs.godotengine.org/en/stable/classes/class_string.html) |
-| `DEG2RAD` / `math.radians(angle)` | `Math::deg_to_rad(angle)` | [@GlobalScope::deg_to_rad](https://docs.godotengine.org/en/stable/classes/class_%40globalscope.html#class-globalscope-method-deg-to-rad) |
-| `IsKeyDown(KEY_...)` | `(*Input::get_singleton()).is_key_pressed(KEY_...)` -> `actions.inputs[...]` | [Input::is_key_pressed](https://docs.godotengine.org/en/stable/classes/class_input.html#class-input-method-is-key-pressed) |
-| `IsKeyReleased(KEY_...)` | `released[action] = released[action] && !inputs[action]` -> `actions.released[...]` | [Input::is_key_pressed](https://docs.godotengine.org/en/stable/classes/class_input.html#class-input-method-is-key-pressed) |
-| `LoadImage("assets/...")` | `Image::load_from_file("res://assets/...")` | [Image::load_from_file](https://docs.godotengine.org/en/stable/classes/class_image.html#class-image-method-load-from-file) |
-| `GenImageColor(w, h, BLANK)` | `Image::create_empty(w, h, false, Image::FORMAT_RGBA8)` | [Image::create_empty](https://docs.godotengine.org/en/stable/classes/class_image.html#class-image-method-create-empty) |
-| `ImageDraw(&dst, src, sRec, dRec, WHITE)` | `(*dst.ptr()).blit_rect(src, src_rect_i, dst_top_left_i)` | [Image::blit_rect](https://docs.godotengine.org/en/stable/classes/class_image.html#class-image-method-blit-rect) |
-| `LoadTextureFromImage(img)` | `ImageTexture::create_from_image(img)` | [ImageTexture::create_from_image](https://docs.godotengine.org/en/stable/classes/class_imagetexture.html#class-imagetexture-method-create-from-image) |
-| `LoadSound("assets/...")` | `AudioStreamOggVorbis::load_from_file("res://assets/...")` | [AudioStreamOggVorbis](https://docs.godotengine.org/en/stable/classes/class_audiostreamoggvorbis.html) |
-| `PlaySound(s)` / `StopSound(s)` | `audio_player.play()` / `audio_player.stop()` | [AudioStreamPlayer](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer.html) |
-| `IsSoundPlaying(s)` | `audio_player.is_playing()` | [AudioStreamPlayer::is_playing](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer.html#class-audiostreamplayer-method-is-playing) |
-| `ClearBackground(RED_C)` | `draw_rect(Rect2(0, 0, WIDTH, HEIGHT), RED_C, true)` | [CanvasItem::draw_rect](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-rect) |
-| `DrawCircleV(pos, r, col)` | `canvas.draw_circle(pos, r, col)` | [CanvasItem::draw_circle](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-circle) |
-| `DrawLineEx(p1, p2, thick, col)` | `canvas.draw_line(p1, p2, col, thick)` | [CanvasItem::draw_line](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-line) |
-| `DrawTexture(tex, x, y, WHITE)` | `canvas.draw_texture(tex, Vector2(x, y), WHITE_C)` | [CanvasItem::draw_texture](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-texture) |
-| `DrawTextureRec(tex, src, pos, WHITE)` | `canvas.draw_texture_rect_region(tex, dest_rect, src_rect, WHITE_C)` | [CanvasItem::draw_texture_rect_region](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-texture-rect-region) |
-| `DrawTexturePro(Gun, ..., angle, ...)` | `draw_set_transform(sight, deg_to_rad(angle))` + `draw_texture(...)` | [CanvasItem::draw_set_transform](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-set-transform) |
-| `MeasureText(txt, size)` | `(*font.ptr()).get_string_size(txt, ..., size).x` | [Font::get_string_size](https://docs.godotengine.org/en/stable/classes/class_font.html#class-font-method-get-string-size) |
-| `DrawText(txt, x, y, size, col)` | `canvas.draw_string(font, Vector2(x, y), txt, ..., size, col)` | [CanvasItem::draw_string](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-string) |
+| `InitWindow(WIDTH, HEIGHT, ...)` | Configured in `project.godot` (`1280x720`, `Forward Plus`) + `CallOfGodyArena::_ready()` | `project.godot`, `src/arena.cpp` |
+| `while (!WindowShouldClose())` | `CallOfGodyArena::_process(double delta)` + `queue_redraw()` + `_draw()` | `src/arena.cpp` |
+| `CloseWindow()` | `quit_scene()` (`ObjectDB::get_instance` -> `node.get_tree()` -> `tree.quit()`) | `src/assets.cpp`, `src/arena.cpp` |
+| `GetFrameTime()` | `delta` clamped to `frame = min(delta * 1000.0f, 1000.0f / 60.0f)` ms; `dt = frame / 1000.0f` | `src/arena.cpp` |
+| `GetScreenWidth()` / `GetScreenHeight()` | `get_viewport_rect().size` synced into `WIDTH` and `HEIGHT` | `src/arena.cpp` |
+| `GetFPS()` | `engine().get_frames_per_second()` | `src/assets.cpp`, `src/arena.cpp` |
+| `glGetString(0x1F02)` | `get_graphics_api_version()` via `RenderingServer` | `src/assets.cpp`, `src/arena.cpp` |
+| `GetRandomValue(min, max)` | `get_random_value(min_val, max_val)` (`UtilityFunctions::randi_range`) | `src/utils.cpp` |
+| `TextFormat("FPS: %d", fps)` / `f"FPS: {fps}"` | Godot `vformat("FPS: %d", fps)` and `String::num_int64(life)` | `src/arena.cpp`, `src/entities.cpp` |
+| `DEG2RAD` / `math.radians(angle)` | `Math::deg_to_rad(angle)` | `src/utils.cpp`, `src/entities.cpp` |
+| `IsKeyDown(KEY_...)` | `input().is_key_pressed(KEY_...)` -> `actions.is_active(Action)` (`std::bitset<11> inputs`) | `src/utils.cpp`, `src/entities.cpp` |
+| `IsKeyReleased(KEY_...)` | `prev.test(action) && !inputs.test(action)` -> `actions.is_released(Action)` | `src/utils.cpp`, `src/entities.cpp` |
+| `LoadImage("assets/...")` | `ResourceLoader::load(...)` or `Image::load_from_file("res://assets/...")` | `src/assets.cpp` |
+| `GenImageColor(w, h, BLANK)` | `Image::create_empty(w, h, false, Image::FORMAT_RGBA8)` + `atlas_img.fill(...)` | `src/assets.cpp` |
+| `ImageDraw(&dst, src, sRec, dRec, WHITE)` | `atlas_img.blit_rect(src_ref, src_rect_i, dst_top_left_i)` | `src/assets.cpp` |
+| `LoadTextureFromImage(img)` | `ImageTexture::create_from_image(img)` + `AtlasTexture` (`zombie_sprites[2]`) | `src/assets.cpp` |
+| `LoadSound("assets/...")` | `ResourceLoader::load(...)` or `AudioStreamOggVorbis::load_from_file(...)` | `src/assets.cpp` |
+| `PlaySound(s)` / `StopSound(s)` | `audio_play(player_id)` / `audio_stop(player_id)` wrapped by `SFX` | `src/assets.cpp`, `src/entities.cpp` |
+| `IsSoundPlaying(s)` | `audio_is_playing(player_id)` via `SFX::is_playing() const` | `src/assets.cpp`, `src/entities.cpp` |
+| `ClearBackground(RED_C)` | `draw_rect(Rect2(0.0f, 0.0f, WIDTH, HEIGHT), RED_C, true)` | `src/arena.cpp` |
+| `DrawCircleV(pos, r, col)` | `active_canvas().draw_circle(pos, size_r, YELLOW_C)` | `src/entities.cpp` |
+| `DrawLineEx(p1, p2, thick, col)` | `canvas.draw_line(pos, direction, BLACK_C, 2.0f)` | `src/entities.cpp` |
+| `DrawTexture(tex, x, y, WHITE)` | `active_canvas().draw_texture(tex, Vector2(x, y))` | `src/entities.cpp` |
+| `DrawTexturePro(Gun, ..., angle, ...)` | `canvas.draw_set_transform(sight, Math::deg_to_rad(angle))` + `canvas.draw_texture(Gun, -gun_half_size)` | `src/entities.cpp` |
+| `MeasureText(txt, size)` | `get_text_width(text, size)` (`(*default_font.ptr()).get_string_size(...).x`) | `src/assets.cpp` |
+| `DrawText(txt, x, y, size, col)` | `draw_string(default_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, size, col)` | `src/entities.cpp`, `src/arena.cpp` |
 
 ---
 
-## 🔑 3. Core Rule: How to Turn Any Pointer or `Ref<T>` into Dot (`.`) Syntax
+## Core Rule: How to Turn Any Pointer or `Ref<T>` into Dot (`.`) Syntax
 
-In C++, the arrow operator `ptr->method()` is simply shorthand for `(*ptr).method()`.
-Even better, C++ lets you bind a **reference (`T &`)** to a dereferenced pointer once, and then use clean dot (`.`) syntax for as many lines as you want!
+In C++, `ptr->method()` is shorthand for `(*ptr).method()`. Binding a C++ reference (`T &ref = *ptr;`) once lets you write pure dot (`.`) calls across every subsequent line.
 
 ### Pattern 1: Raw Pointers (`T *`)
+
 ```cpp
-// 🟢 VERSION A: Dot (.) Operator via C++ Reference Binding (Used in Call Of Gody)
-godot::Input *input_ptr = godot::Input::get_singleton();
+// Version A: Dot (.) Operator via C++ Reference Binding (Used in Call Of Gody)
+Input *input_ptr = Input::get_singleton();
 if (input_ptr != nullptr) {
-    godot::Input &input = *input_ptr; // Bind reference once using '*'
-    bool left  = input.is_key_pressed(godot::KEY_LEFT);
-    bool right = input.is_key_pressed(godot::KEY_RIGHT);
+  Input &inpt = *input_ptr;
+  bool left = inpt.is_key_pressed(KEY_LEFT);
+  bool right = inpt.is_key_pressed(KEY_RIGHT);
 }
 
-// 🔵 VERSION B: Arrow (->) Operator (Traditional Pointer Style)
-godot::Input *input_ptr = godot::Input::get_singleton();
+// Version B: Arrow (->) Operator (External Tutorial Style — Forbidden in Call Of Gody)
+Input *input_ptr = Input::get_singleton();
 if (input_ptr != nullptr) {
-    bool left  = input_ptr->is_key_pressed(godot::KEY_LEFT);
-    bool right = input_ptr->is_key_pressed(godot::KEY_RIGHT);
+  bool left = input_ptr->is_key_pressed(KEY_LEFT);
+  bool right = input_ptr->is_key_pressed(KEY_RIGHT);
 }
 ```
 
-### Pattern 2: Godot Smart References (`godot::Ref<T>`)
-Godot's `Ref<T>` template class manages reference-counted resources (`Image`, `Texture2D`, `AudioStream`, `Font`). It provides a `.ptr()` method (which uses the dot operator!) that returns the underlying `T *` pointer. Dereferencing `.ptr()` with `*` gives us a direct C++ reference:
+### Pattern 2: Godot Smart References (`Ref<T>`)
+
+Godot's `Ref<T>` manages reference-counted resources (`Image`, `Texture2D`, `AudioStream`, `Font`). Calling `.ptr()` returns the underlying `T *`, which you dereference into a `const T &` or `T &` reference:
 
 ```cpp
-// 🟢 VERSION A: Dot (.) Operator via (*ref.ptr()) Reference Binding
-godot::Ref<godot::Texture2D> gun_ref = load_texture_asset("res://assets/Gun.png");
-if (gun_ref.is_valid()) {
-    const godot::Texture2D &gun_tex = *gun_ref.ptr();
-    int width  = gun_tex.get_width();
-    int height = gun_tex.get_height();
-}
-
-// 🔵 VERSION B: Arrow (->) Operator via Ref<T>::operator->()
-godot::Ref<godot::Texture2D> gun_ref = load_texture_asset("res://assets/Gun.png");
-if (gun_ref.is_valid()) {
-    int width  = gun_ref->get_width();
-    int height = gun_ref->get_height();
-}
-```
-
----
-
-## 🎮 4. Subsystem 1: Engine Singletons (`Input`, `Engine`, `RenderingServer`, `ThemeDB`)
-
-Godot exposes global engine services as **Singletons** retrieved via `ClassName::get_singleton()`.
-- **Official Docs**:
-  - [`godot::Input`](https://docs.godotengine.org/en/stable/classes/class_input.html)
-  - [`godot::Engine`](https://docs.godotengine.org/en/stable/classes/class_engine.html)
-  - [`godot::RenderingServer`](https://docs.godotengine.org/en/stable/classes/class_renderingserver.html)
-  - [`godot::ThemeDB`](https://docs.godotengine.org/en/stable/classes/class_themedb.html)
-
-### 🟢 Version A: Dot (`.`) Operator Syntax (Used in `src/utils.cpp` & `src/arena.cpp`)
-```cpp
-// 1. Querying current Frames Per Second (FPS) from godot::Engine
-int current_fps = 0;
-godot::Engine *engine_ptr = godot::Engine::get_singleton();
-if (engine_ptr != nullptr) {
-    godot::Engine &engine = *engine_ptr;
-    current_fps = static_cast<int>(engine.get_frames_per_second());
-}
-
-// 2. Querying Vulkan API version & GPU name from godot::RenderingServer
-godot::RenderingServer *rs_ptr = godot::RenderingServer::get_singleton();
-if (rs_ptr != nullptr) {
-    godot::RenderingServer &rs = *rs_ptr;
-    godot::String vulkan_ver = rs.get_video_adapter_api_version();
-    godot::String gpu_name   = rs.get_video_adapter_name();
-}
-
-// 3. Retrieving the default UI Font from godot::ThemeDB
-godot::Ref<godot::Font> default_font;
-godot::ThemeDB *theme_db_ptr = godot::ThemeDB::get_singleton();
-if (theme_db_ptr != nullptr) {
-    godot::ThemeDB &theme_db = *theme_db_ptr;
-    default_font = theme_db.get_fallback_font();
-}
-```
-
-### 🔵 Version B: Arrow (`->`) Operator Syntax (Traditional Style)
-```cpp
-// 1. Querying current Frames Per Second (FPS) from godot::Engine
-int current_fps = 0;
-godot::Engine *engine_ptr = godot::Engine::get_singleton();
-if (engine_ptr != nullptr) {
-    current_fps = static_cast<int>(engine_ptr->get_frames_per_second());
-}
-
-// 2. Querying Vulkan API version & GPU name from godot::RenderingServer
-godot::RenderingServer *rs_ptr = godot::RenderingServer::get_singleton();
-if (rs_ptr != nullptr) {
-    godot::String vulkan_ver = rs_ptr->get_video_adapter_api_version();
-    godot::String gpu_name   = rs_ptr->get_video_adapter_name();
-}
-
-// 3. Retrieving the default UI Font from godot::ThemeDB
-godot::Ref<godot::Font> default_font;
-godot::ThemeDB *theme_db_ptr = godot::ThemeDB::get_singleton();
-if (theme_db_ptr != nullptr) {
-    default_font = theme_db_ptr->get_fallback_font();
-}
-```
-
----
-
-## 🖼️ 5. Subsystem 2: Reference-Counted Resources (`Ref<Image>`, `Ref<Texture2D>`, `Ref<AudioStream>`)
-
-In Godot 4.7, heavy assets like images, GPU textures, fonts, and audio streams inherit from [`godot::RefCounted`](https://docs.godotengine.org/en/stable/classes/class_refcounted.html) and are held inside [`godot::Ref<T>`](https://docs.godotengine.org/en/stable/tutorials/scripting/gdextension/gdextension_cpp_example.html).
-
-### 🟢 Version A: Dot (`.`) Operator Syntax (Used in `src/entities.cpp`)
-```cpp
-void Enemy::draw_label(godot::Node2D &canvas, const godot::Ref<godot::Font> &font) const {
-    if (font.is_null()) {
-        return;
-    }
-
-    const godot::Font &font_obj = *font.ptr();
-    godot::String label = godot::String::num_int64(life);
-
-    godot::Vector2 text_size = font_obj.get_string_size(
-        label,
-        godot::HORIZONTAL_ALIGNMENT_LEFT,
-        -1.0f,
-        fontsize
-    );
-
-    godot::Vector2 text_pos(
-        position.x - (text_size.x / 2.0f),
-        position.y + static_cast<float>(size_r + 5 + fontsize)
-    );
-
-    canvas.draw_string(font, text_pos, label, godot::HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize, YELLOW_C);
-}
-```
-
-### 🔵 Version B: Arrow (`->`) Operator Syntax (Traditional Style)
-```cpp
-void Enemy::draw_label(godot::Node2D *canvas, const godot::Ref<godot::Font> &font) const {
-    if (font.is_null() || canvas == nullptr) {
-        return;
-    }
-
-    godot::String label = godot::String::num_int64(life);
-    godot::Vector2 text_size = font->get_string_size(
-        label,
-        godot::HORIZONTAL_ALIGNMENT_LEFT,
-        -1.0f,
-        fontsize
-    );
-
-    godot::Vector2 text_pos(
-        position.x - (text_size.x / 2.0f),
-        position.y + static_cast<float>(size_r + 5 + fontsize)
-    );
-
-    canvas->draw_string(font, text_pos, label, godot::HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize, YELLOW_C);
-}
-```
-
----
-
-## 🧩 6. Subsystem 3: Dynamic Texture Atlas Stitching (`Image::create_empty` & `Image::blit_rect`)
-
-In `CallOfRay`, `load_assets()` loaded `zombie_face_male.png` and `zombie_face_female.png`, created a blank image wide enough for both (`GenImageColor`), copied each zombie face side-by-side (`ImageDraw`), and uploaded the combined atlas to the GPU (`LoadTextureFromImage`).
-
-In Godot 4.7 C++, we use [`godot::Image::create_empty`](https://docs.godotengine.org/en/stable/classes/class_image.html#class-image-method-create-empty), [`godot::Image::blit_rect`](https://docs.godotengine.org/en/stable/classes/class_image.html#class-image-method-blit-rect), and [`godot::ImageTexture::create_from_image`](https://docs.godotengine.org/en/stable/classes/class_imagetexture.html#class-imagetexture-method-create-from-image).
-
-### 🟢 Version A: Dot (`.`) Operator Syntax (Used in `src/utils.cpp`)
-```cpp
-godot::Ref<godot::Image> z1_ref = load_image_from_texture_asset("res://assets/zombie_face_male.png");
-godot::Ref<godot::Image> z2_ref = load_image_from_texture_asset("res://assets/zombie_face_female.png");
-
-if (z1_ref.is_valid() && z2_ref.is_valid()) {
-    godot::Image &z1 = *z1_ref.ptr();
-    godot::Image &z2 = *z2_ref.ptr();
-
-    z1.convert(godot::Image::FORMAT_RGBA8);
-    z2.convert(godot::Image::FORMAT_RGBA8);
-
-    int z1_w = z1.get_width();
-    int z1_h = z1.get_height();
-    int z2_w = z2.get_width();
-    int z2_h = z2.get_height();
-
-    godot::Ref<godot::Image> atlas_img_ref =
-        godot::Image::create_empty(z1_w + z2_w, std::max(z1_h, z2_h), false, godot::Image::FORMAT_RGBA8);
-
-    godot::Image &atlas_img = *atlas_img_ref.ptr();
-    atlas_img.fill(godot::Color(0.0f, 0.0f, 0.0f, 0.0f));
-
-    atlas_img.blit_rect(z1_ref, godot::Rect2i(0, 0, z1_w, z1_h), godot::Vector2i(0, 0));
-    atlas_img.blit_rect(z2_ref, godot::Rect2i(0, 0, z2_w, z2_h), godot::Vector2i(z1_w, 0));
-
-    zombie_atlas = godot::ImageTexture::create_from_image(atlas_img_ref);
-}
-```
-
-### 🔵 Version B: Arrow (`->`) Operator Syntax (Traditional Style)
-```cpp
-godot::Ref<godot::Image> z1_ref = load_image_from_texture_asset("res://assets/zombie_face_male.png");
-godot::Ref<godot::Image> z2_ref = load_image_from_texture_asset("res://assets/zombie_face_female.png");
-
-if (z1_ref.is_valid() && z2_ref.is_valid()) {
-    z1_ref->convert(godot::Image::FORMAT_RGBA8);
-    z2_ref->convert(godot::Image::FORMAT_RGBA8);
-
-    int z1_w = z1_ref->get_width();
-    int z1_h = z1_ref->get_height();
-    int z2_w = z2_ref->get_width();
-    int z2_h = z2_ref->get_height();
-
-    godot::Ref<godot::Image> atlas_img_ref =
-        godot::Image::create_empty(z1_w + z2_w, std::max(z1_h, z2_h), false, godot::Image::FORMAT_RGBA8);
-
-    atlas_img_ref->fill(godot::Color(0.0f, 0.0f, 0.0f, 0.0f));
-    atlas_img_ref->blit_rect(z1_ref, godot::Rect2i(0, 0, z1_w, z1_h), godot::Vector2i(0, 0));
-    atlas_img_ref->blit_rect(z2_ref, godot::Rect2i(0, 0, z2_w, z2_h), godot::Vector2i(z1_w, 0));
-
-    zombie_atlas = godot::ImageTexture::create_from_image(atlas_img_ref);
-}
-```
-
----
-
-## 🔊 7. Subsystem 4: SceneTree Nodes & Memory Allocation (`memnew`, `add_child`, `AudioStreamPlayer`)
-
-In Godot, nodes that live inside the [`SceneTree`](https://docs.godotengine.org/en/stable/classes/class_scenetree.html) (such as [`godot::AudioStreamPlayer`](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer.html)) are allocated using Godot's `memnew(ClassName)` macro and attached to a parent node via [`Node::add_child`](https://docs.godotengine.org/en/stable/classes/class_node.html#class-node-method-add-child).
-
-### 🟢 Version A: Dot (`.`) Operator Syntax (Used in `src/arena.cpp` & `src/entities.cpp`)
-```cpp
-godot::AudioStreamPlayer *CallOfGodyArena::create_audio_channel(const char *node_name, float volume_linear) {
-    godot::AudioStreamPlayer *channel_ptr = memnew(godot::AudioStreamPlayer);
-    godot::AudioStreamPlayer &channel = *channel_ptr;
-
-    channel.set_name(godot::String(node_name));
-    float volume_db = (volume_linear > 0.001f) ? (20.0f * std::log10(volume_linear)) : -80.0f;
-    channel.set_volume_db(volume_db);
-
-    add_child(channel_ptr);
-    return channel_ptr;
-}
-```
-
-### 🔵 Version B: Arrow (`->`) Operator Syntax (Traditional Style)
-```cpp
-godot::AudioStreamPlayer *CallOfGodyArena::create_audio_channel(const char *node_name, float volume_linear) {
-    godot::AudioStreamPlayer *channel_ptr = memnew(godot::AudioStreamPlayer);
-
-    channel_ptr->set_name(godot::String(node_name));
-    float volume_db = (volume_linear > 0.001f) ? (20.0f * std::log10(volume_linear)) : -80.0f;
-    channel_ptr->set_volume_db(volume_db);
-
-    this->add_child(channel_ptr);
-    return channel_ptr;
-}
-```
-
----
-
-## 🎨 8. Subsystem 5: 2D Vulkan Canvas Drawing (`CanvasItem::_draw`, Transforms, Shapes & Text)
-
-Every [`godot::Node2D`](https://docs.godotengine.org/en/stable/classes/class_node2d.html) inherits from [`godot::CanvasItem`](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html). When you call `queue_redraw()` inside `_process(delta)`, Godot's Vulkan renderer calls your node's virtual `_draw()` method.
-
-### 🟢 Version A: Dot (`.`) Operator Syntax (Used in `src/arena.cpp`)
-```cpp
+// Version A: Dot (.) Operator via (*ref.ptr()) Reference Binding (Used in src/assets.cpp)
 if (Gun.is_valid()) {
-    const godot::Texture2D &gun_tex = *Gun.ptr();
-    godot::Vector2 origin_offset(-gun_tex.get_width() / 2.0f, -gun_tex.get_height() / 2.0f);
-
-    draw_set_transform(player.sight, godot::Math::deg_to_rad(player.angle), godot::Vector2(1.0f, 1.0f));
-    draw_texture(Gun, origin_offset, WHITE_C);
-    draw_set_transform(godot::Vector2(0.0f, 0.0f), 0.0f, godot::Vector2(1.0f, 1.0f));
+  const Texture2D &gun_tex = *Gun.ptr();
+  gun_half_size = {static_cast<float>(gun_tex.get_width()) / 2.0f,
+                   static_cast<float>(gun_tex.get_height()) / 2.0f};
 }
-```
 
-### 🔵 Version B: Arrow (`->`) Operator Syntax (Traditional Style)
-```cpp
+// Version B: Arrow (->) Operator via Ref<T>::operator->() (External Tutorial Style)
 if (Gun.is_valid()) {
-    godot::Vector2 origin_offset(-Gun->get_width() / 2.0f, -Gun->get_height() / 2.0f);
-
-    this->draw_set_transform(player.sight, godot::Math::deg_to_rad(player.angle), godot::Vector2(1.0f, 1.0f));
-    this->draw_texture(Gun, origin_offset, WHITE_C);
-    this->draw_set_transform(godot::Vector2(0.0f, 0.0f), 0.0f, godot::Vector2(1.0f, 1.0f));
+  gun_half_size = {static_cast<float>(Gun->get_width()) / 2.0f,
+                   static_cast<float>(Gun->get_height()) / 2.0f};
 }
 ```
 
 ---
 
-## 🕹️ 9. Subsystem 6: 2-Map Input Controller (`inputs` vs. `released`) & Entity Methods
+## Subsystem 1: Engine Singletons (`Input`, `Engine`, `RenderingServer`, `ThemeDB`)
 
-To replicate raylib's `IsKeyDown` and `IsKeyReleased` cleanly in Godot C++ (matching `Call_Of_Pyray/utils.py`), `CONTROLS` uses two `std::unordered_map<std::string, bool>` maps:
-1. **`inputs`**: True on every frame a key is currently held down.
-2. **`released`**: True only on the single frame a key transitions from held down (last frame) to released (this frame).
+In `Call Of Gody`, singleton pointer dereferencing lives in `include/assets.hpp` and `src/assets.cpp` (`engine()`, `input()`, `renderer()`, `get_graphics_api_version()`, and `load_assets()`). Gameplay code simply calls `engine().get_frames_per_second()` or `input().is_key_pressed(...)`.
+
+### Version A: Dot (.) Operator Syntax (`src/assets.cpp`)
 
 ```cpp
-// At the end of each frame, reset() transfers the current frame's held keys
-// into `released` and clears `inputs`:
+Engine &engine() { return *Engine::get_singleton(); }
+Input &input() { return *Input::get_singleton(); }
+RenderingServer &renderer() { return *RenderingServer::get_singleton(); }
+
+String get_graphics_api_version() {
+  RenderingServer *rs_ptr = RenderingServer::get_singleton();
+  if (rs_ptr == nullptr) {
+    return "Unknown";
+  }
+
+  RenderingServer &rs = *rs_ptr;
+  String driver = rs.get_current_rendering_driver_name();
+  String api_ver = rs.get_video_adapter_api_version();
+  String gpu_name = rs.get_video_adapter_name();
+  return driver + String(" ") + api_ver + String(" (") + gpu_name + String(")");
+}
+
+// Inside load_assets() in src/assets.cpp:
+ThemeDB *theme_db_ptr = ThemeDB::get_singleton();
+if (theme_db_ptr != nullptr) {
+  ThemeDB &theme_db = *theme_db_ptr;
+  default_font = theme_db.get_fallback_font();
+}
+```
+
+### Version B: Arrow (->) Operator Syntax (External Tutorial Style)
+
+```cpp
+int current_fps = static_cast<int>(Engine::get_singleton()->get_frames_per_second());
+
+RenderingServer *rs_ptr = RenderingServer::get_singleton();
+if (rs_ptr != nullptr) {
+  String driver = rs_ptr->get_current_rendering_driver_name();
+  String api_ver = rs_ptr->get_video_adapter_api_version();
+  String gpu_name = rs_ptr->get_video_adapter_name();
+}
+
+ThemeDB *theme_db_ptr = ThemeDB::get_singleton();
+if (theme_db_ptr != nullptr) {
+  default_font = theme_db_ptr->get_fallback_font();
+}
+```
+
+---
+
+## Subsystem 2: Reference-Counted Resources (`Ref<Image>`, `Ref<Texture2D>`, `Ref<Font>`, `Ref<AudioStream>`)
+
+Heavy assets inherit from `RefCounted` and are stored in `Ref<T>` globals declared in `include/assets.hpp` (`zombie_atlas`, `zombie_sprites[2]`, `player_sprite`, `Gun`, `ammo_box`, `default_font`). `src/assets.cpp` exposes `get_text_width(...)` and `active_canvas()` so `Enemy::draw_label() const` in `src/entities.cpp` stays completely free of raw pointers.
+
+### Version A: Dot (.) Operator Syntax (`src/assets.cpp` & `src/entities.cpp`)
+
+```cpp
+// In src/assets.cpp:
+float get_text_width(const String &text, int size) {
+  if (default_font.is_null()) {
+    return 0.0f;
+  }
+  const Font &font_obj = *default_font.ptr();
+  return font_obj.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, size).x;
+}
+
+// In src/entities.cpp:
+void Enemy::draw_label() const {
+  if (default_font.is_null()) {
+    return;
+  }
+  String label = String::num_int64(life);
+  Vector2 label_pos(pos.x - get_text_width(label, fontsize) / 2.0f,
+                    pos.y + size_r + 5 + fontsize);
+  active_canvas().draw_string(default_font, label_pos, label,
+                              HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize,
+                              YELLOW_C);
+}
+```
+
+### Version B: Arrow (->) Operator Syntax (External Tutorial Style)
+
+```cpp
+void Enemy::draw_label(Node2D *canvas, const Ref<Font> &font) const {
+  if (font.is_null() || canvas == nullptr) {
+    return;
+  }
+  String label = String::num_int64(life);
+  float width = font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize).x;
+  Vector2 label_pos(pos.x - width / 2.0f, pos.y + size_r + 5 + fontsize);
+  canvas->draw_string(font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize, YELLOW_C);
+}
+```
+
+---
+
+## Subsystem 3: Dynamic Texture Atlas Stitching (`Image::blit_rect` & `AtlasTexture`)
+
+In `src/assets.cpp`, `load_assets()` loads `zombie_face_male.png` and `zombie_face_female.png`, decompresses VRAM-compressed textures (such as Android ETC2/ASTC) before pixel manipulation, converts to `Image::FORMAT_RGBA8`, blits both faces side-by-side into `zombie_atlas`, and wraps each region in an `AtlasTexture` inside `zombie_sprites[2]`.
+
+### Version A: Dot (.) Operator Syntax (`src/assets.cpp`)
+
+```cpp
+if (z1_ref.is_valid() && z2_ref.is_valid()) {
+  Image &z1 = *z1_ref.ptr();
+  Image &z2 = *z2_ref.ptr();
+
+  if (z1.is_compressed()) { z1.decompress(); }
+  if (z2.is_compressed()) { z2.decompress(); }
+  if (z1.get_format() != Image::FORMAT_RGBA8) { z1.convert(Image::FORMAT_RGBA8); }
+  if (z2.get_format() != Image::FORMAT_RGBA8) { z2.convert(Image::FORMAT_RGBA8); }
+
+  int z1_w = z1.get_width();
+  int z1_h = z1.get_height();
+  int z2_w = z2.get_width();
+  int z2_h = z2.get_height();
+
+  Ref<Image> atlas_img_ref =
+      Image::create_empty(z1_w + z2_w, std::max(z1_h, z2_h), false, Image::FORMAT_RGBA8);
+  if (atlas_img_ref.is_valid()) {
+    Image &atlas_img = *atlas_img_ref.ptr();
+    atlas_img.fill({0.0f, 0.0f, 0.0f, 0.0f});
+    zombie_rects[0] = {0.0f, 0.0f, static_cast<float>(z1_w), static_cast<float>(z1_h)};
+    zombie_rects[1] = {static_cast<float>(z1_w), 0.0f, static_cast<float>(z2_w), static_cast<float>(z2_h)};
+    atlas_img.blit_rect(z1_ref, Rect2i(0, 0, z1_w, z1_h), Vector2i(0, 0));
+    atlas_img.blit_rect(z2_ref, Rect2i(0, 0, z2_w, z2_h), Vector2i(z1_w, 0));
+    zombie_atlas = ImageTexture::create_from_image(atlas_img_ref);
+
+    for (int i = 0; i < 2; i++) {
+      Ref<AtlasTexture> sprite;
+      sprite.instantiate();
+      AtlasTexture &atlas_tex = *sprite.ptr();
+      atlas_tex.set_name(name_from_path(zombie_paths[i]));
+      atlas_tex.set_atlas(zombie_atlas);
+      atlas_tex.set_region(zombie_rects[i]);
+      zombie_sprites[i] = sprite;
+    }
+  }
+}
+```
+
+### Version B: Arrow (->) Operator Syntax (External Tutorial Style)
+
+```cpp
+if (z1_ref.is_valid() && z2_ref.is_valid()) {
+  if (z1_ref->is_compressed()) { z1_ref->decompress(); }
+  if (z2_ref->is_compressed()) { z2_ref->decompress(); }
+  if (z1_ref->get_format() != Image::FORMAT_RGBA8) { z1_ref->convert(Image::FORMAT_RGBA8); }
+  if (z2_ref->get_format() != Image::FORMAT_RGBA8) { z2_ref->convert(Image::FORMAT_RGBA8); }
+
+  int z1_w = z1_ref->get_width();
+  int z1_h = z1_ref->get_height();
+  int z2_w = z2_ref->get_width();
+  int z2_h = z2_ref->get_height();
+
+  Ref<Image> atlas_img_ref =
+      Image::create_empty(z1_w + z2_w, std::max(z1_h, z2_h), false, Image::FORMAT_RGBA8);
+  if (atlas_img_ref.is_valid()) {
+    atlas_img_ref->fill({0.0f, 0.0f, 0.0f, 0.0f});
+    atlas_img_ref->blit_rect(z1_ref, Rect2i(0, 0, z1_w, z1_h), Vector2i(0, 0));
+    atlas_img_ref->blit_rect(z2_ref, Rect2i(0, 0, z2_w, z2_h), Vector2i(z1_w, 0));
+    zombie_atlas = ImageTexture::create_from_image(atlas_img_ref);
+  }
+}
+```
+
+---
+
+## Subsystem 4: SceneTree Nodes, `memnew`, and ID-Based Audio (`assets.cpp` & `SFX`)
+
+Rather than storing raw `AudioStreamPlayer *` pointers inside `SFX`, `Call Of Gody` stores a `uint64_t player_id` (`Object::get_instance_id()`). `src/assets.cpp` isolates `memnew(AudioStreamPlayer)`, `parent.add_child(...)`, and `ObjectDB::get_instance(player_id)`, exposing clean ID helpers (`create_audio_player`, `audio_play`, `audio_stop`, `audio_is_playing`, `audio_set_pitch`) to `SFX` in `src/entities.cpp`.
+
+### Version A: Dot (.) Operator Syntax (`src/assets.cpp` & `src/entities.cpp`)
+
+```cpp
+// In src/assets.cpp:
+uint64_t create_audio_player(const String &res_path, float volume_linear) {
+  Node *parent_ptr = Object::cast_to<Node>(ObjectDB::get_instance(active_arena_id));
+  if (parent_ptr == nullptr) {
+    return 0;
+  }
+  Node &parent = *parent_ptr;
+
+  String node_name = name_from_path(res_path);
+  AudioStreamPlayer *channel_ptr =
+      Object::cast_to<AudioStreamPlayer>(parent.get_node_or_null(NodePath(node_name)));
+  if (channel_ptr == nullptr) {
+    channel_ptr = memnew(AudioStreamPlayer);
+    AudioStreamPlayer &new_channel = *channel_ptr;
+    new_channel.set_name(node_name);
+    parent.add_child(channel_ptr);
+  }
+
+  AudioStreamPlayer &channel = *channel_ptr;
+  float volume_db = (volume_linear > 0.001f) ? (20.0f * std::log10(volume_linear)) : -80.0f;
+  channel.set_volume_db(volume_db);
+  Ref<AudioStream> stream = load_ogg_asset(res_path);
+  if (stream.is_valid()) {
+    channel.set_stream(stream);
+  }
+  return channel.get_instance_id();
+}
+
+// In src/entities.cpp:
+void SFX::play() { audio_play(player_id); }
+bool SFX::is_playing() const { return audio_is_playing(player_id); }
+```
+
+### Version B: Arrow (->) Operator Syntax (External Tutorial Style)
+
+```cpp
+AudioStreamPlayer *create_audio_player_ptr(Node *parent, const String &res_path, float volume_linear) {
+  AudioStreamPlayer *channel_ptr = memnew(AudioStreamPlayer);
+  channel_ptr->set_name(name_from_path(res_path));
+  float volume_db = (volume_linear > 0.001f) ? (20.0f * std::log10(volume_linear)) : -80.0f;
+  channel_ptr->set_volume_db(volume_db);
+
+  Ref<AudioStream> stream = AudioStreamOggVorbis::load_from_file(res_path);
+  if (stream.is_valid()) {
+    channel_ptr->set_stream(stream);
+  }
+  parent->add_child(channel_ptr);
+  return channel_ptr;
+}
+```
+
+---
+
+## Subsystem 5: 2D Vulkan Canvas Drawing (`CanvasItem::_draw`, Transforms, Shapes & Text)
+
+Inside `CallOfGodyArena::_draw()`, `set_active_canvas(get_instance_id())` registers the current `Node2D` canvas so entity `.draw()` methods in `src/entities.cpp` can draw directly onto `active_canvas()` using pure dot syntax.
+
+### Version A: Dot (.) Operator Syntax (`src/entities.cpp`)
+
+```cpp
+void Character::draw(float w, float h) const {
+  Node2D &canvas = active_canvas();
+  Vector2 direction = rotate_pt(pos, angle, std::hypot(w, h));
+  canvas.draw_line(pos, direction, BLACK_C, 2.0f);
+  canvas.draw_texture(player_sprite, {pos.x - my_size, pos.y - my_size});
+  canvas.draw_set_transform(sight, Math::deg_to_rad(angle));
+  canvas.draw_texture(Gun, -gun_half_size);
+  canvas.draw_set_transform({0.0f, 0.0f});
+}
+```
+
+### Version B: Arrow (->) Operator Syntax (External Tutorial Style)
+
+```cpp
+void Character::draw(Node2D *canvas, float w, float h) const {
+  Vector2 direction = rotate_pt(pos, angle, std::hypot(w, h));
+  canvas->draw_line(pos, direction, BLACK_C, 2.0f);
+  canvas->draw_texture(player_sprite, {pos.x - my_size, pos.y - my_size});
+  canvas->draw_set_transform(sight, Math::deg_to_rad(angle));
+  canvas->draw_texture(Gun, -gun_half_size);
+  canvas->draw_set_transform({0.0f, 0.0f});
+}
+```
+
+---
+
+## Subsystem 6: Bitset `CONTROLS` (`enum Action`) & Entity Methods
+
+Instead of string-keyed maps, `include/utils.hpp` and `src/utils.cpp` implement `CONTROLS` using `enum Action` (11 values: `TURN_L`, `TURN_R`, `FORWARD`, `BACKWARD`, `PLUS`, `MINUS`, `SEEK`, `SHOTGUN`, `RIFLE`, `RESET`, `QUIT`) and two `std::bitset<11>` bitsets (`prev` and `inputs`), giving $O(1)$ bit lookups without heap allocations:
+
+```cpp
+// src/utils.cpp:
+void CONTROLS::get_input() {
+  Input &inpt = input();
+  if (inpt.is_key_pressed(KEY_LEFT)) { inputs.set(TURN_L); }
+  if (inpt.is_key_pressed(KEY_A))    { inputs.set(SEEK); }
+  // ... remaining Action keys ...
+}
+
 void CONTROLS::reset() {
-    for (const auto &action : actions) {
-        released[action] = inputs[action];
-        inputs[action] = false;
-    }
+  prev = inputs;
+  inputs.reset();
 }
 
-// At the start of the next frame, get_input() polls held keys into `inputs`
-// and computes `released[action]`:
-for (const auto &action : actions) {
-    released[action] = released[action] && !inputs[action];
+bool CONTROLS::is_active(Action action) const { return inputs.test(action); }
+
+bool CONTROLS::is_released(Action action) const {
+  return prev.test(action) && !inputs.test(action);
 }
 ```
 
-And just like in `Call_Of_Pyray/entities.py`, each entity encapsulates its own movement, homing/chasing, and squared-distance collision check:
+Entity methods in `src/entities.cpp` keep concise Pythonic signatures while using `distance_trigger` (squared-distance checks). Note the parameter-order difference between `Bullet::collision` and `Ammo::collision`, and note that `Enemy` has `.chasing(...)` (no `Enemy::collision` method):
+
 ```cpp
-void Bullet::chasing(godot::Vector2 target_pos, float step) {
-    if (distance_trigger(position, target_pos, range)) {
-        position = chase(target_pos, position, step);
-    } else {
-        position = move_pt(position, step, angle);
-    }
+// Bullet: move, seek, and collision(int t_size, Vector2 t_pos)
+void Bullet::seek(float dt, Vector2 t_pos) {
+  if (distance_trigger(t_pos, pos, seek_d)) {
+    float movement = speed * dt;
+    pos = chase(t_pos, pos, movement);
+  } else {
+    float movement = speed * dt;
+    pos = move_pt(pos, movement, angle);
+  }
 }
 
-bool Enemy::collision(godot::Vector2 target_pos, float target_size) const {
-    return distance_trigger(target_pos, position, static_cast<float>(size_r) + target_size);
+bool Bullet::collision(int t_size, Vector2 t_pos) const {
+  return distance_trigger(t_pos, pos, static_cast<float>(t_size + size_r));
+}
+
+// Ammo: seek and collision(Vector2 t_pos, int t_size) — swapped parameter order!
+bool Ammo::collision(Vector2 t_pos, int t_size) const {
+  return distance_trigger(t_pos, pos, static_cast<float>(size_r + t_size));
+}
+
+// Enemy: chasing(Vector2 player_pos, float frame)
+void Enemy::chasing(Vector2 player_pos, float frame) {
+  float step = speed * frame / 1000.0f;
+  if (distance_trigger(pos, player_pos, detect_d)) {
+    pos = chase(player_pos, pos, step);
+  }
 }
 ```
 
 ---
 
-<p align="center">
-  <b>Happy C++ Game Crafting in Godot 4.7 — With Zero Arrow Operators! 🎮🧟‍♂️✨</b><br/>
-  <a href="./README.md">⬅️ Return to Call Of Gody Main README.md</a>
-</p>
+Back to [Call Of Gody Main `README.md`](./README.md)

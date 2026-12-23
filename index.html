@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Call Of Gody — Documentation Viewer</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #161b22;
+      --panel-2: #1c222d;
+      --border: #2d3646;
+      --text: #e6edf3;
+      --muted: #9aa7b8;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --purple: #bc8cff;
+      --cyan: #56d4dd;
+      --code-bg: #0b0e14;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header.site-header {
+      background: linear-gradient(180deg, #161d29 0%, #0f1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px 18px;
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-brand {
+      min-width: 0;
+      flex: 1 1 360px;
+    }
+
+    .header-brand h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      overflow-wrap: break-word;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.94rem;
+      overflow-wrap: break-word;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge.green {
+      border-color: rgba(63, 185, 80, 0.45);
+      color: #7ee787;
+      background: rgba(63, 185, 80, 0.1);
+    }
+
+    .badge.blue {
+      border-color: rgba(88, 166, 255, 0.45);
+      color: #79c0ff;
+      background: rgba(88, 166, 255, 0.1);
+    }
+
+    .badge.cyan {
+      border-color: rgba(86, 212, 221, 0.45);
+      color: #7ce8f0;
+      background: rgba(86, 212, 221, 0.1);
+    }
+
+    .badge.purple {
+      border-color: rgba(188, 140, 255, 0.45);
+      color: #d2a8ff;
+      background: rgba(188, 140, 255, 0.1);
+    }
+
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: var(--panel-2);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: rgba(88, 166, 255, 0.16);
+      border-color: rgba(88, 166, 255, 0.55);
+      color: #a5d6ff;
+    }
+
+    .btn-primary:hover {
+      background: rgba(88, 166, 255, 0.24);
+      border-color: var(--accent);
+    }
+
+    .main-shell {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .status-banner[hidden] {
+      display: none !important;
+    }
+
+    .status-banner.info {
+      border-color: rgba(88, 166, 255, 0.45);
+      background: rgba(88, 166, 255, 0.08);
+      color: #cde4ff;
+    }
+
+    .status-banner.warn {
+      border-color: rgba(210, 153, 34, 0.45);
+      background: rgba(210, 153, 34, 0.1);
+      color: #f2cc60;
+    }
+
+    .status-banner.ok {
+      border-color: rgba(63, 185, 80, 0.45);
+      background: rgba(63, 185, 80, 0.08);
+      color: #7ee787;
+    }
+
+    .banner-close {
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .viewer-layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      header.site-header {
+        padding: 16px 16px 14px;
+      }
+
+      .main-shell {
+        padding: 16px 16px 48px;
+      }
+
+      .viewer-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .doc-sidebar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 0;
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 960px) {
+      .doc-sidebar {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+
+    .search-box::placeholder {
+      color: var(--muted);
+    }
+
+    .sidebar-group {
+      margin-bottom: 14px;
+    }
+
+    .sidebar-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-group-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 6px 4px;
+    }
+
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .doc-nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .doc-nav-item:hover {
+      background: var(--panel-2);
+      border-color: var(--border);
+    }
+
+    .doc-nav-item.active {
+      background: rgba(88, 166, 255, 0.16);
+      border-color: rgba(88, 166, 255, 0.55);
+      color: #e6edf3;
+    }
+
+    .doc-nav-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: inherit;
+      overflow-wrap: break-word;
+    }
+
+    .doc-nav-item.active .doc-nav-title {
+      color: #a5d6ff;
+    }
+
+    .doc-nav-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      overflow-wrap: break-word;
+    }
+
+    .sidebar-empty {
+      padding: 12px 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .doc-stage {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px 32px;
+    }
+
+    @media (max-width: 960px) {
+      .doc-stage {
+        padding: 16px 16px 26px;
+      }
+    }
+
+    .doc-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .doc-meta-path {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.84rem;
+      color: #a5d6ff;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+
+    .doc-meta-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .doc-toc {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      max-width: 100%;
+    }
+
+    .doc-toc-header {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .doc-toc-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #a5d6ff;
+      letter-spacing: 0.01em;
+    }
+
+    .doc-toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      columns: 2;
+      column-gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .doc-toc-list {
+        columns: 1;
+      }
+    }
+
+    .doc-toc-list li {
+      break-inside: avoid;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      overflow-wrap: break-word;
+    }
+
+    .doc-toc-list li.toc-h3 {
+      padding-left: 14px;
+      font-size: 0.81rem;
+    }
+
+    .doc-toc-list a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .doc-toc-list a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .doc-prose {
+      max-width: 100%;
+      min-width: 0;
+      color: var(--text);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      overflow-wrap: break-word;
+    }
+
+    .doc-prose a {
+      color: var(--accent);
+      text-decoration: none;
+      overflow-wrap: break-word;
+    }
+
+    .doc-prose a:hover {
+      text-decoration: underline;
+    }
+
+    .doc-prose h1 {
+      font-size: 1.65rem;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: break-word;
+    }
+
+    .doc-prose h2 {
+      font-size: 1.3rem;
+      margin: 30px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #e6edf3;
+      overflow-wrap: break-word;
+    }
+
+    .doc-prose h3 {
+      font-size: 1.08rem;
+      margin: 22px 0 8px;
+      color: #a5d6ff;
+      overflow-wrap: break-word;
+    }
+
+    .doc-prose h4,
+    .doc-prose h5,
+    .doc-prose h6 {
+      font-size: 0.98rem;
+      margin: 16px 0 6px;
+      color: var(--text);
+      overflow-wrap: break-word;
+    }
+
+    .heading-anchor {
+      opacity: 0.35;
+      font-size: 0.85em;
+      font-weight: 500;
+      margin-left: 6px;
+      color: var(--muted) !important;
+      text-decoration: none !important;
+    }
+
+    .doc-prose h1:hover .heading-anchor,
+    .doc-prose h2:hover .heading-anchor,
+    .doc-prose h3:hover .heading-anchor,
+    .doc-prose h4:hover .heading-anchor,
+    .doc-prose h5:hover .heading-anchor,
+    .doc-prose h6:hover .heading-anchor,
+    .heading-anchor:focus {
+      opacity: 1;
+      color: var(--accent) !important;
+    }
+
+    .doc-prose p {
+      margin: 0 0 12px;
+      overflow-wrap: break-word;
+    }
+
+    .doc-prose ul,
+    .doc-prose ol {
+      margin: 0 0 14px;
+      padding-left: 24px;
+    }
+
+    .doc-prose li {
+      margin-bottom: 6px;
+      overflow-wrap: break-word;
+    }
+
+    .doc-prose li > ul,
+    .doc-prose li > ol {
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    .doc-prose blockquote {
+      margin: 16px 0;
+      padding: 11px 16px;
+      border-left: 3px solid var(--accent);
+      background: rgba(88, 166, 255, 0.07);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+      max-width: 100%;
+    }
+
+    .doc-prose blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .doc-prose hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    .inline-code,
+    .doc-prose :not(pre) > code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      background: rgba(110, 118, 129, 0.22);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.86em;
+      color: #e6edf3;
+      overflow-wrap: anywhere;
+    }
+
+    .doc-prose kbd {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.82em;
+      color: #e6edf3;
+    }
+
+    .doc-prose .md-badge {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 4px;
+      overflow: hidden;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 2px 4px 2px 0;
+      vertical-align: middle;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .doc-prose .md-badge-label {
+      background: #2b313a;
+      color: #e6edf3;
+      padding: 2px 7px;
+    }
+
+    .doc-prose .md-badge-msg {
+      background: #3b82f6;
+      color: #ffffff;
+      padding: 2px 8px;
+    }
+
+    .doc-prose a:has(> .md-badge) {
+      text-decoration: none;
+    }
+
+    .doc-prose a:has(> .md-badge):hover .md-badge {
+      filter: brightness(1.12);
+    }
+
+    .md-table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+
+    .md-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      background: var(--panel);
+      margin: 0;
+    }
+
+    .md-table-wrap th,
+    .md-table-wrap td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: break-word;
+    }
+
+    .md-table-wrap th {
+      background: var(--panel-2);
+      font-weight: 700;
+      color: #a5d6ff;
+    }
+
+    .md-table-wrap tr:last-child td {
+      border-bottom: none;
+    }
+
+    .md-table-wrap th:last-child,
+    .md-table-wrap td:last-child {
+      border-right: none;
+    }
+
+    .file-block.md-code-block {
+      margin: 12px 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--code-bg);
+      max-width: 100%;
+    }
+
+    .file-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      background: #131820;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.78rem;
+      color: #a5d6ff;
+    }
+
+    .copy-btn {
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .file-block pre {
+      margin: 0;
+      padding: 13px 15px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #e6edf3;
+      tab-size: 2;
+      max-width: 100%;
+    }
+
+    .kw {
+      color: #ff7b72;
+    }
+
+    .ty {
+      color: #79c0ff;
+    }
+
+    .cm {
+      color: #8b949e;
+      font-style: italic;
+    }
+
+    .str {
+      color: #a5d6ff;
+    }
+
+    .num {
+      color: #79c0ff;
+    }
+
+    .mac {
+      color: #ffa657;
+      font-weight: 600;
+    }
+
+    .empty-viewer {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <h1>Call Of Gody — Documentation Viewer</h1>
+        <p class="subtitle">
+          Offline internal developer viewer for project-authored repository Markdown documentation.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span id="source-badge" class="badge green">Synced Bundle</span>
+        <span id="count-badge" class="badge blue">0 Docs</span>
+        <button type="button" id="scan-folder-btn" class="btn-primary">Scan Repo Folder</button>
+        <input id="repo-folder-input" type="file" webkitdirectory multiple hidden />
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <div id="status-banner" class="status-banner info" role="status" aria-live="polite" hidden>
+      <span id="status-banner-text"></span>
+      <button type="button" id="status-banner-close" class="banner-close" aria-label="Dismiss notice">Dismiss</button>
+    </div>
+
+    <div class="viewer-layout">
+      <aside class="doc-sidebar" aria-label="Repository Markdown documents">
+        <input
+          type="search"
+          id="doc-search"
+          class="search-box"
+          placeholder="Filter docs by title, path, or text..."
+          aria-label="Filter Markdown documents"
+        />
+        <div id="doc-sidebar-groups" role="listbox" aria-label="Markdown document list"></div>
+      </aside>
+
+      <section class="doc-stage" aria-live="polite">
+        <div id="doc-meta-bar" class="doc-meta-bar" hidden>
+          <span id="doc-meta-path" class="doc-meta-path"></span>
+          <div class="doc-meta-stats">
+            <span id="doc-meta-group" class="badge cyan"></span>
+            <span id="doc-meta-size"></span>
+          </div>
+        </div>
+        <div id="doc-content">
+          <div class="empty-viewer">Loading repository documentation...</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- BEGIN EMBEDDED_DOCS_MANIFEST -->
+  <script type="application/json" id="embedded-docs-manifest">
+{
+  "docs": [
+    {
+      "id": "readme-md",
+      "path": "README.md",
+      "title": "🧟 Call Of Gody (Godot 4.7 C++17 / Vulkan Forward+)",
+      "group": "Root Documentation",
+      "bytes": 21338,
+      "sha256": "c5ce0e25c2e25a37fe7d1eb02e7c804c40c3a527bca636f58b33a694913ac52c",
+      "content": "# 🧟 Call Of Gody (Godot 4.7 C++17 / Vulkan Forward+)\n\n[![Godot 4.7 GDExtension](https://img.shields.io/badge/Godot-4.7%20GDExtension-478CBF?style=flat-square&logo=godotengine&logoColor=white)](https://godotengine.org/)\n[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=cplusplus&logoColor=white)](https://en.cppreference.com/w/cpp/17)\n[![Vulkan Forward+](https://img.shields.io/badge/Renderer-Vulkan%20Forward%2B-AC162C?style=flat-square&logo=vulkan&logoColor=white)](https://www.vulkan.org/)\n[![Syntax: 100% Dot (.) | No ->](https://img.shields.io/badge/Syntax-100%25%20Dot%20%28.%29%20%7C%20No%20--%3E-2EA44F?style=flat-square)](./GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md)\n[![CMake 3.17+](https://img.shields.io/badge/Build-CMake%203.17%2B-064F8C?style=flat-square&logo=cmake&logoColor=white)](https://cmake.org/)\n[![Python 3.8+ Tooling](https://img.shields.io/badge/Tooling-Python%203.8%2B-3776AB?style=flat-square&logo=python&logoColor=white)](./arch_plan.md)\n[![Platforms: Windows | Linux | macOS | Android](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-555555?style=flat-square)](./call_of_gody.gdextension)\n[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-D22128?style=flat-square&logo=apache&logoColor=white)](./LICENSE)\n\n> 🎯 High-performance, beginner-friendly 2D top-down zombie survival shooter built in [C++17](https://en.cppreference.com/w/cpp/17) with the official [Godot Engine](https://godotengine.org/) C++ API ([`godot-cpp`](https://github.com/godotengine/godot-cpp) / [GDExtension](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/gdextension_cpp_example.html)) powered by **[Vulkan](https://www.vulkan.org/)**.\n\n| Project Attribute | Current Configuration |\n|---|---|\n| ⚙️ **Language Standard** | [C++17](https://en.cppreference.com/w/cpp/17) (`CXX_STANDARD 17`, `CXX_EXTENSIONS OFF`) |\n| 🧩 **GDExtension Target** | `GODOTCPP_API_VERSION \"4.7\"` (`compatibility_minimum = \"4.4\"` in [`call_of_gody.gdextension`](./call_of_gody.gdextension)) |\n| 🔥 **Project / Renderer** | [Godot](https://godotengine.org/) `4.8` / `Forward Plus` [Vulkan](https://www.vulkan.org/) ([`project.godot`](./project.godot), `1280x720` default viewport) |\n| ⌨️ **C++ Syntax Policy** | 100% Dot (`.`) operator in [`include/`](./include/) and [`src/`](./src/) (`->` strictly forbidden — see [Grimoire](./GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md)) |\n| 🗺️ **Architecture Map** | 6 C++17 file pairs, 118 nodes, 6 stages, 338 connections ([`arch_map.json`](./arch_map.json)) |\n| 📜 **License** | [Apache License, Version 2.0](./LICENSE) |\n\n---\n\n## 🧭 Project Overview & Philosophy\n\n**Call Of Gody** is a native 2D top-down zombie survival shooter implemented as a [Godot GDExtension](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/gdextension_cpp_example.html) (`libcall_of_gody`) using [`godot-cpp`](https://github.com/godotengine/godot-cpp) and the **[Vulkan](https://www.vulkan.org/) (`Forward+`)** rendering backend.\n\n### ⌨️ Designed for C++ Beginners, Python/Raylib Developers & International Keyboards\n\n1. **🚫 Strict Zero-Arrow Rule (`->` is Forbidden)**:\n   Typing `->` on many international keyboard layouts interrupts coding flow. Every line of C++ in [`include/`](./include/) and [`src/`](./src/) uses **100% dot (`.`) syntax** via C++ reference binding (`Input &inpt = input(); inpt.is_key_pressed(...);`) and pointer dereferencing (`*ref.ptr()`). All low-level Godot singleton lookups, `ObjectDB::get_instance`, `Object::cast_to`, `memnew`, and raw pointer null-checks are isolated inside [`src/assets.cpp`](./src/assets.cpp).\n2. **🐍 Python-Like Readability + ⚡ C++17 Performance** *(familiar to [Python](https://www.python.org/) & [raylib](https://www.raylib.com/) developers)*:\n   - **Concise Entity Methods**: `Bullet`, `Ammo`, `Enemy`, `Character`, and `SFX` expose clean, Pythonic methods such as `.move(dt)`, `.seek(...)`, `.chasing(...)`, `.collision(...)`, `.update(...)`, and `.draw(...)`, keeping the main loop in [`src/arena.cpp`](./src/arena.cpp) short and readable.\n   - **Bitset Input Controller (`CONTROLS`)**: [`include/utils.hpp`](./include/utils.hpp) defines `enum Action` (11 actions) and `struct CONTROLS` backed by `std::bitset<11> prev` and `std::bitset<11> inputs`, providing `is_active(Action)` (held) and `is_released(Action)` (single-frame release edge).\n   - **Clean C++17 Idioms**: Uses in-class default member initializers (no constructor colon initializer lists), Godot `vformat(...)` and `String::num_int64(...)` for text formatting, contiguous `std::vector<T>` pools, squared-distance checks (`distance_squared_to` inside `distance_trigger`) to avoid `sqrt` in hot loops, and runtime `Image::blit_rect` + `AtlasTexture` stitching (`zombie_atlas`, `zombie_sprites[2]`).\n   - **Pool Removal**: `active_ammo` uses $O(1)$ swap-and-pop (`std::swap(active_ammo[a], active_ammo.back()); active_ammo.pop_back();`), while `enemies` and `active_bullets` currently use `erase(begin() + idx)` in [`src/arena.cpp`](./src/arena.cpp).\n3. **🛠️ Path-Agnostic IDE & Build Setup**:\n   - Uses [`.clangd`](./.clangd) ([clangd](https://clangd.llvm.org/) — `CompilationDatabase: build`, `-xc++`, `-std=c++17`) paired with [`CMakeLists.txt`](./CMakeLists.txt) ([CMake](https://cmake.org/) — `CMAKE_EXPORT_COMPILE_COMMANDS ON`), containing zero hardcoded drive letters or user-specific paths.\n   - [`CMakeLists.txt`](./CMakeLists.txt) uses `file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS \"src/*.cpp\" \"include/*.hpp\")` so adding a new `.hpp`/`.cpp` file pair requires no manual CMake edits.\n\n---\n\n## 📚 Documentation Hub & Companion Guides\n\n| Document | Topic |\n|---|---|\n| 📖 [`README.md`](./README.md) | Main project overview, gameplay features, controls, defaults, build steps, and repo layout |\n| 🪄 [`GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md`](./GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md) | Side-by-side pedagogical Godot C++ reference comparing Dot (`.`) vs. Arrow (`->`) syntax |\n| 🗺️ [`arch_plan.md`](./arch_plan.md) | Architecture map system ([`arch.py`](./arch.py), [`nodes_system/`](./nodes_system/), [`arch_map.json`](./arch_map.json)) design, GUI, CLI & swarm |\n| 🤖 [`agents.md`](./agents.md) | Authoritative AI agent & developer conventions, Zero-Arrow rule, and [`arch.py`](./arch.py) workflow |\n| 🗂️ [`.agents/README.md`](./.agents/README.md) | Index of `.agents/` guides, repository documentation, and [`nodes_system/`](./nodes_system/) tooling |\n| 🔄 [`.agents/ARCHITECTURE_AND_TRANSLATION_GUIDE.md`](./.agents/ARCHITECTURE_AND_TRANSLATION_GUIDE.md) | File-pair architecture map and raylib/Python-to-Godot 4.7 C++ game-loop guide for `Call_Of_Gody` |\n| 📏 [`.agents/CODE_STYLE_AND_KEYBOARD_RULES.md`](./.agents/CODE_STYLE_AND_KEYBOARD_RULES.md) | Strict `.` dot syntax, C++17 rules, bitset `CONTROLS`, and [`arch.py`](./arch.py) hygiene |\n\n> 🌐 To browse all Markdown documentation offline with a rendered table of contents and search filter, open [`index.html`](./index.html) directly in your browser (or regenerate its embedded manifest with `python -B scripts/sync_docs.py` via [`scripts/sync_docs.py`](./scripts/sync_docs.py)).\n\n---\n\n## ✨ Key Features\n\n- 🎯 **Ballistics & Homing Bullets (*Seeking Mode*)**:\n  - Projectiles spawn with randomized accuracy spread cones (`rifle_accuracy = 2` -> `±6°`, `shotgun_accuracy = 6` -> `±18°`).\n  - Toggleable homing mode (<kbd>A<\/kbd> release): in-flight bullets check the closest zombie and, when within `Bullet::seek_d` (`150.0f`, `6 * my_size`), bend toward the target via `Bullet::seek(dt, z.pos)`.\n- 🔫 **Dual Arsenal with Live Fire-Rate Tuning & Dynamic SFX**:\n  - **Assault Rifle (<kbd>F<\/kbd>)**: Continuous automatic fire (`r_fire_rate = 10.0` shots/s default, `±6°` spread, consumes `1` bullet per shot). Plays `SFXS[\"rifle\"]` (`pistol` is also preloaded in `SFXS` and `plays`, and [`src/arena.cpp`](./src/arena.cpp) dynamically switches `SFXS[\"rifle\"].delay` between `50.0f` when `r_fire_rate > 10.0f` and `0.0f` when `r_fire_rate <= 10.0f`).\n  - **Shotgun (<kbd>S<\/kbd>)**: 5-pellet buckshot spread (`s_fire_rate = 0.5` shots/s default, `±18°` spread, consumes up to `5` bullets). [`src/arena.cpp`](./src/arena.cpp) dynamically adjusts `SFXS[\"shotgun\"].delay` around `s_fire_rate > 5.0f`.\n  - **Real-Time Cadence Control**: Hold <kbd>F<\/kbd> or <kbd>S<\/kbd> together with <kbd>+<\/kbd> or <kbd>-<\/kbd> during combat to adjust weapon fire rates on the fly.\n- 🧲 **Magnetic Loot Pickup & Dry-Fire Audio**:\n  - Defeated zombies have a `7.0%` chance (`Enemy::drop_chance = 7.0f` in [`include/entities.hpp`](./include/entities.hpp) / [`src/entities.cpp`](./src/entities.cpp)) to drop an `Ammo` crate (`+50` rounds).\n  - The survivor's magnetic field (`player.magnet = 100` px) pulls nearby crates into the player via `Ammo::seek(player.pos, player.magnet, dt)` and `Ammo::collision(player.pos, player.size)`.\n  - Attempting to fire with `mag <= 0` triggers the dry-fire `clipping` sound (`SFXS[\"clipping\"]`).\n- 🧟 **Dynamic Zombie Swarm & Runtime Texture Atlas**:\n  - `load_assets()` in [`src/assets.cpp`](./src/assets.cpp) loads [`zombie_face_male.png`](./assets/Textures/zombie_face_male.png) and [`zombie_face_female.png`](./assets/Textures/zombie_face_female.png), decompresses VRAM-compressed formats if needed (`is_compressed()` -> `decompress()`), converts to `Image::FORMAT_RGBA8`, stitches them into `zombie_atlas` via `Image::blit_rect`, uploads a single `ImageTexture`, and wraps each region in an `AtlasTexture` (`zombie_sprites[2]`). Fallback solid-color textures are generated automatically if any texture fails to load.\n  - Zombies detect and chase the player within `Enemy::detect_d = 200.0f` via `Enemy::chasing(player.pos, frame)`. (`Enemy::draw_label()` is implemented in [`src/entities.cpp`](./src/entities.cpp) using `String::num_int64(life)` and is currently commented out in `CallOfGodyArena::_draw()`.)\n- 📊 **Real-Time Vulkan HUD**:\n  - Renders a translucent HUD panel showing **FPS**, **Enemies**, **Rifle & Shotgun Fire Rates**, **Seeking (A): ON/OFF**, **Frame (ms)**, **Bullets**, **Mag**, and **API** (graphics driver, API version, and GPU adapter from `get_graphics_api_version()`), plus center-screen frame/bullet and closest-zombie distance readouts.\n\n---\n\n## 🎮 Game Controls\n\nAll 11 inputs are polled in `CONTROLS::get_input()` ([`src/utils.cpp`](./src/utils.cpp)) using `enum Action` (`TURN_L`, `TURN_R`, `FORWARD`, `BACKWARD`, `PLUS`, `MINUS`, `SEEK`, `SHOTGUN`, `RIFLE`, `RESET`, `QUIT`) and evaluated in `Character::handle_input(float dt)` ([`src/entities.cpp`](./src/entities.cpp)).\n\n| Key / Combination | Trigger Mode | Action Description |\n|---|---|---|\n| <kbd>Left<\/kbd> / <kbd>Right<\/kbd> Arrows | Held (`is_active`) | 🔄 Rotate survivor and aiming line counter-clockwise / clockwise (`180°/s`) |\n| <kbd>Up<\/kbd> / <kbd>Down<\/kbd> Arrows | Held (`is_active`) | 🏃 Move forward / backward along the current aiming direction (`300 px/s`) |\n| <kbd>F<\/kbd> | Held (`is_active`) | 🔫 Fire **Rifle** (`1` bullet per shot, `±6°` spread) |\n| <kbd>S<\/kbd> | Held (`is_active`) | 💥 Fire **Shotgun** (5-pellet spread blast, `±18°` spread, up to `5` bullets) |\n| <kbd>A<\/kbd> | On Release (`is_released`) | 🎯 Toggle homing bullets (**Seeking ON / OFF**) |\n| <kbd>F<\/kbd> + <kbd>+<\/kbd> (`KP_ADD`, `=`, `+`) | Held (`is_active`) | ⬆️ Increase Rifle fire rate (`+1.0` shots/s) |\n| <kbd>F<\/kbd> + <kbd>-<\/kbd> (`KP_SUBTRACT`, `-`) | Held (`is_active`) | ⬇️ Decrease Rifle fire rate (`-1.0` shots/s, min `1.0`) |\n| <kbd>S<\/kbd> + <kbd>+<\/kbd> (`KP_ADD`, `=`, `+`) | Held (`is_active`) | ⬆️ Increase Shotgun fire rate (`+0.1` shots/s) |\n| <kbd>S<\/kbd> + <kbd>-<\/kbd> (`KP_SUBTRACT`, `-`) | Held (`is_active`) | ⬇️ Decrease Shotgun fire rate (`-0.1` shots/s, min `0.1`) |\n| <kbd>+<\/kbd> *(without <kbd>F<\/kbd> or <kbd>S<\/kbd>)* | Held (`is_active`) | 🧟 **Spawn Zombie Horde**: Spawns `100` new zombies at random positions |\n| <kbd>R<\/kbd> | On Release (`is_released`) | 🔁 **Restart Match**: Resets zombies (`starting_zombies = 5`), bullets, ammo, fire rates, mag (`1000`), and player position |\n| <kbd>Q<\/kbd> / Close Window | On Release (`is_released`) | 🚪 **Quit Game** cleanly via `quit_scene()` (`SceneTree::quit()`) |\n\n---\n\n## ⚙️ Default Gameplay & Engine Parameters\n\nDefined in [`include/settings.hpp`](./include/settings.hpp), [`src/settings.cpp`](./src/settings.cpp), [`include/entities.hpp`](./include/entities.hpp), and [`src/entities.cpp`](./src/entities.cpp):\n\n| C++ Variable | Default Value | Description |\n|---|---|---|\n| `WIDTH`, `HEIGHT` | `1280.0f × 720.0f` | 🖥️ Viewport dimensions synced each frame from `get_viewport_rect().size` |\n| `player.speed` | `300.0f` px/s | 🏃 Survivor forward/backward movement speed |\n| `player.angle_spd` | `180.0f` deg/s | 🔄 Survivor rotation speed |\n| `player.mag` | `1000` | 📦 Initial ammunition count in magazine |\n| `player.magnet` | `100` px | 🧲 Magnetic attraction radius for dropped ammo crates |\n| `player.r_fire_rate` | `10.0f` shots/s | 🔫 Rifle fire rate (accuracy `2` -> `±6°`) |\n| `player.s_fire_rate` | `0.5f` shots/s | 💥 Shotgun fire rate (accuracy `6` -> `±18°`, 5 pellets) |\n| `player.seeking` | `false` (`OFF`) | 🎯 Homing bullet toggle (`Bullet::seek_d = 150.0f`, i.e. `6 * my_size`) |\n| `Bullet::damage` | `70` | 💢 Damage dealt per bullet hit (`size_r = 5`, `penetration = 2`) |\n| `starting_zombies` | `5` | 🧟 Number of zombies spawned at startup and on reset (<kbd>R<\/kbd>) |\n| `starting_life` | `200` | ❤️ Starting HP per zombie (`Enemy::speed = 150.0f`, `Enemy::detect_d = 200.0f`) |\n| `Enemy::drop_chance` | `7.0f` (`7.0%`) | 🎁 Probability for a killed zombie to drop an `Ammo` crate (`+50` rounds) |\n| `RED_C` | `Color(1, 0, 0, 1)` | 🎨 Crimson arena background color |\n\n---\n\n## 🛠️ Building & Running the Project\n\n### 📋 Prerequisites\n\n- 🎮 **[Godot Engine 4.7+](https://godotengine.org/download/)** executable\n- ⚙️ **[C++17 Compiler](https://en.cppreference.com/w/cpp/17)** ([MSYS2 MinGW-w64](https://www.msys2.org/) GCC, Clang, or MSVC)\n- 🏗️ **[CMake 3.17+](https://cmake.org/)** and **[Ninja](https://ninja-build.org/)** (or Make / Visual Studio generator)\n- 🐍 **[Python 3.8+](https://www.python.org/downloads/)** (for [`godot-cpp`](https://github.com/godotengine/godot-cpp) source builds if needed, and for [`arch.py`](./arch.py) / [`scripts/sync_docs.py`](./scripts/sync_docs.py))\n\n### 🚀 Build Steps\n\n1. **🔨 Configure and compile the C++17 GDExtension library**:\n   ```powershell\n   cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release\n   cmake --build build -j 8\n   ```\n   - [`CMakeLists.txt`](./CMakeLists.txt) exports `build/compile_commands.json` for [`.clangd`](./.clangd), uses prebuilt [MSYS2](https://www.msys2.org/) [`godot-cpp`](https://github.com/godotengine/godot-cpp) when available (or falls back to `build/godot-cpp-src`, `build/_deps/godot-cpp-src`, or `FetchContent`), and writes `bin/libcall_of_gody.dll` (or `.so` / `.dylib` on Linux/macOS; `bin/android/arm64-v8a/libcall_of_gody.so` on Android).\n2. **▶️ Open or Play in Godot**:\n   - Open the repository folder in [Godot](https://godotengine.org/) and press <kbd>F5<\/kbd> (**Play**) to run [`scenes/main.tscn`](./scenes/main.tscn).\n\n---\n\n## 🗺️ Architecture Map & Developer Tooling (`arch.py` & `nodes_system/`)\n\n- 🧩 **Interactive Graph & CLI ([`arch.py`](./arch.py))**: A thin (`<= 250` lines) facade over 19 cohesive modules in [`nodes_system/`](./nodes_system/) backed by [`arch_map.json`](./arch_map.json) (6 file pairs, 118 nodes, 6 stages, 338 connections). See [`arch_plan.md`](./arch_plan.md) and [`agents.md`](./agents.md) for full details.\n  - Run `python -B arch.py` to launch the [Raylib](https://www.raylib.com/) visual node-graph editor (supports stage containers, loop nodes, type-validated connections, Godot STL safety checks, <kbd>Ctrl<\/kbd>+<kbd>Z<\/kbd>/<kbd>Ctrl<\/kbd>+<kbd>Y<\/kbd> undo/redo, and atomic saves).\n  - Run read-only queries before editing:\n    ```powershell\n    python -B arch.py --command \"Bullet::collision\"\n    python -B arch.py --command \"pair entities\"\n    python -B arch.py --command swarm\n    python -B arch.py --diff\n    ```\n- 📖 **Documentation Viewer & Sync ([`index.html`](./index.html) & [`scripts/sync_docs.py`](./scripts/sync_docs.py))**:\n  - `python -B scripts/sync_docs.py` scans all project-authored `.md` files and updates the embedded manifest inside [`index.html`](./index.html).\n  - `python -B scripts/sync_docs.py --check` verifies [`index.html`](./index.html) matches all `.md` files on disk.\n\n---\n\n## 📁 Repository Directory Structure\n\n```plaintext\nCall_Of_Gody/\n├── .agents/                                   # AI agent guides & translation docs\n│   ├── README.md                              # Index of .agents/ and project docs\n│   ├── ARCHITECTURE_AND_TRANSLATION_GUIDE.md  # File-pair architecture & raylib/Python -> Godot 4.7 guide\n│   └── CODE_STYLE_AND_KEYBOARD_RULES.md       # Dot-syntax C++17 rules & bitset CONTROLS guide\n├── assets/                                    # Game audio & textures (note: C++ loads \"res://assets/<filename>\" with fallback textures)\n│   ├── BGMs/                                  # Background music tracks (.ogg + .import)\n│   ├── SFXs/                                  # Weapon, dry-fire & zombie death SFX (.ogg + .import)\n│   └── Textures/                              # Sprites & icons (.png, .ico + .import)\n├── bin/                                       # Compiled GDExtension binaries (libcall_of_gody.dll, android/arm64-v8a/libcall_of_gody.so)\n├── build/                                     # CMake build artifacts, compile_commands.json & extension_api.json\n├── include/                                   # C++17 Header Files (.hpp)\n│   ├── arena.hpp                              # CallOfGodyArena (GDCLASS Node2D) declaration\n│   ├── assets.hpp                             # Godot singletons, active_canvas(), audio ID helpers & shared asset declarations\n│   ├── entities.hpp                           # Bullet, Ammo, Enemy, Character & SFX declarations\n│   ├── register_types.hpp                     # GDExtension module init/uninit declarations\n│   ├── settings.hpp                           # Screen constants, color palette & tuning externs\n│   └── utils.hpp                              # Math helpers, TIMER, enum Action & bitset CONTROLS\n├── nodes_system/                              # Modular Python architecture-map package (19 modules across Waves 1-8)\n├── scenes/\n│   └── main.tscn                              # Main scene instantiating CallOfGodyArena\n├── scripts/\n│   └── sync_docs.py                           # Repo .md scanner & index.html manifest sync/check CLI\n├── src/                                       # C++17 Implementation Files (.cpp)\n│   ├── arena.cpp                              # _ready(), _exit_tree(), _process(), _draw() & Vulkan HUD\n│   ├── assets.cpp                             # Isolated pointer/ID plumbing, audio helpers, load_assets() & unload_assets()\n│   ├── entities.cpp                           # Entity methods (.move, .seek, .chasing, .collision, .draw) & SFX\n│   ├── register_types.cpp                     # GDREGISTER_CLASS(CallOfGodyArena) & teardown unload_assets()\n│   ├── settings.cpp                           # Normalized RGBA Colors & gameplay defaults\n│   └── utils.cpp                              # Trigonometry, RNG, TIMER & 11-action bitset CONTROLS\n├── tests/\n│   ├── test_docs_viewer.py                    # Acceptance & CDP browser tests for index.html / scripts/sync_docs.py\n│   └── test_nodes_system.py                   # Unit & contract suite for arch.py / nodes_system/\n├── .clangd                                    # Path-agnostic clangd config pointing to CompilationDatabase: build\n├── agents.md                                  # Authoritative developer & AI agent conventions\n├── arch.py                                    # Architecture map GUI & headless CLI entrypoint\n├── arch_map.json                              # Persistent architecture graph (file_pairs, nodes, stages, connections)\n├── arch_plan.md                               # Architecture map system documentation\n├── call_of_gody.gdextension                   # GDExtension library manifest (compatibility_minimum = \"4.4\")\n├── CMakeLists.txt                             # CMake build script with GLOB_RECURSE auto-discovery\n├── GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md         # Pedagogical Dot (.) vs. Arrow (->) Godot C++ guide\n├── index.html                                 # Offline-capable internal Markdown documentation viewer\n├── LICENSE                                    # Apache License 2.0\n├── project.godot                              # Godot project configuration (Forward Plus, 1280x720)\n└── README.md                                  # Main project documentation (this file)\n```\n"
+    },
+    {
+      "id": "agents-md",
+      "path": "agents.md",
+      "title": "Call_Of_Gody AI Agent & Developer Conventions (agents.md)",
+      "group": "Root Documentation",
+      "bytes": 29331,
+      "sha256": "3d4850b4c10d544cc811a469b448a03c3234689d04e82d9bd76c6e9910a03438",
+      "content": "# `Call_Of_Gody` AI Agent & Developer Conventions (`agents.md`)\n\n`Call_Of_Gody` is a **Godot 4.7 C++17 GDExtension** (`libcall_of_gody`) running on Vulkan, designed with Pythonic readability and zero-arrow C++17 ergonomics.  \nThis guide is the authoritative rulebook for human contributors and AI agents editing C++ or coordinating across modules.\n\n---\n\n## 1. Mandatory C++17 Coding Rules\n\n### 1.1 Zero-Arrow-Operator Rule (`->` Strictly Forbidden)\n- **Never write `->`** anywhere in `include/` or `src/`.\n- Always convert pointers or `Ref<T>` handles into local C++ references and call methods with `.` dot syntax:\n  - **Raw pointer (`T *`)**:\n    ```cpp\n    Node *node_ptr = Object::cast_to<Node>(ObjectDB::get_instance(active_arena_id));\n    if (node_ptr != nullptr) {\n      Node &node = *node_ptr;\n      SceneTree *tree_ptr = node.get_tree();\n      if (tree_ptr != nullptr) {\n        SceneTree &tree = *tree_ptr;\n        tree.quit();\n      }\n    }\n    ```\n  - **Godot smart reference (`Ref<T>`)**:\n    ```cpp\n    if (Gun.is_valid()) {\n      const Texture2D &gun_tex = *Gun.ptr();\n      gun_half_size = {static_cast<float>(gun_tex.get_width()) / 2.0f,\n                       static_cast<float>(gun_tex.get_height()) / 2.0f};\n    }\n    ```\n- **Isolate Pointer / ID Plumbing in `src/assets.cpp`**: Keep `ObjectDB::get_instance`, `Object::cast_to`, `get_singleton()`, `memnew`, and raw pointer null-checks inside `src/assets.cpp`. Expose clean reference-returning or ID-based helpers (`engine()`, `input()`, `renderer()`, `active_canvas()`, `create_audio_player(...)`, `audio_play(player_id)`) so gameplay code in `utils.cpp`, `entities.cpp`, and `arena.cpp` stays 100% dot-syntax and Python-readable.\n\n### 1.2 In-Class Default Member Initializers (No Colon Initializer Lists)\n- Declare default member values directly inside the `struct` or `class` body in `.hpp`:\n  ```cpp\n  struct Bullet {\n    Vector2 pos;\n    float angle = 0.0f;\n    bool seeking = false;\n    int size_r = 5;\n    int damage = 70;\n    // ...\n  };\n  ```\n- In `.cpp` constructor bodies, assign runtime arguments using normal `{ ... }` statements—**never** use C++ colon initializer lists (`: pos(start_pos), angle(ang)`):\n  ```cpp\n  Bullet::Bullet(Vector2 start_pos, float ang, bool seek, int n, int dmg) {\n    pos = start_pos;\n    angle = ang;\n    seeking = seek;\n    index = n;\n    damage = dmg;\n    speed = two_points_distance({0.0f, 0.0f}, {WIDTH, HEIGHT});\n  }\n  ```\n\n### 1.3 Naming, Pythonic Entity Methods & Performance Idioms\n- **Entity Methods**: Keep concise Pythonic methods in `Call_Of_Gody`:\n  - `Bullet`: `.move(float dt)`, `.seek(float dt, Vector2 t_pos)`, `.draw() const`, `.collision(int t_size, Vector2 t_pos) const`\n  - `Ammo`: `.draw() const`, `.collision(Vector2 t_pos, int t_size) const`, `.seek(Vector2 t_pos, int seek_d, float dt)`\n  - `Enemy`: `.draw() const`, `.draw_label() const`, `.chasing(Vector2 player_pos, float frame)`\n  - `Character`: `.update(float frametime)`, `.draw(float w, float h) const`, `.handle_input(float dt)`\n  - `SFX`: `.update(float frame)`, `.change_pitch()`, `.play()`, `.play_sfx()`, `.stop(float max_time)`, `.is_playing() const`\n- **Watch Parameter Order**: `Bullet::collision(int t_size, Vector2 t_pos)` and `Ammo::collision(Vector2 t_pos, int t_size)` have opposite parameter orders. Always check `arch.py --command` before calling or refactoring.\n- **Containers & Removal**:\n  - Use `std::vector<T>`, `std::unordered_map<K, V>`, `std::bitset<N>`, and fixed C-arrays (`const Color SKIN_COLORS[5]`, `Rect2 zombie_rects[2]`, `Ref<Texture2D> zombie_sprites[2]`).\n  - Use squared-distance checks (`distance_trigger` -> `distance_squared_to`) to avoid `sqrt` in hot collision/seek loops.\n  - Prefer $O(1)$ swap-and-pop (`std::swap(v[i], v.back()); v.pop_back();`, as used for `active_ammo`) for new unordered entity pools. (Note: `enemies` and `active_bullets` in `src/arena.cpp` currently use `erase(begin() + idx)`.)\n- **String Formatting**: Use Godot's `vformat(...)` (as in `src/arena.cpp`) or `String::num_int64(...)` (as in `src/entities.cpp`) rather than raw `char` buffers or `std::snprintf`.\n\n---\n\n## 2. C++17 for a Python + raylib Developer (~90% Familiar + ~10% Guide)\n\nAbout ~90% of `Call_Of_Gody` C++17 maps directly to Python + raylib (`for (auto &z : enemies)`, `struct`/`class` methods, `std::vector`, `std::unordered_map`, `if/else`, `float`/`int`/`bool`). Here is the remaining ~10% you will see in `.hpp` and `.cpp` files:\n\n| C++17 Construct | Meaning in Python / Mental Model | Example in `Call_Of_Gody` |\n|---|---|---|\n| `T &ref` (Reference) | An alias to the original object (no copy made—like Python object binding). Assigning to `ref` mutates the original. | `for (auto &zombie : enemies)` in `src/arena.cpp`; `Node2D &canvas = active_canvas();` |\n| `const` | Read-only guarantee. On a parameter (`const String &s`), avoids copying while forbidding mutation. On a method (`bool ready() const;`), guarantees the method does not modify `this`. | `void Bullet::draw() const;`, `String name_from_path(const String &res_path);` |\n| `static_cast<T>(x)` | Explicit, compiler-checked type conversion—equivalent to Python's `float(x)` or `int(x)`. | `static_cast<float>(t_size + size_r)` in `src/entities.cpp` |\n| `extern` | Declares a global variable or container in `.hpp` (\"this exists somewhere\") whose single actual storage lives in one `.cpp` file. | `extern float WIDTH;` in `include/settings.hpp`, defined once as `float WIDTH = 1280.0f;` in `src/settings.cpp` |\n| `.hpp` vs `.cpp` split | `.hpp` is the public table of contents (declarations, structs/classes, `extern` globals); `.cpp` holds the actual function/method bodies and global storage. | `include/entities.hpp` + `src/entities.cpp` |\n| `GDCLASS(Cls, Base)` | Godot macro that registers `Cls` as a Godot `Base` subclass (enabling `_ready`, `_process`, `_draw`, and `GDREGISTER_CLASS`). | `GDCLASS(CallOfGodyArena, Node2D)` in `include/arena.hpp` |\n\n**Avoid** complex template metaprogramming, custom operator overloading, multiple inheritance, raw pointer arithmetic outside `src/assets.cpp`, and overly clever nested lambdas where a named helper function is clearer.\n\n---\n\n## 3. raylib-to-Godot Mental Model Table\n\n| Python / raylib Concept | `Call_Of_Gody` Godot 4.7 Equivalent | Live File Location |\n|---|---|---|\n| `while (!WindowShouldClose())` | `CallOfGodyArena::_process(double delta)` + `queue_redraw()` + `_draw()` | `src/arena.cpp` |\n| `CloseWindow()` | `quit_scene()` -> `node.get_tree()` -> `tree.quit()` | `src/assets.cpp`, `src/arena.cpp` |\n| `GetFrameTime()` | `delta` (seconds) clamped to `frame = min(delta * 1000.0f, 1000.0f / 60.0f)` ms; `dt = frame / 1000.0f` | `src/arena.cpp` |\n| `GetScreenWidth()` / `GetScreenHeight()` | `get_viewport_rect().size` synced into `WIDTH` and `HEIGHT` | `src/arena.cpp` |\n| `GetFPS()` | `engine().get_frames_per_second()` | `src/assets.cpp`, `src/arena.cpp` |\n| `glGetString(...)` | `get_graphics_api_version()` via `RenderingServer` | `src/assets.cpp` |\n| `ClearBackground(RED_C)` | `draw_rect(Rect2(0.0f, 0.0f, WIDTH, HEIGHT), RED_C, true)` | `src/arena.cpp` |\n| `DrawCircleV(pos, r, col)` | `active_canvas().draw_circle(pos, size_r, YELLOW_C)` | `src/entities.cpp` |\n| `DrawLineEx(p1, p2, thick, col)` | `canvas.draw_line(pos, direction, BLACK_C, 2.0f)` | `src/entities.cpp` |\n| `DrawTextureV` / `DrawTexturePro` | `active_canvas().draw_texture(...)` and `canvas.draw_set_transform(sight, Math::deg_to_rad(angle))` | `src/entities.cpp` |\n| `LoadImage` + `ImageDraw` + `LoadTextureFromImage` | `load_assets()` stitches `zombie_atlas` via `Image::create_empty` + `blit_rect` + `ImageTexture::create_from_image` + `AtlasTexture` (`zombie_sprites[2]`) | `src/assets.cpp` |\n| `LoadSound` / `PlaySound` / `StopSound` / `IsSoundPlaying` | `SFX` holding `uint64_t player_id` backed by `create_audio_player`, `audio_play`, `audio_stop`, `audio_is_playing`, `audio_set_pitch` | `src/assets.cpp`, `src/entities.cpp` |\n| `TextFormat(...)` / f-strings | Godot `vformat(\"...\", ...)` and `String::num_int64(...)` | `src/arena.cpp`, `src/entities.cpp` |\n| `MeasureText(txt, size)` / `DrawText(...)` | `get_text_width(text, size)` / `draw_string(default_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, size, color)` | `src/assets.cpp`, `src/entities.cpp`, `src/arena.cpp` |\n| `IsKeyDown` / `IsKeyReleased` | `CONTROLS::is_active(Action)` / `CONTROLS::is_released(Action)` backed by `std::bitset<11> prev, inputs` | `include/utils.hpp`, `src/utils.cpp` |\n| `GetRandomValue(min, max)` | `get_random_value(min_val, max_val)` (`UtilityFunctions::randi_range`) | `src/utils.cpp` |\n\n---\n\n## 4. `.agents/` Documentation Reconciliation & Historical Reference Notes\n\nThe `.agents/` docs (`README.md`, `CODE_STYLE_AND_KEYBOARD_RULES.md`, `ARCHITECTURE_AND_TRANSLATION_GUIDE.md`) have been updated to match the live codebase across all six previously observed drifts:\n\n1. **`vformat` / `String::num_int64` vs `text_format`**: There is no `text_format(...)` helper in `include/utils.hpp`. Live code uses Godot `vformat(...)` in `src/arena.cpp` and `String::num_int64(...)` in `src/entities.cpp`.\n2. **No `paused` or `mute` toggles yet**: Neither `Action`, `CONTROLS`, nor `CallOfGodyArena` (`_process` / `_draw`) implements `paused` (`P`), `mute` (`M`), or a pause overlay.\n3. **`CONTROLS` uses `enum Action` + `std::bitset<11>`**: `include/utils.hpp` defines `enum Action` (11 keys: `TURN_L`, `TURN_R`, `FORWARD`, `BACKWARD`, `PLUS`, `MINUS`, `SEEK`, `SHOTGUN`, `RIFLE`, `RESET`, `QUIT`) and `struct CONTROLS` with `std::bitset<11> prev` and `std::bitset<11> inputs`—not a 2-map `std::unordered_map<std::string, bool>` design.\n4. **`assets.hpp`/`assets.cpp` separation & `.draw()` signatures**: All Godot singletons, `active_canvas()`, `load_assets()`, `unload_assets()`, textures, `default_font`, and `AudioStreamPlayer` ID helpers live in `include/assets.hpp` & `src/assets.cpp` (not `utils`). Entity `.draw()` methods (`Bullet::draw()`, `Ammo::draw()`, `Enemy::draw()`, `Enemy::draw_label()`) take zero arguments and use `active_canvas()`, while `Character::draw(float w, float h)` takes `(w, h)`.\n5. **Entity method, member, & container details**:\n   - `Bullet::seek(float dt, Vector2 t_pos)` and `Ammo::seek(Vector2 t_pos, int seek_d, float dt)` (not `chasing`).\n   - `Bullet::collision(int t_size, Vector2 t_pos)` vs `Ammo::collision(Vector2 t_pos, int t_size)` (swapped argument order).\n   - `Enemy::chasing(Vector2 player_pos, float frame)` (no `Enemy::collision`).\n   - `Enemy::drop_chance = 7.0f` is a member of `Enemy` in `include/entities.hpp` (not `settings::chance`).\n   - `SFX` stores `uint64_t player_id = 0` (managed via `assets.cpp`), not a raw `AudioStreamPlayer *` member.\n   - `active_ammo` uses `std::swap` + `pop_back()`, whereas `enemies` and `active_bullets` currently use `erase(begin() + idx)` in `src/arena.cpp`.\n6. **IDE configuration (`.clangd` + `build/compile_commands.json`)**: The repository has **no** `compile_flags.txt`. IDE tooling uses `.clangd` (`CompilationDatabase: build`) together with `CMakeLists.txt` (`CMAKE_EXPORT_COMPILE_COMMANDS ON`).\n\n> **Note on `GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md`**: Treat `GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md` as a **historical pedagogical reference** illustrating dot (`.`) vs. arrow (`->`) syntax side-by-side. Some of its early code examples predate the `assets.hpp`/`assets.cpp` split and `std::bitset<11>` `CONTROLS` refactor; always trust `arch_map.json`, `agents.md`, `.agents/*.md`, and the live `include/` + `src/` files for exact APIs.\n\n---\n\n## 5. Multi-Agent `arch.py` Workflow, `/teamwork/swarm` Coordination & Project Hygiene\n\n### 5.1 Per-File-Pair Ownership & Clean Headers\n- Each `<name>.hpp` + `<name>.cpp` pair in `include/` and `src/` has a single module owner (`settings`, `utils`, `assets`, `entities`, `arena`, `register_types`, plus any future pairs created via `arch.py`).\n- **Clean `.hpp` Rule**: Never embed node IDs, JSON tags, graph metadata, or agent notes in `.hpp` files. All architecture metadata lives exclusively in `arch_map.json`.\n- **CMake Auto-Discovery**: `CMakeLists.txt` uses `file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS \"src/*.cpp\" \"include/*.hpp\")`, so adding a new `<pair>.hpp` / `<pair>.cpp` pair requires no `CMakeLists.txt` edit.\n\n### 5.2 Query-Before-Edit & Visual Graph Editing\n1. **Before coding**: Query `arch_map.json` read-only via `arch.py` instead of scanning unrelated files or duplicating helpers:\n   - `python arch.py --command \"<symbol_or_intent>\"` (aliases `--commands` and `--comand` are also supported)\n   - Examples: `python arch.py --command \"Bullet::collision\"`, `python arch.py --command \"pair entities\"`, `python arch.py --command \"add Bullet\"`, `python arch.py --command \"modify distance_trigger\"`\n2. **Edit only owned files**: Coordinate cross-pair interface changes via agreed signatures in `arch_map.json`.\n3. **Interactive Visual Graph (`python arch.py`)**: Launch `python arch.py` to inspect or edit the architecture visually—drag/organize **stage squares**, add/connect **loop nodes**, add or destroy nodes (including new `file_pair`s), customize per-pair colors consistently, and wire **type-validated connections** (invalid connections such as `bool -> Vector2` are blocked with an `\"invalid connection\"` warning). Every GUI edit persists atomically to `arch_map.json`.\n4. **After coding**: Verify compilation and source-to-map synchronization:\n   - `cmake --build build`\n   - `python arch.py --diff` (or `python arch.py --command diff`), ensuring exit code `0` and zero `[MISSING_IN_JSON]`, `[STALE_IN_JSON]`, or `[SIGNATURE_MISMATCH]` entries.\n\n### 5.3 `/teamwork/swarm` & GUI-to-Codebase Coordination Workflow\nWhen a developer edits the architecture in the `python arch.py` GUI and then runs `/teamwork/swarm update the codebase` (or a similar `/command` swarm prompt), agents coordinate without file conflicts or broken builds by following this protocol:\n\n1. **User Visual Edit -> Atomic Map Persistence**:\n   - The user edits `arch_map.json` in `python arch.py` (organizing stage boxes, adding/wiring loop nodes, adding or deleting nodes, creating new `.hpp`/`.cpp` pairs with consistent colors, or adding/removing type-validated connections).\n   - Every GUI change is written atomically to `arch_map.json`.\n2. **Swarm Planning (`--command swarm`)**:\n   - Before spawning or editing, the orchestrator runs `python arch.py --command swarm` (or `--comand swarm`, `sync`, `plan`) **read-only**.\n   - `arch.py` compares `arch_map.json` against live `include/` and `src/` and outputs:\n     - **Bidirectional GUI-to-C++ Deltas**:\n       - `[ADD_TO_CPP]` (`STALE_IN_JSON` items: new `file_pairs`, `\"manual\": true` or `\"kind\": \"loop\"` nodes, and GUI-added connections present in `arch_map.json` but not yet implemented in C++).\n       - `[DELETE_FROM_CPP]` (`MISSING_IN_JSON` items: symbols or edges still in C++ that were deleted from `arch_map.json` in the GUI).\n       - `[MODIFY_CPP]` (`SIGNATURE_MISMATCH` items: return types, parameters, members, containers, or enum values updated in `arch_map.json`).\n     - **Stage Groupings & Dependency-Ordered Parallel Waves**: Using SCC condensation (Tarjan's algorithm) with deterministic cycle breaking over `file_pair` dependencies, `arch.py` schedules independent/leaf pairs in parallel waves before dependents (for example: leaf/core pairs such as `settings`, `assets`, `utils` -> `entities` -> `arena` -> `register_types`, alongside any new pairs).\n     - **Exact Locations & C++17 Stubs**: Target `.hpp`/`.cpp` paths, exact insertion/edit line ranges, cross-pair contracts, and C++17 stubs following the Zero-Arrow-Operator rule (`->` forbidden) and in-class default member initializers.\n3. **Disjoint Per-Pair Subagent Execution**:\n   - Assign **one subagent per `file_pair`** within each wave so concurrent subagents never edit the same `.hpp` or `.cpp` file.\n   - Each subagent queries `python arch.py --command \"<symbol_or_intent>\"` (or `--comand ...`) before editing to inspect exact surrounding lines, parameter orders (e.g., `Bullet::collision(int, Vector2)` vs `Ammo::collision(Vector2, int)`), containers, and upstream/downstream callers/callees.\n   - Each subagent edits **only** its assigned `include/<pair>.hpp` and `src/<pair>.cpp` (keeping `.hpp` clean of graph tags, isolating any low-level Godot pointer/ID plumbing in `src/assets.cpp`, using `.` dot syntax via references, and formatting strings with `vformat` / `String::num_int64`).\n4. **Build & Final Sync Verification**:\n   - Once all dependency waves complete, run `cmake --build build` (`CMakeLists.txt` automatically discovers any new `.hpp`/`.cpp` files via `GLOB_RECURSE`).\n   - Refresh line ranges / implemented node flags in `arch_map.json` (clearing `\"manual\": true` once implemented) and run `python arch.py --diff`, verifying exit code `0` with zero drift.\n\n### 5.4 `arch.py` CLI Reference (`--command` / `--commands` / `--comand` & `--diff`)\n\nAll `--command`, `--commands`, and `--comand` flags accept both quoted (`--command \"add Bullet\"`) and unquoted (`--command add Bullet`) multi-word queries and are **strictly read-only** (never modifying `arch_map.json`, `include/`, or `src/`):\n\n| CLI Invocation | Purpose & Output |\n|---|---|\n| `python arch.py --command \"<symbol>\"` | Looks up a node (`Bullet::collision`, `distance_trigger`, `CallOfGodyArena::_process`), printing exact `.hpp`/`.cpp` paths and line ranges, extracted source snippets, `members` & `containers`, and upstream callers + downstream callees. |\n| `python arch.py --command \"pair <name>\"` | Summarizes a file pair (`pair entities`), including files, normalized includes, all nodes with line ranges, containers, and cross-file connections. |\n| `python arch.py --command \"add <target>\"` | Shows target file(s), exact insertion line range (e.g., struct/class closing brace or end of file), surrounding context snippet, existing members/containers, and connected nodes. |\n| `python arch.py --command \"modify <symbol>\"` | Shows exact `.hpp` + `.cpp` snippets, line ranges, ordered parameters/types, members/containers, and all impacted upstream callers + downstream callees. |\n| `python arch.py --command \"delete <symbol>\"` | Shows exact `.hpp` + `.cpp` line ranges to remove and every dependent node, connection, and file referencing that symbol. |\n| `python arch.py --command swarm` *(aliases: `sync`, `plan`)* | Generates the `/teamwork/swarm` execution plan: `[ADD_TO_CPP]` / `[DELETE_FROM_CPP]` / `[MODIFY_CPP]` deltas, stage groupings, SCC-condensed parallel waves by `file_pair`, exact file/line targets, C++17 stubs, and post-edit verification steps. |\n| `python arch.py --command stages` | Lists all visual stage squares ordered by `order`, showing bounding boxes, enclosed `file_pairs`, and contained nodes. |\n| `python arch.py --command \"stage <name>\"` | Filters the stage listing to stages matching `<name>` (case-insensitive substring or ID). |\n| `python arch.py --command loops` | Lists all GUI-modeled `\"kind\": \"loop\"` nodes and annotated C++ `loops` entries with locations, loop types, collections, iterators, and connected loop-back wires. |\n| `python arch.py --diff` *(or `--command diff` / `--comand diff`)* | Audits live `include/*.hpp` and `src/*.cpp` against `arch_map.json`, reporting `[MISSING_IN_JSON]`, `[STALE_IN_JSON]`, and `[SIGNATURE_MISMATCH]`; exits `0` when synchronized and `1` on drift. |\n\n*(Flags `--commands` and `--comand` are full aliases for `--command`, e.g., `python arch.py --comand swarm` or `python arch.py --commands \"pair entities\"`.)*\n\n### 5.5 Path-Agnostic & English-Only Rules\n- **Zero hardcoded drive letters or user-specific paths** in any config, script, or documentation file (`agents.md`, `.agents/*.md`, `arch_map.json`, `arch.py`, `nodes_system/*.py`, `.clangd`, `CMakeLists.txt`). Always resolve paths relative to the repository root (`Path(__file__).resolve().parent.parent` inside `nodes_system/`).\n- **English-only**: All C++ identifiers, comments, Python code, commit messages, and Markdown docs must be written in clear English.\n\n---\n\n## 6. `/command` + `/swarm` / `/teamwork` Coordination for `nodes_system/` (Modular Python Node-Graph Tool)\n\nThe node-graph GUI and CLI live in the modular `nodes_system/` package, with `arch.py` kept at the repository root as a thin entrypoint and backward-compatible re-export facade (`<= 250` lines).\n\n### 6.1 Cohesive Modularity, Size Guideline & Merge / Split / Erase Rules\n\n- **Flexible Soft Size Guideline**: Aim for roughly **~200–1,200 lines** per cohesive `nodes_system/*.py` module (with `arch.py` kept thin at **`<= 250` lines**). Never split a module artificially at an arbitrary `800`-line threshold when doing so would fragment a single domain or create boilerplate forwarding shims.\n- **Zero Circular Imports & Window Isolation**: Intra-package imports MUST form a strict acyclic DAG (Waves 1 -> 8), `sys.dont_write_bytecode = True` MUST remain active in `arch.py` and `nodes_system/__init__.py`, and `init_window` MUST stay isolated strictly inside `nodes_system/gui_app.py:run_gui()`.\n- **Explicit Agent Decision Rules (Merge, Split, or Erase)**:\n  1. **Merge together** when files share one cohesive domain or state and were separated purely by line count, or when one file mainly forwards/re-exports symbols from another (e.g., `connection_validation` + `ports_and_validation`, `gui_hit_test` + `gui_canvas`, `gui_modals` + `gui_overlays`).\n  2. **Split apart** when a single file mixes orthogonal responsibilities or abstraction layers—such as pure-Python headless state/validation vs. Raylib screen/world rendering—where keeping them together bloats subagent context for unrelated edits.\n  3. **Erase redundant files** when a module is superseded by a merge or reduced to a pure forwarding shim, after migrating internal imports, preserving backward-compatible `nodes_system/__init__.py` and `arch.py` re-exports, and updating any tests targeting removed internal module paths.\n\n### 6.2 `nodes_system/` Module Map (19 Package Files + `arch.py`, Waves 1–8)\n\n| File | Wave | Responsibility |\n|---|---|---|\n| `nodes_system/constants.py` | Wave 1 (leaf) | `ROOT_DIR`, `DEFAULT_MAP_PATH`, layout/UI constants, regex validators, palette, atomic JSON I/O, color helpers |\n| `nodes_system/undo_redo.py` | Wave 1 (leaf) | Self-contained 20-step `UndoRedoManager` snapshot engine |\n| `nodes_system/cpp_lexer.py` | Wave 1 (leaf) | Comment-preserving C++17 tokenization, `#include` extraction, type normalization, container/signature/local parsing |\n| `nodes_system/font_manager.py` | Wave 2 | Cross-platform OS font discovery, SFNT `name`/`cmap` parsing, grapheme helpers, fallback symbol rendering |\n| `nodes_system/godot_safety.py` | Wave 2 | Godot Object/Node/Resource STL memory-safety classifier (`validate_connection_godot_safety`, container checks) |\n| `nodes_system/cpp_scanner.py` | Wave 2 | Multi-file C++17 `.hpp`/`.cpp` symbol/call AST extractor (`scan_cpp_codebase`) and per-body call resolution |\n| `nodes_system/gui_text_edit.py` | Wave 3 | Pure grapheme-safe cursor, selection, line wrapping, and click-to-cursor math |\n| `nodes_system/ports_and_validation.py` | Wave 3 | Port resolution, card sizing, `rebuild_frame_caches`, type compatibility, and `validate_connection` / `find_invalid_connections` |\n| `nodes_system/node_lookup.py` | Wave 3 | Pure-Python node modal candidate discovery, parameter cursor analysis, and type validation |\n| `nodes_system/layout_stages.py` | Wave 4 | Camera zoom/fit math, stage box CRUD, spatial membership sync, non-overlapping reflow, file-pair colors |\n| `nodes_system/loop_lookup.py` | Wave 4 | Deterministic loop candidate discovery, structured condition builder, `resolve_agent_loop_type`, loop validation |\n| `nodes_system/cpp_diff.py` | Wave 4 | Source-vs-JSON architectural drift comparison (`compute_source_vs_json_diff`, `run_diff_cli`) |\n| `nodes_system/gui_canvas.py` | Wave 4 | World-space rendering (grid, stages, Bezier wires, node cards) and hit-testing (`hit_test_node_card`, `_hit_test_port`, `_hit_test_edge`) |\n| `nodes_system/modal_state.py` | Wave 5 | Pure-Python headless modal state machine (`OverlayState`, autocomplete, condition compose, selection anchors) |\n| `nodes_system/node_mutations.py` | Wave 5 | Graph mutations (`add_manual_node`, `edit_node`, `edit_loop_node`, `submit_modal_form`, `delete_node`, `create_manual_connection_checked`, highlight toggles) |\n| `nodes_system/cli_commands.py` | Wave 5 | Read-only `--command` / `--commands` / `--comand` and `--command swarm` planning engine |\n| `nodes_system/gui_overlays.py` | Wave 6 | Screen-space toolbar, Fonts/Colors submenus, legend, warning banner, tooltips, and modal dialog rendering/input |\n| `nodes_system/gui_app.py` | Wave 7 | Interactive Raylib event loop (`run_gui`), `sync_caches()` synchronization, LMB/keyboard state machine (sole `init_window` caller) |\n| `nodes_system/__init__.py` | Wave 8 (facade) | Explicit package re-exports (`_PACKAGE_EXPORTS` + `_PYRAY_EXPORTS`) |\n| `arch.py` *(root, `<= 250` lines)* | Wave 8 (entrypoint) | Thin CLI/GUI entrypoint, backward-compatible `__all__` exports, and `pyray` monkeypatch propagation via `_GUI_SUBMODULES` |\n\n### 6.3 Explicit Interface Contract Standard & Contract-First Subagent Protocol\n\nEvery `.py` file in `nodes_system/` and `arch.py` MUST satisfy the **Explicit Interface Contract Standard**:\n1. **Module Docstring**: First top-level statement concisely states the module's single responsibility.\n2. **Explicit `__all__`**: Defines module-level `__all__` with zero unresolved symbols; in non-facade `nodes_system/*.py` modules, every non-`_`-prefixed top-level `def`, `class`, and `Assign`/`AnnAssign` target (public constants & type aliases) MUST be listed in `__all__`.\n3. **Complete Type Annotations**: Uses `from __future__ import annotations` with explicit parameter annotations (all args except `self`/`cls`) and explicit return annotations (`-> ...`, including `-> None`) on all public/`__all__` functions, classes, and methods.\n4. **Concise Public Docstrings**: Every public/`__all__` function, class, and non-dunder public method has a non-empty concise docstring.\n\n**Contract-First Subagent Context-Loading Rules**:\n- **Read Contracts Before Bodies**: When modifying a module, subagents MUST inspect upstream dependencies via their **compact interface contracts first** (module docstring + `__all__` + public class/method/function signatures & docstrings) rather than guessing signatures or loading unrelated implementation bodies.\n- **One Subagent Per `.py` File Per Wave**: Assign strictly one subagent per `nodes_system/<sub_system>.py` file within dependency-ordered Waves 1 -> 8 (`constants`/`undo_redo`/`cpp_lexer` -> `font_manager`/`godot_safety`/`cpp_scanner` -> `gui_text_edit`/`ports_and_validation`/`node_lookup` -> `layout_stages`/`loop_lookup`/`cpp_diff`/`gui_canvas` -> `modal_state`/`node_mutations`/`cli_commands` -> `gui_overlays` -> `gui_app` -> `nodes_system/__init__` & `arch`).\n- **Protect C++ & Architecture Map**: Keep `include/`, `src/`, `CMakeLists.txt`, `.clangd`, and `arch_map.json` untouched unless explicitly authorized.\n- **Preserve Facade & Runtime Safety**: Keep backward-compatible `arch.<symbol>` and `nodes_system.<symbol>` exports intact, keep `init_window` isolated in `gui_app.run_gui()`, and call `sync_caches()` / `rebuild_frame_caches` immediately after any mid-frame `arch_data` mutation or drag in `gui_app.py`.\n\n```text\n/teamwork/swarm Update nodes_system/ for <feature_or_redesign>:\n- Assign one subagent per nodes_system/<sub_system>.py file (disjoint ownership, dependency waves 1 -> 8).\n- Follow flexible cohesive modularity (~200-1,200 lines; merge/split/erase only for domain cohesion & context safety; arch.py <= 250 lines).\n- Enforce Explicit Interface Contracts (module docstring, __all__, complete annotations, public docstrings) and contract-first context loading.\n- Update nodes_system/__init__.py and arch.py in Wave 8, keep init_window inside gui_app.run_gui(), and run all mandatory verification gates.\n```\n\n### 6.4 Mandatory Automated Anti-Hallucination Verification Gates\n\n1. **Interface-Contract, AST & Facade Gate**: Parse every `nodes_system/*.py` and `arch.py` (`python -B -m py_compile` + AST check): assert module docstrings, explicit `__all__` with zero unresolved symbols, every non-`_`-prefixed top-level symbol in non-facade modules exported in `__all__`, 100% parameter/return annotations and docstrings on all public/`__all__` callables & classes, zero circular imports across relative imports, `init_window` isolated strictly inside `gui_app.run_gui()`, `arch.py <= 250` lines, and zero `nodes_system/__pycache__`.\n2. **CLI & Sync Gates**: Run `python arch.py --diff` (exit `0`), `python arch.py --command diff` (exit `0`), and read-only `--command` / `--comand` queries (`Bullet::collision`, `swarm`, `stages`, `loops`), confirming `arch_map.json` SHA-256 is unchanged and `include/` + `src/` are unmodified.\n3. **Headless GUI & Cache-Safety Unit Gates**: Run `python -B -m unittest tests/test_nodes_system.py` covering `rebuild_frame_caches` / `sync_caches()`, `validate_connection`, `compute_fit_camera`, `save_arch_map_atomic`, modal/text/lookup/Godot-safety logic, and the automated interface-contract/modularity gates.\n"
+    },
+    {
+      "id": "arch-plan-md",
+      "path": "arch_plan.md",
+      "title": "Call_Of_Gody Architecture Map System (arch.py & nodes_system/)",
+      "group": "Root Documentation",
+      "bytes": 15930,
+      "sha256": "0f9c0fa6bc459e224c7aaa304ca97d3bb65aead281842ebdcbf8ac008dd4c747",
+      "content": "# `Call_Of_Gody` Architecture Map System (`arch.py` & `nodes_system/`)\n\n## 1. Purpose & Design Goals\n\n`arch.py` and the `nodes_system/` package provide a centralized, visual architecture map and read-only analysis toolchain for **`Call_Of_Gody`**, backed by `arch_map.json`. Rather than forcing human developers or AI agents to scan entire header and source trees before every change, the system maintains a synchronized, queryable model of how file pairs, classes, functions, containers, loops, and execution stages connect.\n\nKey design goals:\n\n- **Clean C++ Headers**: Keep all architecture metadata, stage groupings, descriptions, and dependency links in `arch_map.json` so `include/*.hpp` files remain free of graph tags or agent annotations.\n- **Error Prevention Before Coding**: Surface parameter orders, return types, container types, and cross-file dependencies up front so contributors do not duplicate helpers or invert arguments across similar signatures (such as `Bullet::collision(int t_size, Vector2 t_pos)` vs. `Ammo::collision(Vector2 t_pos, int t_size)`).\n- **Visual-First Planning**: Allow developers to design new file pairs, nodes, structured loops, and stage groupings visually on a 2D node-graph canvas, then translate those planned edits into dependency-ordered C++ updates.\n- **Safe Multi-Agent Parallelism**: Partition the C++17 codebase by `.hpp`/`.cpp` file pair and compute SCC-condensed dependency waves so subagents can work in parallel without colliding on shared files.\n- **Workspace Hygiene**: Disable Python bytecode generation (`sys.dont_write_bytecode = True`) at startup and use atomic file writes (`os.replace`) so neither CLI queries nor GUI edits leave `__pycache__` clutter or corrupt `arch_map.json`.\n\n---\n\n## 2. System Architecture & Live Codebase Inventory\n\nThe tool pairs a thin root launcher (`arch.py`, `97` lines, enforced `<= 250` lines) with **19 cohesive package files** in `nodes_system/` (`__init__.py` plus 18 domain modules) arranged in a strict acyclic DAG across **Waves 1–8**, backed by `arch_map.json`.\n\n### Dual Operating Modes\n\n- **Interactive GUI Mode (`python arch.py`)**: Launches a Raylib-powered 2D node-graph editor (`init_window` isolated strictly inside `nodes_system/gui_app.py:run_gui()`) for inspecting, organizing, authoring, and validating `arch_map.json`, persisting edits atomically.\n- **Headless Read-Only CLI Mode (`--command` / `--commands` / `--comand`, `--diff`)**: Runs terminal lookups, source-vs-map drift audits, and `/teamwork/swarm` execution plans without opening a window or modifying `arch_map.json`, `include/`, or `src/`.\n\n### Acyclic Module Layout (`nodes_system/` Waves 1–8 & `arch.py`)\n\nEvery module in `nodes_system/` and `arch.py` enforces **explicit interface contracts** (`from __future__ import annotations`, module docstring, explicit `__all__`, complete parameter/return type annotations, and public docstrings) and flexible single-responsibility modularity (~200–1,200 lines soft guideline):\n\n| Module | Wave | Responsibility |\n|---|---|---|\n| `nodes_system/constants.py` | Wave 1 (leaf) | `ROOT_DIR`, `DEFAULT_MAP_PATH`, layout/UI constants, identifier regexes, palette, atomic JSON I/O, color helpers |\n| `nodes_system/undo_redo.py` | Wave 1 (leaf) | Self-contained 20-step `UndoRedoManager` snapshot engine |\n| `nodes_system/cpp_lexer.py` | Wave 1 (leaf) | Comment-preserving C++17 tokenization, `#include` extraction, type normalization, container/signature/local parsing |\n| `nodes_system/font_manager.py` | Wave 2 | Cross-platform OS font discovery, SFNT `name`/`cmap` parsing, ASCII coverage checks, grapheme helpers, fallback symbol rendering |\n| `nodes_system/godot_safety.py` | Wave 2 | Godot `Object`/`Node`/`RefCounted` STL memory-safety classifier (`validate_connection_godot_safety`, container checks) |\n| `nodes_system/cpp_scanner.py` | Wave 2 | Multi-file C++17 `.hpp`/`.cpp` symbol and call-graph AST extractor (`scan_cpp_codebase`) |\n| `nodes_system/gui_text_edit.py` | Wave 3 | Pure-Python grapheme-safe cursor movement, selection ranges, line wrapping, and click-to-cursor math |\n| `nodes_system/ports_and_validation.py` | Wave 3 | Port resolution, card sizing, `rebuild_frame_caches`, type compatibility, `validate_connection`, `find_invalid_connections` |\n| `nodes_system/node_lookup.py` | Wave 3 | Pure-Python node modal candidate discovery, parameter cursor analysis, and field validation |\n| `nodes_system/layout_stages.py` | Wave 4 | Camera zoom/fit math, stage box CRUD, spatial membership sync, non-overlapping reflow, file-pair colors |\n| `nodes_system/loop_lookup.py` | Wave 4 | Deterministic loop candidate discovery, structured condition builder, `resolve_agent_loop_type`, loop validation |\n| `nodes_system/cpp_diff.py` | Wave 4 | Source-vs-JSON architectural drift comparison (`compute_source_vs_json_diff`, `run_diff_cli`) |\n| `nodes_system/gui_canvas.py` | Wave 4 | World-space rendering (grid, stage boxes, cubic Bezier wires, node cards) and hit-testing |\n| `nodes_system/modal_state.py` | Wave 5 | Pure-Python headless modal state machine (`OverlayState`, autocomplete, condition compose, selection anchors) |\n| `nodes_system/node_mutations.py` | Wave 5 | Graph mutations (`add_manual_node`, `edit_node`, `edit_loop_node`, `submit_modal_form`, `delete_node`, `create_manual_connection_checked`, highlight toggles) |\n| `nodes_system/cli_commands.py` | Wave 5 | Read-only `--command` / `--commands` / `--comand` and `--command swarm` planning engine |\n| `nodes_system/gui_overlays.py` | Wave 6 | Screen-space toolbar, Fonts/Colors submenus, legend, warning banner, tooltips, and modal dialog rendering/input |\n| `nodes_system/gui_app.py` | Wave 7 | Interactive Raylib event loop (`run_gui`), `sync_caches()` synchronization, LMB/keyboard state machine (sole `init_window` caller) |\n| `nodes_system/__init__.py` | Wave 8 (facade) | Explicit package re-exports (`_PACKAGE_EXPORTS` + `_PYRAY_EXPORTS`) |\n| `arch.py` *(root, `<= 250` lines)* | Wave 8 (entrypoint) | Thin CLI/GUI entrypoint, backward-compatible `__all__` exports, and `pyray` monkeypatch propagation via `_GUI_SUBMODULES` |\n\n### Live `arch_map.json` Inventory (`6` File Pairs, `118` Nodes, `6` Stages, `338` Connections)\n\nThe live map models all 6 C++17 `.hpp`/`.cpp` file pairs and 6 ordered execution stages of the `Call_Of_Gody` GDExtension:\n\n| File Pair | Header & Source | Nodes | Primary Responsibility |\n|---|---|---|---|\n| `settings` | `include/settings.hpp`, `src/settings.cpp` | 19 | Window dimensions, FPS cap, colors (`SKIN_COLORS[5]`), gameplay constants, global state flags |\n| `utils` | `include/utils.hpp`, `src/utils.cpp` | 22 | Math/geometry helpers (`rotate_pt`, `move_pt`, `chase`, `distance_trigger`), `TIMER`, `Action` enum (11 keys), `std::bitset<11>` `CONTROLS` |\n| `assets` | `include/assets.hpp`, `src/assets.cpp` | 33 | Godot singleton & pointer/ID isolation (`engine()`, `input()`, `renderer()`, `active_canvas()`, audio player IDs, `load_assets()`, `unload_assets()`) |\n| `entities` | `include/entities.hpp`, `src/entities.cpp` | 33 | Gameplay structs/classes (`Bullet`, `Ammo`, `Enemy`, `Character`, `SFX`) and entity pools |\n| `arena` | `include/arena.hpp`, `src/arena.cpp` | 8 | `CallOfGodyArena` (`Node2D`) lifecycle (`_ready`, `_exit_tree`, `_process`, `_draw`, `cleanup`) |\n| `register_types` | `include/register_types.hpp`, `src/register_types.cpp` | 3 | GDExtension initialization/teardown (`GDREGISTER_CLASS(CallOfGodyArena)`, `unload_assets()`) |\n\nVisual stages in `arch_map.json` organize these pairs left-to-right:\n\n1. `stage_01_config` — **1. Config & Settings** (`order=1`)\n2. `stage_02_assets` — **2. Engine & Assets** (`order=2`)\n3. `stage_03_utils` — **3. Math, Input & Timers** (`order=3`)\n4. `stage_04_entities` — **4. Gameplay Entities** (`order=4`)\n5. `stage_05_arena` — **5. Game Loop (Arena)** (`order=5`)\n6. `stage_06_bootstrap` — **6. GDExtension Entry** (`order=6`)\n\n---\n\n## 3. Interactive Node-Graph Editor Features (GUI Mode)\n\nIn GUI mode (`python arch.py`), the editor opens a `1280x840` resizable Raylib canvas reflecting `arch_map.json` in real time.\n\n### Canvas, Node Cards & Connections\n\n- **Color-Coded Node Cards**: Each symbol or loop renders as a card colored by its owning file pair, displaying input/output ports, container and loop badges/pills, and wrapped descriptions.\n- **Type-Colored Cubic Bezier Wires**: Directed dependencies render as smooth Bezier curves colored by data/flow type, with directional arrowheads, selection emphasis, and `[INVALID]` warning styling when mismatched.\n- **Mouse Interactions**:\n  - **Pan**: Drag empty canvas space with the left mouse button (`LMB`).\n  - **Drag Nodes & Wire Ports**: Drag node cards to reposition them, or drag from any port to a compatible target port to create a validated connection.\n  - **Select & Double-Click**: Click a node, edge, or stage header to select it; double-click a node card to edit it or double-click a stage header to rename it.\n  - **Hover Tooltips & Warning Banners**: Hover over ports/links to inspect type compatibility, hover over nodes to read full descriptions, and click warning banners to dismiss them early.\n\n### Toolbar Controls & Keyboard Shortcuts\n\nThe two-row top toolbar exposes zoom (`-`, `+`, `Fit`), highlighting (`HL`), `Legend`, `Fonts`, `Colors`, `Save`, stage actions (`Add Stage`, `Ren Stage`, `Del Stage`), and node/edge actions (`Add Node`, `Add Loop`, `Edit`, `Del Node`, `Del Edge`).\n\n| Shortcut | Action |\n|---|---|\n| `H` | Toggle dependency highlight mode (`keep` vs. `off`) |\n| `R` | Fit-All camera framing across active nodes and stages |\n| `L` | Toggle the screen-space color legend panel |\n| `E` | Open the edit modal for the currently selected node or loop |\n| `Delete` / `Backspace` | Delete the currently selected edge, node, or stage |\n| `Escape` | Close the active submenu/modal or dismiss the warning banner |\n| `Ctrl+Z` | Undo last mutation (20-step history stack) |\n| `Ctrl+Y` or `Ctrl+Shift+Z` | Redo last undone mutation |\n| `+` / `=` / `-` / Mouse Wheel | Cursor-anchored zoom in/out |\n| `Shift` + Drag Stage Header | Move a stage container without moving its enclosed nodes |\n\n### Viewport Reflow & Stage Containers\n\n- **Non-Overlapping Layout Reflow**: Automatic reflow (`ensure_non_overlapping_layout`) prevents node cards from stacking after font-size or layout changes.\n- **Stage Containers**: Create, rename, resize (bottom-right corner grip), drag, and delete stage boxes. Moving a stage shifts its enclosed nodes (unless `Shift` is held), and dragging or resizing automatically syncs `stage` membership in `arch_map.json`.\n\n### In-Place Modal Authoring & Structured Loops\n\n- **Node Modals (`Add Node` / `Edit Node`)**: Select from `MODAL_KIND_OPTIONS` (`function`, `method`, `class`, `struct`, `global`, `container`, `enum`, `loop`) with live parameter validation and context-aware lookup dropdowns for `file_pair`, parent types, and C++ types.\n- **Structured Loop Modals (`Add Loop` / `Edit Loop`)**: Supports `for_each`, `for_index`, `while`, `do_while`, and `auto` loop modes (`MODAL_LOOP_OPTIONS`: `for_each`, `for_index`, `while`, `auto`), deterministic collection/iterator suggestions, and a `[Compose: <symbol> <op> <value>]` structured condition builder (`<`, `<=`, `>`, `>=`, `==`, `!=`).\n- **Grapheme-Safe Text Editing**: Modal inputs support Unicode grapheme-aware cursor movement, `Shift` range selection, `Ctrl+Backspace` word deletion, accelerating backspace repeat, multiline wrapping/scrolling, and sanitized `Ctrl+V` paste.\n\n### Fonts, Colors & Atomic Persistence\n\n- **Fonts Submenu (`Fonts`)**: Discovers OS fonts across platforms, parses SFNT metadata, filters for full ASCII coverage, switches font family/style/size (`10`–`24` pt presets or `10`–`32` step buttons), triggers overlap-free reflow, and provides fallback symbol/emoji rendering.\n- **Colors Submenu (`Colors`)**: Assigns consistent per-pair palette colors across cards, badges, and the toggleable legend.\n- **Atomic Saves**: All persisted edits, camera coordinates, and UI preferences write through a temporary file and `os.replace` so `arch_map.json` stays valid even if interrupted.\n\n---\n\n## 4. Validation & Godot C++17 Memory-Safety Guardrails\n\nThe architecture map acts as an active correctness filter during both interactive editing and automated audits:\n\n- **Real-Time Port & Wire Type Validation**: While dragging a wire between ports, `validate_connection` strips `const`/`volatile`/reference qualifiers and checks data/flow type compatibility, blocking invalid connections before creation. Existing maps with mismatched edges trigger startup warning banners and `[INVALID]` reports.\n- **Godot C++17 STL Container Safety Checks**: `nodes_system/godot_safety.py` inspects container declarations (`std::vector`, `std::unordered_map`, `std::map`, `std::set`, `std::array`, etc.) and loop/node connections against Godot memory-management rules—flagging raw non-reference-counted Godot `Object`/`Node` derivatives or unwrapped `RefCounted` resources inside STL containers while allowing Godot value types (`Vector2`, `Color`, `Rect2`, `String`, etc.) and `Ref<T>`-wrapped resources.\n\n---\n\n## 5. Headless CLI & Multi-Agent `/teamwork/swarm` Workflow\n\nEvery CLI invocation is strictly read-only and accepts `--command` (plus aliases `--commands` and `--comand`, with quoted or unquoted multi-word queries) or `--diff`.\n\n| CLI Command | Purpose |\n|---|---|\n| `python -B arch.py --command \"<symbol>\"` | Look up a node (`Bullet::collision`, `CallOfGodyArena::_process`) with `.hpp`/`.cpp` line ranges, snippets, members, containers, and upstream/downstream edges |\n| `python -B arch.py --command \"pair <name>\"` | Summarize a file pair (`pair entities`), its includes, nodes, containers, and cross-pair connections |\n| `python -B arch.py --command \"add <target>\"` | Inspect insertion line ranges, surrounding context, and connected symbols before adding code |\n| `python -B arch.py --command \"modify <symbol>\"` | Inspect exact `.hpp`/`.cpp` snippets, parameter orders, and impacted callers/callees |\n| `python -B arch.py --command \"delete <symbol>\"` | Inspect line ranges to remove and every dependent node/connection referencing the symbol |\n| `python -B arch.py --command stages` | List all stage boxes ordered by `order` with coordinates, enclosed pairs, and node descriptions |\n| `python -B arch.py --command \"stage <name>\"` | Filter stages by ID or substring and show enclosed nodes plus cross-stage edges |\n| `python -B arch.py --command loops` | List GUI `\"kind\": \"loop\"` nodes and annotated C++ `loops` entries with wires and locations |\n| `python -B arch.py --command swarm` *(aliases: `sync`, `plan`)* | Generate bidirectional `[ADD_TO_CPP]` / `[DELETE_FROM_CPP]` / `[MODIFY_CPP]` deltas, SCC-condensed parallel file-pair waves, and C++17 stubs |\n| `python -B arch.py --diff` *(or `--command diff`)* | Audit live `include/*.hpp` and `src/*.cpp` against `arch_map.json`; exits `0` when synchronized and `1` on drift |\n\n---\n\n## 6. Verification Gates\n\nBefore finalizing changes to `arch.py`, `nodes_system/`, `arch_map.json`, or C++ file pairs, run:\n\n```powershell\n# 1. Verify C++ headers/sources match arch_map.json (must exit 0)\npython -B arch.py --diff\n\n# 2. Verify interface contracts, acyclic DAG, window isolation, and modularity gates\npython -B -m unittest tests.test_nodes_system.TestInterfaceContractAndModularityGates\n\n# 3. Run the full nodes_system unit test suite\npython -B -m unittest tests/test_nodes_system.py\n```\n\nAdditional project-wide invariants:\n\n- **Zero Arrow Operators in C++**: Never use `->` in `include/` or `src/` (use local references and `.` dot syntax, isolating Godot pointer/ID plumbing in `src/assets.cpp`).\n- **Clean Headers & Path-Agnostic Configs**: Keep graph metadata exclusively in `arch_map.json` and avoid hardcoded drive letters or user-specific paths anywhere in the repository.\n"
+    },
+    {
+      "id": "godot-cpp-dot-vs-arrow-grimoire-md",
+      "path": "GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md",
+      "title": "The Godot 4.7 C++ Dual-Syntax Grimoire: Dot (.) vs. Arrow (->)",
+      "group": "Root Documentation",
+      "bytes": 20718,
+      "sha256": "6324b79a81d5bf50c678938e0f029255317e80eba202508a66186e56408eb6c8",
+      "content": "# The Godot 4.7 C++ Dual-Syntax Grimoire: Dot (`.`) vs. Arrow (`->`)\n\n> A pedagogical reference to the Godot 4.7 C++ API (`godot-cpp`) featuring side-by-side syntax comparisons for every engine subsystem used in **Call Of Gody**.\n>\n> Back to [Main `README.md`](./README.md) | See also [Authoritative Conventions (`agents.md`)](./agents.md)\n\n---\n\n## Table of Contents\n\n1. [Why Two Syntaxes? (The Philosophy Behind This Grimoire)](#why-two-syntaxes-the-philosophy-behind-this-grimoire)\n2. [Raylib & Python to Godot 4.7 C++ Rosetta Stone](#raylib--python-to-godot-47-c-rosetta-stone)\n3. [Core Rule: How to Turn Any Pointer or `Ref<T>` into Dot (`.`) Syntax](#core-rule-how-to-turn-any-pointer-or-reft-into-dot--syntax)\n4. [Subsystem 1: Engine Singletons (`Input`, `Engine`, `RenderingServer`, `ThemeDB`)](#subsystem-1-engine-singletons-input-engine-renderingserver-themedb)\n5. [Subsystem 2: Reference-Counted Resources (`Ref<Image>`, `Ref<Texture2D>`, `Ref<Font>`, `Ref<AudioStream>`)](#subsystem-2-reference-counted-resources-refimage-reftexture2d-reffont-refaudiostream)\n6. [Subsystem 3: Dynamic Texture Atlas Stitching (`Image::blit_rect` & `AtlasTexture`)](#subsystem-3-dynamic-texture-atlas-stitching-imageblit_rect--atlastexture)\n7. [Subsystem 4: SceneTree Nodes, `memnew`, and ID-Based Audio (`assets.cpp` & `SFX`)](#subsystem-4-scenetree-nodes-memnew-and-id-based-audio-assetscpp--sfx)\n8. [Subsystem 5: 2D Vulkan Canvas Drawing (`CanvasItem::_draw`, Transforms, Shapes & Text)](#subsystem-5-2d-vulkan-canvas-drawing-canvasitem_draw-transforms-shapes--text)\n9. [Subsystem 6: Bitset `CONTROLS` (`enum Action`) & Entity Methods](#subsystem-6-bitset-controls-enum-action--entity-methods)\n\n---\n\n## Why Two Syntaxes? (The Philosophy Behind This Grimoire)\n\nIn standard C++, whenever a function returns a **pointer** (such as `godot::Input *`) or a **smart reference wrapper** (such as `godot::Ref<godot::Texture2D>`), most documentation online uses the **arrow operator (`->`)** to call methods on that object.\n\nHowever:\n- On many international keyboard layouts, typing `->` repeatedly interrupts your coding flow.\n- For developers coming from Python, using `.` everywhere makes C++ in `Call_Of_Gody` read much more like Python.\n\nIn **Call Of Gody**, **the arrow operator (`->`) is strictly forbidden anywhere in `include/` and `src/`**. All pointer dereferencing, singleton lookups, `ObjectDB::get_instance`, `Object::cast_to`, and `memnew` plumbing are isolated inside `src/assets.cpp`, while gameplay files (`utils.cpp`, `entities.cpp`, `arena.cpp`) stay 100% dot-syntax.\n\nAt the same time, official Godot C++ tutorials and engine headers frequently use `->`. This guide shows **both styles side by side**:\n- **Version A — Dot (`.`) Syntax**: The reference-based style actually used in `Call Of Gody` (`include/` and `src/`).\n- **Version B — Arrow (`->`) Syntax**: The external C++ pointer style shown solely so you can read third-party tutorials and translate them into Version A.\n\n---\n\n## Raylib & Python to Godot 4.7 C++ Rosetta Stone\n\nHow common **raylib** and **Python** game-loop primitives map to **Call Of Gody** (Godot 4.7 C++17):\n\n| Raylib / Python Concept | Godot 4.7 C++ (`Call_Of_Gody`) | Live Location |\n|---|---|---|\n| `InitWindow(WIDTH, HEIGHT, ...)` | Configured in `project.godot` (`1280x720`, `Forward Plus`) + `CallOfGodyArena::_ready()` | `project.godot`, `src/arena.cpp` |\n| `while (!WindowShouldClose())` | `CallOfGodyArena::_process(double delta)` + `queue_redraw()` + `_draw()` | `src/arena.cpp` |\n| `CloseWindow()` | `quit_scene()` (`ObjectDB::get_instance` -> `node.get_tree()` -> `tree.quit()`) | `src/assets.cpp`, `src/arena.cpp` |\n| `GetFrameTime()` | `delta` clamped to `frame = min(delta * 1000.0f, 1000.0f / 60.0f)` ms; `dt = frame / 1000.0f` | `src/arena.cpp` |\n| `GetScreenWidth()` / `GetScreenHeight()` | `get_viewport_rect().size` synced into `WIDTH` and `HEIGHT` | `src/arena.cpp` |\n| `GetFPS()` | `engine().get_frames_per_second()` | `src/assets.cpp`, `src/arena.cpp` |\n| `glGetString(0x1F02)` | `get_graphics_api_version()` via `RenderingServer` | `src/assets.cpp`, `src/arena.cpp` |\n| `GetRandomValue(min, max)` | `get_random_value(min_val, max_val)` (`UtilityFunctions::randi_range`) | `src/utils.cpp` |\n| `TextFormat(\"FPS: %d\", fps)` / `f\"FPS: {fps}\"` | Godot `vformat(\"FPS: %d\", fps)` and `String::num_int64(life)` | `src/arena.cpp`, `src/entities.cpp` |\n| `DEG2RAD` / `math.radians(angle)` | `Math::deg_to_rad(angle)` | `src/utils.cpp`, `src/entities.cpp` |\n| `IsKeyDown(KEY_...)` | `input().is_key_pressed(KEY_...)` -> `actions.is_active(Action)` (`std::bitset<11> inputs`) | `src/utils.cpp`, `src/entities.cpp` |\n| `IsKeyReleased(KEY_...)` | `prev.test(action) && !inputs.test(action)` -> `actions.is_released(Action)` | `src/utils.cpp`, `src/entities.cpp` |\n| `LoadImage(\"assets/...\")` | `ResourceLoader::load(...)` or `Image::load_from_file(\"res://assets/...\")` | `src/assets.cpp` |\n| `GenImageColor(w, h, BLANK)` | `Image::create_empty(w, h, false, Image::FORMAT_RGBA8)` + `atlas_img.fill(...)` | `src/assets.cpp` |\n| `ImageDraw(&dst, src, sRec, dRec, WHITE)` | `atlas_img.blit_rect(src_ref, src_rect_i, dst_top_left_i)` | `src/assets.cpp` |\n| `LoadTextureFromImage(img)` | `ImageTexture::create_from_image(img)` + `AtlasTexture` (`zombie_sprites[2]`) | `src/assets.cpp` |\n| `LoadSound(\"assets/...\")` | `ResourceLoader::load(...)` or `AudioStreamOggVorbis::load_from_file(...)` | `src/assets.cpp` |\n| `PlaySound(s)` / `StopSound(s)` | `audio_play(player_id)` / `audio_stop(player_id)` wrapped by `SFX` | `src/assets.cpp`, `src/entities.cpp` |\n| `IsSoundPlaying(s)` | `audio_is_playing(player_id)` via `SFX::is_playing() const` | `src/assets.cpp`, `src/entities.cpp` |\n| `ClearBackground(RED_C)` | `draw_rect(Rect2(0.0f, 0.0f, WIDTH, HEIGHT), RED_C, true)` | `src/arena.cpp` |\n| `DrawCircleV(pos, r, col)` | `active_canvas().draw_circle(pos, size_r, YELLOW_C)` | `src/entities.cpp` |\n| `DrawLineEx(p1, p2, thick, col)` | `canvas.draw_line(pos, direction, BLACK_C, 2.0f)` | `src/entities.cpp` |\n| `DrawTexture(tex, x, y, WHITE)` | `active_canvas().draw_texture(tex, Vector2(x, y))` | `src/entities.cpp` |\n| `DrawTexturePro(Gun, ..., angle, ...)` | `canvas.draw_set_transform(sight, Math::deg_to_rad(angle))` + `canvas.draw_texture(Gun, -gun_half_size)` | `src/entities.cpp` |\n| `MeasureText(txt, size)` | `get_text_width(text, size)` (`(*default_font.ptr()).get_string_size(...).x`) | `src/assets.cpp` |\n| `DrawText(txt, x, y, size, col)` | `draw_string(default_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, size, col)` | `src/entities.cpp`, `src/arena.cpp` |\n\n---\n\n## Core Rule: How to Turn Any Pointer or `Ref<T>` into Dot (`.`) Syntax\n\nIn C++, `ptr->method()` is shorthand for `(*ptr).method()`. Binding a C++ reference (`T &ref = *ptr;`) once lets you write pure dot (`.`) calls across every subsequent line.\n\n### Pattern 1: Raw Pointers (`T *`)\n\n```cpp\n// Version A: Dot (.) Operator via C++ Reference Binding (Used in Call Of Gody)\nInput *input_ptr = Input::get_singleton();\nif (input_ptr != nullptr) {\n  Input &inpt = *input_ptr;\n  bool left = inpt.is_key_pressed(KEY_LEFT);\n  bool right = inpt.is_key_pressed(KEY_RIGHT);\n}\n\n// Version B: Arrow (->) Operator (External Tutorial Style — Forbidden in Call Of Gody)\nInput *input_ptr = Input::get_singleton();\nif (input_ptr != nullptr) {\n  bool left = input_ptr->is_key_pressed(KEY_LEFT);\n  bool right = input_ptr->is_key_pressed(KEY_RIGHT);\n}\n```\n\n### Pattern 2: Godot Smart References (`Ref<T>`)\n\nGodot's `Ref<T>` manages reference-counted resources (`Image`, `Texture2D`, `AudioStream`, `Font`). Calling `.ptr()` returns the underlying `T *`, which you dereference into a `const T &` or `T &` reference:\n\n```cpp\n// Version A: Dot (.) Operator via (*ref.ptr()) Reference Binding (Used in src/assets.cpp)\nif (Gun.is_valid()) {\n  const Texture2D &gun_tex = *Gun.ptr();\n  gun_half_size = {static_cast<float>(gun_tex.get_width()) / 2.0f,\n                   static_cast<float>(gun_tex.get_height()) / 2.0f};\n}\n\n// Version B: Arrow (->) Operator via Ref<T>::operator->() (External Tutorial Style)\nif (Gun.is_valid()) {\n  gun_half_size = {static_cast<float>(Gun->get_width()) / 2.0f,\n                   static_cast<float>(Gun->get_height()) / 2.0f};\n}\n```\n\n---\n\n## Subsystem 1: Engine Singletons (`Input`, `Engine`, `RenderingServer`, `ThemeDB`)\n\nIn `Call Of Gody`, singleton pointer dereferencing lives in `include/assets.hpp` and `src/assets.cpp` (`engine()`, `input()`, `renderer()`, `get_graphics_api_version()`, and `load_assets()`). Gameplay code simply calls `engine().get_frames_per_second()` or `input().is_key_pressed(...)`.\n\n### Version A: Dot (.) Operator Syntax (`src/assets.cpp`)\n\n```cpp\nEngine &engine() { return *Engine::get_singleton(); }\nInput &input() { return *Input::get_singleton(); }\nRenderingServer &renderer() { return *RenderingServer::get_singleton(); }\n\nString get_graphics_api_version() {\n  RenderingServer *rs_ptr = RenderingServer::get_singleton();\n  if (rs_ptr == nullptr) {\n    return \"Unknown\";\n  }\n\n  RenderingServer &rs = *rs_ptr;\n  String driver = rs.get_current_rendering_driver_name();\n  String api_ver = rs.get_video_adapter_api_version();\n  String gpu_name = rs.get_video_adapter_name();\n  return driver + String(\" \") + api_ver + String(\" (\") + gpu_name + String(\")\");\n}\n\n// Inside load_assets() in src/assets.cpp:\nThemeDB *theme_db_ptr = ThemeDB::get_singleton();\nif (theme_db_ptr != nullptr) {\n  ThemeDB &theme_db = *theme_db_ptr;\n  default_font = theme_db.get_fallback_font();\n}\n```\n\n### Version B: Arrow (->) Operator Syntax (External Tutorial Style)\n\n```cpp\nint current_fps = static_cast<int>(Engine::get_singleton()->get_frames_per_second());\n\nRenderingServer *rs_ptr = RenderingServer::get_singleton();\nif (rs_ptr != nullptr) {\n  String driver = rs_ptr->get_current_rendering_driver_name();\n  String api_ver = rs_ptr->get_video_adapter_api_version();\n  String gpu_name = rs_ptr->get_video_adapter_name();\n}\n\nThemeDB *theme_db_ptr = ThemeDB::get_singleton();\nif (theme_db_ptr != nullptr) {\n  default_font = theme_db_ptr->get_fallback_font();\n}\n```\n\n---\n\n## Subsystem 2: Reference-Counted Resources (`Ref<Image>`, `Ref<Texture2D>`, `Ref<Font>`, `Ref<AudioStream>`)\n\nHeavy assets inherit from `RefCounted` and are stored in `Ref<T>` globals declared in `include/assets.hpp` (`zombie_atlas`, `zombie_sprites[2]`, `player_sprite`, `Gun`, `ammo_box`, `default_font`). `src/assets.cpp` exposes `get_text_width(...)` and `active_canvas()` so `Enemy::draw_label() const` in `src/entities.cpp` stays completely free of raw pointers.\n\n### Version A: Dot (.) Operator Syntax (`src/assets.cpp` & `src/entities.cpp`)\n\n```cpp\n// In src/assets.cpp:\nfloat get_text_width(const String &text, int size) {\n  if (default_font.is_null()) {\n    return 0.0f;\n  }\n  const Font &font_obj = *default_font.ptr();\n  return font_obj.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, size).x;\n}\n\n// In src/entities.cpp:\nvoid Enemy::draw_label() const {\n  if (default_font.is_null()) {\n    return;\n  }\n  String label = String::num_int64(life);\n  Vector2 label_pos(pos.x - get_text_width(label, fontsize) / 2.0f,\n                    pos.y + size_r + 5 + fontsize);\n  active_canvas().draw_string(default_font, label_pos, label,\n                              HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize,\n                              YELLOW_C);\n}\n```\n\n### Version B: Arrow (->) Operator Syntax (External Tutorial Style)\n\n```cpp\nvoid Enemy::draw_label(Node2D *canvas, const Ref<Font> &font) const {\n  if (font.is_null() || canvas == nullptr) {\n    return;\n  }\n  String label = String::num_int64(life);\n  float width = font->get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize).x;\n  Vector2 label_pos(pos.x - width / 2.0f, pos.y + size_r + 5 + fontsize);\n  canvas->draw_string(font, label_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1.0f, fontsize, YELLOW_C);\n}\n```\n\n---\n\n## Subsystem 3: Dynamic Texture Atlas Stitching (`Image::blit_rect` & `AtlasTexture`)\n\nIn `src/assets.cpp`, `load_assets()` loads `zombie_face_male.png` and `zombie_face_female.png`, decompresses VRAM-compressed textures (such as Android ETC2/ASTC) before pixel manipulation, converts to `Image::FORMAT_RGBA8`, blits both faces side-by-side into `zombie_atlas`, and wraps each region in an `AtlasTexture` inside `zombie_sprites[2]`.\n\n### Version A: Dot (.) Operator Syntax (`src/assets.cpp`)\n\n```cpp\nif (z1_ref.is_valid() && z2_ref.is_valid()) {\n  Image &z1 = *z1_ref.ptr();\n  Image &z2 = *z2_ref.ptr();\n\n  if (z1.is_compressed()) { z1.decompress(); }\n  if (z2.is_compressed()) { z2.decompress(); }\n  if (z1.get_format() != Image::FORMAT_RGBA8) { z1.convert(Image::FORMAT_RGBA8); }\n  if (z2.get_format() != Image::FORMAT_RGBA8) { z2.convert(Image::FORMAT_RGBA8); }\n\n  int z1_w = z1.get_width();\n  int z1_h = z1.get_height();\n  int z2_w = z2.get_width();\n  int z2_h = z2.get_height();\n\n  Ref<Image> atlas_img_ref =\n      Image::create_empty(z1_w + z2_w, std::max(z1_h, z2_h), false, Image::FORMAT_RGBA8);\n  if (atlas_img_ref.is_valid()) {\n    Image &atlas_img = *atlas_img_ref.ptr();\n    atlas_img.fill({0.0f, 0.0f, 0.0f, 0.0f});\n    zombie_rects[0] = {0.0f, 0.0f, static_cast<float>(z1_w), static_cast<float>(z1_h)};\n    zombie_rects[1] = {static_cast<float>(z1_w), 0.0f, static_cast<float>(z2_w), static_cast<float>(z2_h)};\n    atlas_img.blit_rect(z1_ref, Rect2i(0, 0, z1_w, z1_h), Vector2i(0, 0));\n    atlas_img.blit_rect(z2_ref, Rect2i(0, 0, z2_w, z2_h), Vector2i(z1_w, 0));\n    zombie_atlas = ImageTexture::create_from_image(atlas_img_ref);\n\n    for (int i = 0; i < 2; i++) {\n      Ref<AtlasTexture> sprite;\n      sprite.instantiate();\n      AtlasTexture &atlas_tex = *sprite.ptr();\n      atlas_tex.set_name(name_from_path(zombie_paths[i]));\n      atlas_tex.set_atlas(zombie_atlas);\n      atlas_tex.set_region(zombie_rects[i]);\n      zombie_sprites[i] = sprite;\n    }\n  }\n}\n```\n\n### Version B: Arrow (->) Operator Syntax (External Tutorial Style)\n\n```cpp\nif (z1_ref.is_valid() && z2_ref.is_valid()) {\n  if (z1_ref->is_compressed()) { z1_ref->decompress(); }\n  if (z2_ref->is_compressed()) { z2_ref->decompress(); }\n  if (z1_ref->get_format() != Image::FORMAT_RGBA8) { z1_ref->convert(Image::FORMAT_RGBA8); }\n  if (z2_ref->get_format() != Image::FORMAT_RGBA8) { z2_ref->convert(Image::FORMAT_RGBA8); }\n\n  int z1_w = z1_ref->get_width();\n  int z1_h = z1_ref->get_height();\n  int z2_w = z2_ref->get_width();\n  int z2_h = z2_ref->get_height();\n\n  Ref<Image> atlas_img_ref =\n      Image::create_empty(z1_w + z2_w, std::max(z1_h, z2_h), false, Image::FORMAT_RGBA8);\n  if (atlas_img_ref.is_valid()) {\n    atlas_img_ref->fill({0.0f, 0.0f, 0.0f, 0.0f});\n    atlas_img_ref->blit_rect(z1_ref, Rect2i(0, 0, z1_w, z1_h), Vector2i(0, 0));\n    atlas_img_ref->blit_rect(z2_ref, Rect2i(0, 0, z2_w, z2_h), Vector2i(z1_w, 0));\n    zombie_atlas = ImageTexture::create_from_image(atlas_img_ref);\n  }\n}\n```\n\n---\n\n## Subsystem 4: SceneTree Nodes, `memnew`, and ID-Based Audio (`assets.cpp` & `SFX`)\n\nRather than storing raw `AudioStreamPlayer *` pointers inside `SFX`, `Call Of Gody` stores a `uint64_t player_id` (`Object::get_instance_id()`). `src/assets.cpp` isolates `memnew(AudioStreamPlayer)`, `parent.add_child(...)`, and `ObjectDB::get_instance(player_id)`, exposing clean ID helpers (`create_audio_player`, `audio_play`, `audio_stop`, `audio_is_playing`, `audio_set_pitch`) to `SFX` in `src/entities.cpp`.\n\n### Version A: Dot (.) Operator Syntax (`src/assets.cpp` & `src/entities.cpp`)\n\n```cpp\n// In src/assets.cpp:\nuint64_t create_audio_player(const String &res_path, float volume_linear) {\n  Node *parent_ptr = Object::cast_to<Node>(ObjectDB::get_instance(active_arena_id));\n  if (parent_ptr == nullptr) {\n    return 0;\n  }\n  Node &parent = *parent_ptr;\n\n  String node_name = name_from_path(res_path);\n  AudioStreamPlayer *channel_ptr =\n      Object::cast_to<AudioStreamPlayer>(parent.get_node_or_null(NodePath(node_name)));\n  if (channel_ptr == nullptr) {\n    channel_ptr = memnew(AudioStreamPlayer);\n    AudioStreamPlayer &new_channel = *channel_ptr;\n    new_channel.set_name(node_name);\n    parent.add_child(channel_ptr);\n  }\n\n  AudioStreamPlayer &channel = *channel_ptr;\n  float volume_db = (volume_linear > 0.001f) ? (20.0f * std::log10(volume_linear)) : -80.0f;\n  channel.set_volume_db(volume_db);\n  Ref<AudioStream> stream = load_ogg_asset(res_path);\n  if (stream.is_valid()) {\n    channel.set_stream(stream);\n  }\n  return channel.get_instance_id();\n}\n\n// In src/entities.cpp:\nvoid SFX::play() { audio_play(player_id); }\nbool SFX::is_playing() const { return audio_is_playing(player_id); }\n```\n\n### Version B: Arrow (->) Operator Syntax (External Tutorial Style)\n\n```cpp\nAudioStreamPlayer *create_audio_player_ptr(Node *parent, const String &res_path, float volume_linear) {\n  AudioStreamPlayer *channel_ptr = memnew(AudioStreamPlayer);\n  channel_ptr->set_name(name_from_path(res_path));\n  float volume_db = (volume_linear > 0.001f) ? (20.0f * std::log10(volume_linear)) : -80.0f;\n  channel_ptr->set_volume_db(volume_db);\n\n  Ref<AudioStream> stream = AudioStreamOggVorbis::load_from_file(res_path);\n  if (stream.is_valid()) {\n    channel_ptr->set_stream(stream);\n  }\n  parent->add_child(channel_ptr);\n  return channel_ptr;\n}\n```\n\n---\n\n## Subsystem 5: 2D Vulkan Canvas Drawing (`CanvasItem::_draw`, Transforms, Shapes & Text)\n\nInside `CallOfGodyArena::_draw()`, `set_active_canvas(get_instance_id())` registers the current `Node2D` canvas so entity `.draw()` methods in `src/entities.cpp` can draw directly onto `active_canvas()` using pure dot syntax.\n\n### Version A: Dot (.) Operator Syntax (`src/entities.cpp`)\n\n```cpp\nvoid Character::draw(float w, float h) const {\n  Node2D &canvas = active_canvas();\n  Vector2 direction = rotate_pt(pos, angle, std::hypot(w, h));\n  canvas.draw_line(pos, direction, BLACK_C, 2.0f);\n  canvas.draw_texture(player_sprite, {pos.x - my_size, pos.y - my_size});\n  canvas.draw_set_transform(sight, Math::deg_to_rad(angle));\n  canvas.draw_texture(Gun, -gun_half_size);\n  canvas.draw_set_transform({0.0f, 0.0f});\n}\n```\n\n### Version B: Arrow (->) Operator Syntax (External Tutorial Style)\n\n```cpp\nvoid Character::draw(Node2D *canvas, float w, float h) const {\n  Vector2 direction = rotate_pt(pos, angle, std::hypot(w, h));\n  canvas->draw_line(pos, direction, BLACK_C, 2.0f);\n  canvas->draw_texture(player_sprite, {pos.x - my_size, pos.y - my_size});\n  canvas->draw_set_transform(sight, Math::deg_to_rad(angle));\n  canvas->draw_texture(Gun, -gun_half_size);\n  canvas->draw_set_transform({0.0f, 0.0f});\n}\n```\n\n---\n\n## Subsystem 6: Bitset `CONTROLS` (`enum Action`) & Entity Methods\n\nInstead of string-keyed maps, `include/utils.hpp` and `src/utils.cpp` implement `CONTROLS` using `enum Action` (11 values: `TURN_L`, `TURN_R`, `FORWARD`, `BACKWARD`, `PLUS`, `MINUS`, `SEEK`, `SHOTGUN`, `RIFLE`, `RESET`, `QUIT`) and two `std::bitset<11>` bitsets (`prev` and `inputs`), giving $O(1)$ bit lookups without heap allocations:\n\n```cpp\n// src/utils.cpp:\nvoid CONTROLS::get_input() {\n  Input &inpt = input();\n  if (inpt.is_key_pressed(KEY_LEFT)) { inputs.set(TURN_L); }\n  if (inpt.is_key_pressed(KEY_A))    { inputs.set(SEEK); }\n  // ... remaining Action keys ...\n}\n\nvoid CONTROLS::reset() {\n  prev = inputs;\n  inputs.reset();\n}\n\nbool CONTROLS::is_active(Action action) const { return inputs.test(action); }\n\nbool CONTROLS::is_released(Action action) const {\n  return prev.test(action) && !inputs.test(action);\n}\n```\n\nEntity methods in `src/entities.cpp` keep concise Pythonic signatures while using `distance_trigger` (squared-distance checks). Note the parameter-order difference between `Bullet::collision` and `Ammo::collision`, and note that `Enemy` has `.chasing(...)` (no `Enemy::collision` method):\n\n```cpp\n// Bullet: move, seek, and collision(int t_size, Vector2 t_pos)\nvoid Bullet::seek(float dt, Vector2 t_pos) {\n  if (distance_trigger(t_pos, pos, seek_d)) {\n    float movement = speed * dt;\n    pos = chase(t_pos, pos, movement);\n  } else {\n    float movement = speed * dt;\n    pos = move_pt(pos, movement, angle);\n  }\n}\n\nbool Bullet::collision(int t_size, Vector2 t_pos) const {\n  return distance_trigger(t_pos, pos, static_cast<float>(t_size + size_r));\n}\n\n// Ammo: seek and collision(Vector2 t_pos, int t_size) — swapped parameter order!\nbool Ammo::collision(Vector2 t_pos, int t_size) const {\n  return distance_trigger(t_pos, pos, static_cast<float>(size_r + t_size));\n}\n\n// Enemy: chasing(Vector2 player_pos, float frame)\nvoid Enemy::chasing(Vector2 player_pos, float frame) {\n  float step = speed * frame / 1000.0f;\n  if (distance_trigger(pos, player_pos, detect_d)) {\n    pos = chase(player_pos, pos, step);\n  }\n}\n```\n\n---\n\nBack to [Call Of Gody Main `README.md`](./README.md)\n"
+    },
+    {
+      "id": "agents-readme-md",
+      "path": ".agents/README.md",
+      "title": ".agents Knowledge Base for Call Of Gody",
+      "group": ".agents Guides",
+      "bytes": 4660,
+      "sha256": "e9d964e076c0a64f6c39a52f960a1f1aba470f4d63df12e8e2ba3241002f2d3d",
+      "content": "# `.agents` Knowledge Base for Call Of Gody\n\nWelcome to the **`.agents`** directory of **Call Of Gody**.\n\nThis folder helps human developers and AI coding assistants understand the repository's architecture, beginner-friendly Pythonic C++17 conventions, path-agnostic build/IDE setup, and strict coding rules. For the authoritative multi-agent workflow and `arch.py` coordination protocol, see [`../agents.md`](../agents.md).\n\n## Documentation Map\n\n### Files Inside `.agents/`\n\n| File | Scope & Contents |\n|---|---|\n| [`CODE_STYLE_AND_KEYBOARD_RULES.md`](./CODE_STYLE_AND_KEYBOARD_RULES.md) | Mandatory **Zero-Arrow-Operator Rule** (`->` forbidden in `include/` and `src/`; dot `.` syntax via references only), in-class default member initializers, pointer/ID isolation in `src/assets.cpp`, entity methods (`.move()`, `.seek()`, `.chasing()`, `.collision()`, `.draw()`), Godot `vformat(...)` / `String::num_int64(...)`, and the 11-key `Action` + `std::bitset<11>` `CONTROLS` struct (`prev` + `inputs`). |\n| [`ARCHITECTURE_AND_TRANSLATION_GUIDE.md`](./ARCHITECTURE_AND_TRANSLATION_GUIDE.md) | File-by-file architecture breakdown across all 6 live `.hpp`/`.cpp` pairs (`settings`, `utils`, `assets`, `entities`, `arena`, `register_types`) in `Call_Of_Gody` (Godot 4.7 C++17 GDExtension on **Vulkan**), plus `.clangd` (`CompilationDatabase: build`), `CMakeLists.txt` (`CMAKE_EXPORT_COMPILE_COMMANDS ON`, `GLOB_RECURSE`), `arch_map.json`, and `arch.py`. |\n\n### Repository-Wide Guides & Tooling Docs\n\n| File | Purpose |\n|---|---|\n| [`../README.md`](../README.md) | Project overview, gameplay controls, tuned defaults, build/run steps, and repository directory layout. |\n| [`../agents.md`](../agents.md) | Authoritative C++17 rules, raylib-to-Godot mental model, `.agents/` reconciliation notes, and `/teamwork/swarm` protocols for both C++ and `nodes_system/`. |\n| [`../arch_plan.md`](../arch_plan.md) | Design and feature guide for the visual architecture map system (`arch.py`, `nodes_system/`, `arch_map.json`), GUI shortcuts, validation guardrails, and CLI/swarm workflows. |\n| [`../GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md`](../GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md) | Pedagogical side-by-side reference comparing dot (`.`) vs. arrow (`->`) syntax across Godot 4.7 C++ subsystems. |\n\n> **Historical Note**: [`GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md`](../GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md) is preserved primarily as a side-by-side pedagogical guide for reading external arrow-based Godot C++ tutorials alongside `Call_Of_Gody`'s dot-only style; always check [`../agents.md`](../agents.md), these `.agents/` guides, and `arch_map.json` for exact live codebase APIs.\n\n## Visual Architecture Graph & `/teamwork/swarm` CLI (`arch.py` + `nodes_system/`)\n\n- **Interactive GUI (`python arch.py`)**: Edit stage boxes, structured loop nodes (`for_each`, `for_index`, `while`, `do_while`, `auto`), custom per-pair colors, node additions/deletions, and type- and Godot-STL-safety-validated connections on a Raylib canvas saved atomically to `arch_map.json`.\n- **Read-Only CLI & Swarm Planning**: Run `python -B arch.py --command swarm` (aliases `--commands`, `--comand`, `sync`, `plan`) to plan dependency-ordered parallel C++ updates from GUI edits, query `stages` / `stage <name>` / `loops` / `<symbol>` / `pair <name>` / `add` / `modify` / `delete`, and run `python -B arch.py --diff` to verify C++-to-JSON synchronization (`6` file pairs, `118` nodes, `6` stages, `338` connections). See [`../agents.md`](../agents.md) (§5.3–§5.4) for the full CLI reference.\n- **Modular `nodes_system/` Subsystems**: `arch.py` (`<= 250` lines) delegates to **19 cohesive package files** in `nodes_system/` (18 domain modules across Waves 1–8 plus `__init__.py`), governed by **flexible single-responsibility modularity** (~200–1,200 lines soft guideline), **explicit interface contracts** (module docstrings, `__all__`, complete type annotations, and public docstrings), and contract-first context loading. When updating `nodes_system/` via `/teamwork/swarm`, assign one subagent per `nodes_system/<sub_system>.py` across dependency waves (`§6` in [`../agents.md`](../agents.md)).\n\n## Offline Documentation Viewer (`index.html` & `scripts/sync_docs.py`)\n\n- **Local Viewer (`index.html`)**: Self-contained Markdown documentation viewer displaying every project-authored `.md` file in the repository directly over `file://` (via an embedded manifest) or via browser folder re-scanning.\n- **Manifest Sync (`scripts/sync_docs.py`)**: After editing any `.md` file, refresh or verify the embedded bundle:\n\n```powershell\npython -B scripts/sync_docs.py\npython -B scripts/sync_docs.py --check\n```\n"
+    },
+    {
+      "id": "agents-architecture-and-translation-guide-md",
+      "path": ".agents/ARCHITECTURE_AND_TRANSLATION_GUIDE.md",
+      "title": "Architecture & Translation Guide: Call_Of_Gody (Godot 4.7 C++17 / Vulkan)",
+      "group": ".agents Guides",
+      "bytes": 5691,
+      "sha256": "ea02b73210b02341ea54ff496c28ac3ed7aad150fd655acd1657cc6da6fbb2e0",
+      "content": "# Architecture & Translation Guide: `Call_Of_Gody` (Godot 4.7 C++17 / Vulkan)\n\nThis guide explains the module layout and how raylib/Python game-loop patterns map to Godot 4.7 C++17 in `Call_Of_Gody`. For coding rules and `arch.py` workflow commands, see [`../agents.md`](../agents.md) and [`CODE_STYLE_AND_KEYBOARD_RULES.md`](./CODE_STYLE_AND_KEYBOARD_RULES.md).\n\n---\n\n## 1. File-by-File Mapping (All 6 Live `.hpp` / `.cpp` Pairs)\n\n| Traditional C++ / Python Equivalent | Live `Call_Of_Gody` Pair | Role in the Project |\n|---|---|---|\n| `include/settings.hpp` & `src/settings.cpp` (`settings.py`) | `include/settings.hpp` & `src/settings.cpp` | Global viewport dimensions (`WIDTH`, `HEIGHT`, `FPS`), gameplay tuning (`fontsize`, `fontsize2`, `my_size`, `starting_life`, `starting_zombies`), system flags (`global_angle`, `game_over`), and normalized RGBA color palette (`WHITE_C`..`PURPLE_C`, `SKIN_COLORS[5]`). |\n| `include/utils.hpp` & `src/utils.cpp` (`utils.py`) | `include/utils.hpp` & `src/utils.cpp` | Vector trigonometry and math (`rotate_pt`, `move_pt`, `chase`, `two_points_distance`, `out_of_range`, `distance_trigger`), RNG (`get_random_value`, `random_sprite`, `happened`), path helper (`name_from_path`), `TIMER`, `enum Action` (11 keys), and `struct CONTROLS` (`std::bitset<11> prev, inputs`). |\n| *(Split out for Godot engine isolation)* | `include/assets.hpp` & `src/assets.cpp` | Isolates all Godot singletons (`engine()`, `input()`, `renderer()`), arena/canvas pointer-ID plumbing (`set_active_arena`, `clear_active_arena`, `set_active_canvas`, `clear_active_canvas`, `active_canvas()`, `quit_scene()`), Vulkan info (`get_graphics_api_version()`), text measurement (`get_text_width()`), `AudioStreamPlayer` ID helpers (`create_audio_player`, `audio_play`, `audio_stop`, `audio_is_playing`, `audio_set_pitch`), and asset lifecycle (`load_assets()`, `unload_assets()`, `zombie_atlas`, `zombie_rects[2]`, `zombie_sprites[2]`, `player_sprite`, `Gun`, `gun_half_size`, `ammo_box`, `default_font`). |\n| `include/entities.hpp` & `src/entities.cpp` (`entities.py`) | `include/entities.hpp` & `src/entities.cpp` | Entity types `Bullet`, `Ammo`, `Enemy` (with `drop_chance = 7.0f`), `Character`, and `SFX` (holding `uint64_t player_id`), plus global pools `active_bullets`, `enemies`, `active_ammo`, and `plays`. Parameterless `.draw()` methods (and `Character::draw(float w, float h)`) render via `active_canvas()`. |\n| `src/main.cpp` (`main.py`) | `include/arena.hpp` & `src/arena.cpp` | Replaces `int main()` and `while (!WindowShouldClose())` with `godot::CallOfGodyArena` (`GDCLASS(CallOfGodyArena, Node2D)`), implementing `_ready()`, `_exit_tree()`, `_process(double delta)`, `_draw()`, and `cleanup()`. |\n| *(N/A in raylib/Python)* | `include/register_types.hpp` & `src/register_types.cpp` | Registers `CallOfGodyArena` with Godot 4.7's `ClassDB` on `MODULE_INITIALIZATION_LEVEL_SCENE`, calls `unload_assets()` on module teardown, and exports `call_of_gody_library_init`. |\n| *(N/A in raylib/Python)* | `.clangd`, `CMakeLists.txt`, `arch_map.json`, `arch.py` | Path-agnostic build (`CMAKE_EXPORT_COMPILE_COMMANDS ON`, `GLOB_RECURSE` over `src/*.cpp` and `include/*.hpp`), `clangd` navigation (`CompilationDatabase: build`), central JSON architecture map, and GUI/CLI tooling. |\n\n---\n\n## 2. How the Game Loop Works (`main()` vs. `CallOfGodyArena`)\n\nIn **Godot 4.7 C++ (`Call_Of_Gody`)**, the engine manages the Vulkan window and swapchain, calling lifecycle methods on `CallOfGodyArena`:\n\n1. **`_ready()`**:\n   - Resets `game_over`, `active_bullets`, `enemies`, `active_ammo`, and `plays`.\n   - Reads real viewport dimensions from `get_viewport_rect()` into `WIDTH` and `HEIGHT`.\n   - Calls `set_active_arena(get_instance_id())`, `load_assets()`, and `get_graphics_api_version()`.\n   - Spawns `player` (`Character(center)`) and `starting_zombies` `Enemy` instances.\n   - Initializes `bgm` and `SFXS` (`\"rifle\"`, `\"shotgun\"`, `\"pistol\"`, `\"death\"`, `\"clipping\"`), starts `bgm.play()` when not in editor hint mode, and calls `queue_redraw()`.\n2. **`_process(double delta)`**:\n   - Syncs `WIDTH`/`HEIGHT` from `get_viewport_rect()`, handles `engine().is_editor_hint()`, and keeps `bgm` looping.\n   - Computes `last_frame_ms = delta * 1000.0f`, clamped `frame = min(last_frame_ms, 1000.0f / 60.0f)`, and `dt = frame / 1000.0f`.\n   - Updates `player.update(frame)`, polls `player.actions.get_input()`, clears `plays`, and runs `player.handle_input(dt)` (handling movement, aiming, `SEEK` toggle on `A`, `RIFLE` on `F`, `SHOTGUN` on `S`, `RESET` on `R`, `QUIT` on `Q`, fire-rate adjustments on `PLUS`/`MINUS`, and debug enemy spawn on `PLUS`).\n   - Calls `quit_scene()` if `game_over` is set.\n   - Updates `zombie.chasing(player.pos, frame)`, processes bullet out-of-range checks, `b.seek(...)` / `b.move(...)`, `b.collision(z.size_r, z.pos)`, zombie death + `happened(z.drop_chance)` ammo drops, magnetic ammo (`ammo.seek(...)` + `ammo.collision(player.pos, player.size)` with swap-and-pop removal), dynamic `SFXS` delays/pitches/playback/stopping, calls `player.actions.reset()`, and calls `queue_redraw()`.\n3. **`_draw()`**:\n   - Binds the active canvas via `set_active_canvas(get_instance_id())` and clears it with `clear_active_canvas()` at the end.\n   - Draws the `RED_C` background, `player.draw(WIDTH, HEIGHT)`, `active_ammo`, `active_bullets`, `enemies`, distance/bullet status text (`vformat(...)`), and the translucent HUD overlay (`FPS`, `Enemies`, `Fire Rates`, `Seeking (A)`, `Frame`, `Bullets`, `Mag`, `API`).\n4. **`_exit_tree()` / `~CallOfGodyArena()`**:\n   - Calls `cleanup()` to clear entity containers/maps, clear the active arena ID, and call `unload_assets()`.\n"
+    },
+    {
+      "id": "agents-code-style-and-keyboard-rules-md",
+      "path": ".agents/CODE_STYLE_AND_KEYBOARD_RULES.md",
+      "title": "Code Style, Pedagogical & Keyboard Rules for AI Agents",
+      "group": ".agents Guides",
+      "bytes": 5444,
+      "sha256": "07e08d2dee161dbf403ce2beeb46d0e0d459059906abfef9f1422e4f8055f01e",
+      "content": "# Code Style, Pedagogical & Keyboard Rules for AI Agents\n\nWhenever you (an AI assistant or human contributor) explain, modify, or add C++ code in `Call_Of_Gody`, you **MUST** obey the following project rules (see also [`../agents.md`](../agents.md)):\n\n## 1. The Arrow Operator (`->`) is Strictly Forbidden in Source Code\n- **Why**: Due to keyboard layout ergonomics and Pythonic readability, typing `->` is avoided across the entire codebase.\n- **How to write C++ without it**:\n  - For raw pointers returned by Godot APIs (like `godot::Input::get_singleton()`, `get_tree()`, or `memnew(godot::AudioStreamPlayer)`), dereference the pointer into a C++ reference variable (`T &ref = *ptr;`) and use the **dot (`.`) operator** for all method calls and member accesses:\n    ```cpp\n    Node *node_ptr = Object::cast_to<Node>(ObjectDB::get_instance(active_arena_id));\n    if (node_ptr != nullptr) {\n      Node &node = *node_ptr;\n      SceneTree *tree_ptr = node.get_tree();\n      if (tree_ptr != nullptr) {\n        SceneTree &tree = *tree_ptr;\n        tree.quit();\n      }\n    }\n    ```\n  - For Godot reference-counted handles (`godot::Ref<T>`), call `.ptr()` with the dot operator and dereference it into a C++ reference (`T &obj = *my_ref.ptr();`):\n    ```cpp\n    if (Gun.is_valid()) {\n      const Texture2D &gun_tex = *Gun.ptr();\n      gun_half_size = {static_cast<float>(gun_tex.get_width()) / 2.0f,\n                       static_cast<float>(gun_tex.get_height()) / 2.0f};\n    }\n    ```\n  - Keep all low-level pointer/ID plumbing (`ObjectDB::get_instance`, `Object::cast_to`, `get_singleton()`, `memnew`) isolated inside `src/assets.cpp`, exposing clean dot-friendly helpers (`engine()`, `input()`, `renderer()`, `active_canvas()`, `audio_play(player_id)`).\n- **Historical Reference Note**: [`GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md`](../GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md) intentionally shows Version A (`.` syntax) and Version B (`->` syntax) side-by-side as a historical pedagogical comparison.\n\n## 2. Keep `Call_Of_Gody` Pythonic & Readable Without Sacrificing Performance\n- **In-Class Default Member Initializers**: Initialize struct/class members directly in `.hpp` declarations (`float speed = 300.0f;`, `uint64_t player_id = 0;`, `float drop_chance = 7.0f;`) and use normal assignments inside `.cpp` constructor bodies `{ ... }` rather than C++ colon initializer lists (`: a(1), b(2)`).\n- **Entity Methods**: Keep clean Pythonic methods on entities (`Bullet::move`, `Bullet::seek`, `Bullet::collision`, `Bullet::draw`, `Ammo::seek`, `Ammo::collision`, `Ammo::draw`, `Enemy::chasing`, `Enemy::draw`, `Enemy::draw_label`, `Character::update`, `Character::draw`, `Character::handle_input`, `SFX::update`, `SFX::play_sfx`, etc.) so `src/arena.cpp` stays concise.\n  - Note the live parameter orders: `Bullet::collision(int t_size, Vector2 t_pos) const` vs. `Ammo::collision(Vector2 t_pos, int t_size) const`.\n  - Entity `.draw()` methods (`Bullet::draw()`, `Ammo::draw()`, `Enemy::draw()`, `Enemy::draw_label()`) take no parameters and draw via `active_canvas()`, while `Character::draw(float w, float h) const` takes `(w, h)` and draws via `active_canvas()`.\n- **Bitset Input Controller (`CONTROLS` + `Action`)**: `include/utils.hpp` defines `enum Action` (11 keys: `TURN_L`, `TURN_R`, `FORWARD`, `BACKWARD`, `PLUS`, `MINUS`, `SEEK`, `SHOTGUN`, `RIFLE`, `RESET`, `QUIT`) and `struct CONTROLS` backed by `std::bitset<11> prev` and `std::bitset<11> inputs`, exposing `is_active(Action)` and `is_released(Action)` (with no `TIMER` inside `CONTROLS`).\n- **String Formatting**: Use Godot's built-in `vformat(...)` (as in `src/arena.cpp`) and `String::num_int64(...)` (as in `src/entities.cpp`) instead of `char buf[64]; std::snprintf(...)`.\n- **Keep All C++17 & Vulkan Optimizations**: Maintain contiguous `std::vector<T>` pools, squared-distance checks (`distance_squared_to`), runtime-stitched `zombie_atlas` + `AtlasTexture` (`zombie_sprites[2]`), and $O(1)$ swap-and-pop removal (`std::swap(v[i], v.back()); v.pop_back();`, as used for `active_ammo`; note `enemies` and `active_bullets` currently use `erase(begin() + idx)` in `src/arena.cpp`).\n\n## 3. Clean Headers & Multi-Agent Architecture Map (`arch_map.json` + `arch.py`)\n- Never embed graph tags, node IDs, or agent coordination comments inside `.hpp` files; all architecture metadata lives in `arch_map.json`.\n- Before editing C++, query `python arch.py --command \"<symbol_or_intent>\"` to inspect exact signatures, line ranges, containers, and callers/callees.\n- After editing C++, run `python arch.py --diff` to verify `include/` and `src/` remain synchronized with `arch_map.json`.\n\n## 4. Keep All Configs 100% Path-Agnostic (Zero Hardcoded Drive Letters)\n- Never hardcode drive letters or user-specific paths in `.clangd`, `CMakeLists.txt`, `arch_map.json`, `arch.py`, `agents.md`, or `.agents/*.md`.\n- `.clangd` uses `CompilationDatabase: build` with `-xc++` and `-std=c++17`, paired with `CMakeLists.txt` (`set(CMAKE_EXPORT_COMPILE_COMMANDS ON)`) so `build/compile_commands.json` drives `clangd` path-agnostically for every header and source file.\n- `CMakeLists.txt` uses `file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS ...)` so new `.cpp` and `.hpp` pairs in `src/` and `include/` are discovered automatically.\n\n## 5. Everything Must Be in English\n- All source code, identifiers, comments, commit messages, and Markdown documentation must be written in clear, pedagogical English.\n"
+    }
+  ]
+}
+  </script>
+  <!-- END EMBEDDED_DOCS_MANIFEST -->
+
+  <script>
+    (function () {
+      "use strict";
+
+      const EXCLUDED_DIRS = new Set([
+        ".git",
+        "build",
+        ".godot",
+        ".cache",
+        "__pycache__",
+        "node_modules",
+        "godot-cpp"
+      ]);
+
+      const ROOT_PRIORITY = {
+        "README.md": 0,
+        "agents.md": 1,
+        "arch_plan.md": 2,
+        "GODOT_CPP_DOT_VS_ARROW_GRIMOIRE.md": 3
+      };
+
+      const state = {
+        docs: [],
+        activeDocId: null,
+        sourceMode: "bundle",
+        searchQuery: "",
+        copyPayloads: new Map()
+      };
+
+      const els = {
+        sourceBadge: document.getElementById("source-badge"),
+        countBadge: document.getElementById("count-badge"),
+        scanBtn: document.getElementById("scan-folder-btn"),
+        folderInput: document.getElementById("repo-folder-input"),
+        statusBanner: document.getElementById("status-banner"),
+        statusText: document.getElementById("status-banner-text"),
+        statusClose: document.getElementById("status-banner-close"),
+        searchInput: document.getElementById("doc-search"),
+        sidebarGroups: document.getElementById("doc-sidebar-groups"),
+        metaBar: document.getElementById("doc-meta-bar"),
+        metaPath: document.getElementById("doc-meta-path"),
+        metaGroup: document.getElementById("doc-meta-group"),
+        metaSize: document.getElementById("doc-meta-size"),
+        docContent: document.getElementById("doc-content")
+      };
+
+      function showBanner(kind, message) {
+        els.statusBanner.className = "status-banner " + kind;
+        els.statusText.textContent = message;
+        els.statusBanner.hidden = false;
+      }
+
+      function hideBanner() {
+        els.statusBanner.hidden = true;
+      }
+
+      function normalizeMarkdownText(raw) {
+        let text = typeof raw === "string" ? raw : "";
+        if (text.charCodeAt(0) === 0xfeff) {
+          text = text.slice(1);
+        }
+        return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function stripInlineMarkdown(text) {
+        const raw = String(text);
+        const codeTokens = [];
+        let working = "";
+        let i = 0;
+
+        // 1. Extract inline code spans (supporting multi-backtick fences) verbatim
+        while (i < raw.length) {
+          if (raw.charAt(i) === "`") {
+            let tickLen = 1;
+            while (i + tickLen < raw.length && raw.charAt(i + tickLen) === "`") {
+              tickLen += 1;
+            }
+            let closeIdx = i + tickLen;
+            let found = -1;
+            while (closeIdx < raw.length) {
+              if (raw.charAt(closeIdx) === "`") {
+                let runLen = 1;
+                while (closeIdx + runLen < raw.length && raw.charAt(closeIdx + runLen) === "`") {
+                  runLen += 1;
+                }
+                if (runLen === tickLen) {
+                  found = closeIdx;
+                  break;
+                }
+                closeIdx += runLen;
+              } else {
+                closeIdx += 1;
+              }
+            }
+            if (found !== -1) {
+              let inner = raw.slice(i + tickLen, found);
+              if (inner.length >= 2 && inner.charAt(0) === " " && inner.charAt(inner.length - 1) === " " && /[^ ]/.test(inner)) {
+                inner = inner.slice(1, -1);
+              }
+              const key = "\u0000CODE" + codeTokens.length + "\u0000";
+              codeTokens.push(inner);
+              working += key;
+              i = found + tickLen;
+              continue;
+            }
+            working += "`".repeat(tickLen);
+            i += tickLen;
+            continue;
+          }
+          working += raw.charAt(i);
+          i += 1;
+        }
+
+        // 2. Remove inline links [label](url) -> label
+        working = working.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+        // 3. Strip emphasis/strikethrough delimiters without touching snake_case underscores
+        working = working
+          .replace(/~~([^\n]+?)~~/g, "$1")
+          .replace(/\*\*\*([^\n*]+?)\*\*\*/g, "$1")
+          .replace(/\*\*([^\n]+?)\*\*/g, "$1")
+          .replace(/(^|[^\w])__([^\n]+?)__(?=[^\w]|$)/g, "$1$2")
+          .replace(/\*([^\n*]+?)\*/g, "$1")
+          .replace(/(^|[^\w])_([^\n_]+?)_(?=[^\w]|$)/g, "$1$2");
+
+        // 4. Restore protected inline code span contents
+        working = working.replace(/\u0000CODE(\d+)\u0000/g, function (_m, num) {
+          return codeTokens[Number(num)] || "";
+        });
+
+        return working.replace(/\s+/g, " ").trim();
+      }
+
+      function extractTitle(content, fallbackName) {
+        const lines = content.split("\n");
+        let inFence = false;
+        let fenceChar = "";
+        let fenceLen = 0;
+
+        for (let i = 0; i < lines.length; i += 1) {
+          const line = lines[i];
+          const stripped = line.replace(/^\s+/, "");
+          const fenceMatch = stripped.match(/^(`{3,}|~{3,})/);
+          if (fenceMatch) {
+            const marker = fenceMatch[1];
+            if (!inFence) {
+              inFence = true;
+              fenceChar = marker[0];
+              fenceLen = marker.length;
+              continue;
+            } else if (
+              marker[0] === fenceChar &&
+              marker.length >= fenceLen &&
+              stripped.slice(marker.length).trim() === ""
+            ) {
+              inFence = false;
+              continue;
+            }
+          }
+          if (inFence) {
+            continue;
+          }
+          const headingMatch = line.trim().match(/^#\s+(.+?)\s*#*\s*$/);
+          if (headingMatch) {
+            const cleaned = stripInlineMarkdown(headingMatch[1]);
+            if (cleaned) {
+              return cleaned;
+            }
+          }
+        }
+        return fallbackName;
+      }
+
+      function slugifyDocId(relPath) {
+        const slug = relPath
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        return slug || "doc";
+      }
+
+      function groupForPath(relPath) {
+        const slashIdx = relPath.indexOf("/");
+        if (slashIdx === -1) {
+          return "Root Documentation";
+        }
+        const topDir = relPath.slice(0, slashIdx);
+        if (topDir === ".agents") {
+          return ".agents Guides";
+        }
+        return topDir + "/ Documentation";
+      }
+
+      function sortRank(relPath) {
+        if (relPath.indexOf("/") === -1) {
+          if (Object.prototype.hasOwnProperty.call(ROOT_PRIORITY, relPath)) {
+            return [0, ROOT_PRIORITY[relPath], relPath.toLowerCase()];
+          }
+          return [1, 0, relPath.toLowerCase()];
+        }
+        if (relPath.indexOf(".agents/") === 0) {
+          if (relPath === ".agents/README.md") {
+            return [2, 0, relPath.toLowerCase()];
+          }
+          return [3, 0, relPath.toLowerCase()];
+        }
+        return [4, 0, relPath.toLowerCase()];
+      }
+
+      function compareDocPaths(aPath, bPath) {
+        const a = sortRank(aPath);
+        const b = sortRank(bPath);
+        if (a[0] !== b[0]) return a[0] - b[0];
+        if (a[1] !== b[1]) return a[1] - b[1];
+        return a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0;
+      }
+
+      function isExcludedDir(name) {
+        return EXCLUDED_DIRS.has(name) || name.indexOf("build-") === 0;
+      }
+
+      function parseGitmodules(rawText) {
+        const paths = new Set();
+        const lines = normalizeMarkdownText(rawText).split("\n");
+        for (let i = 0; i < lines.length; i += 1) {
+          const trimmed = lines[i].trim();
+          if (trimmed.indexOf("path") === 0) {
+            const eq = trimmed.indexOf("=");
+            if (eq !== -1) {
+              const p = trimmed
+                .slice(eq + 1)
+                .trim()
+                .replace(/\\/g, "/")
+                .replace(/^\/+|\/+$/g, "");
+              if (p) {
+                paths.add(p);
+              }
+            }
+          }
+        }
+        return paths;
+      }
+
+      function stripTopLevelSegment(webkitRelativePath, fileName) {
+        const normalized = String(webkitRelativePath || fileName || "")
+          .replace(/\\/g, "/")
+          .replace(/^\/+/, "");
+        const firstSlash = normalized.indexOf("/");
+        if (firstSlash === -1) {
+          return normalized;
+        }
+        return normalized.slice(firstSlash + 1);
+      }
+
+      function isExcludedRepoPath(relPath, submodulePaths) {
+        if (!relPath) return true;
+        const parts = relPath.split("/");
+        for (let i = 0; i < parts.length - 1; i += 1) {
+          if (isExcludedDir(parts[i])) {
+            return true;
+          }
+        }
+        for (const subPath of submodulePaths) {
+          if (relPath === subPath || relPath.indexOf(subPath + "/") === 0) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function githubSlugify(rawHeading) {
+        const plain = stripInlineMarkdown(rawHeading);
+        const slug = plain
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N} _-]/gu, "")
+          .replace(/ /g, "-");
+        return slug || "section";
+      }
+
+      function resolveRelativeMdPath(activeDocPath, hrefPath) {
+        const cleanHref = hrefPath.replace(/\\/g, "/");
+        let baseDirParts = [];
+        const lastSlash = activeDocPath.lastIndexOf("/");
+        if (lastSlash !== -1) {
+          baseDirParts = activeDocPath.slice(0, lastSlash).split("/").filter(Boolean);
+        }
+
+        const relParts = cleanHref.split("/");
+        const stack = cleanHref.indexOf("/") === 0 ? [] : baseDirParts.slice();
+        for (let i = 0; i < relParts.length; i += 1) {
+          const seg = relParts[i];
+          if (!seg || seg === ".") {
+            continue;
+          }
+          if (seg === "..") {
+            if (stack.length > 0) {
+              stack.pop();
+            }
+          } else {
+            stack.push(seg);
+          }
+        }
+        return stack.join("/");
+      }
+
+      function findDocByPath(targetPath) {
+        for (let i = 0; i < state.docs.length; i += 1) {
+          if (state.docs[i].path === targetPath) {
+            return state.docs[i];
+          }
+        }
+        const lower = targetPath.toLowerCase();
+        for (let i = 0; i < state.docs.length; i += 1) {
+          if (state.docs[i].path.toLowerCase() === lower) {
+            return state.docs[i];
+          }
+        }
+        return null;
+      }
+
+      function sanitizeHref(rawHref, activeDoc) {
+        let href = String(rawHref || "").trim();
+        if (!href) return null;
+        if (href.charAt(0) === "<" && href.charAt(href.length - 1) === ">") {
+          href = href.slice(1, -1).trim();
+        }
+        // Strip optional title suffix: url "title" or url 'title'
+        const titleSplit = href.match(/^(\S+)(?:\s+(?:"[^"]*"|'[^']*'))?$/);
+        if (titleSplit) {
+          href = titleSplit[1];
+        }
+
+        const schemeCheck = href.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+        if (
+          schemeCheck.indexOf("javascript:") === 0 ||
+          schemeCheck.indexOf("data:") === 0 ||
+          schemeCheck.indexOf("vbscript:") === 0
+        ) {
+          return null;
+        }
+
+        if (/^https?:\/\//i.test(href)) {
+          return { kind: "external", href: href };
+        }
+
+        if (href.charAt(0) === "#") {
+          const frag = href.slice(1);
+          return {
+            kind: "fragment",
+            fragment: frag,
+            href: "#" + activeDoc.id + "--" + frag
+          };
+        }
+
+        // Disallow non-http schemes such as file:, mailto:, etc.
+        if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+          return null;
+        }
+
+        const hashPos = href.indexOf("#");
+        const pathPart = hashPos === -1 ? href : href.slice(0, hashPos);
+        const fragPart = hashPos === -1 ? "" : href.slice(hashPos + 1);
+        if (pathPart.toLowerCase().endsWith(".md")) {
+          const resolvedPath = resolveRelativeMdPath(activeDoc.path, pathPart);
+          const targetDoc = findDocByPath(resolvedPath);
+          const targetHash = targetDoc
+            ? "#" + targetDoc.id + (fragPart ? "--" + fragPart : "")
+            : "#" + slugifyDocId(resolvedPath) + (fragPart ? "--" + fragPart : "");
+          return {
+            kind: "doc",
+            resolvedPath: resolvedPath,
+            targetDocId: targetDoc ? targetDoc.id : null,
+            fragment: fragPart,
+            href: targetHash
+          };
+        }
+
+        return null;
+      }
+
+      function restoreAllowedInlineHtml(escapedText) {
+        return escapedText.replace(
+          /&lt;(\/?)(br|hr|b|strong|i|em|code|kbd)(\s*\/)?&gt;/gi,
+          function (full, closing, tagName, selfClosing) {
+            const tag = tagName.toLowerCase();
+            if (closing && selfClosing) return full;
+            if ((tag === "br" || tag === "hr") && closing) return full;
+            if (selfClosing && tag !== "br" && tag !== "hr") return full;
+            if (closing) return "</" + tag + ">";
+            return "<" + tag + ">";
+          }
+        );
+      }
+
+      function renderOfflineBadgeHtml(rawAlt, rawSrc) {
+        const src = String(rawSrc || "").trim();
+        const alt = String(rawAlt || "").trim();
+        const shieldsMatch = src.match(/^https?:\/\/img\.shields\.io\/badge\/([^?#]+)/i);
+        if (shieldsMatch) {
+          const safeDecode = function (segment) {
+            let s = segment
+              .replace(/--/g, "\u0001")
+              .replace(/__/g, "\u0002")
+              .replace(/_/g, " ")
+              .replace(/\u0002/g, "_")
+              .replace(/\u0001/g, "-");
+            try {
+              s = decodeURIComponent(s);
+            } catch (_e) {
+              // Keep raw decoded fallback if malformed percent sequence
+            }
+            return s;
+          };
+          const tokenized = shieldsMatch[1].replace(/--/g, "\u0001");
+          const parts = tokenized.split("-");
+          let label = "";
+          let message = alt;
+          let rawColor = "478CBF";
+          if (parts.length >= 3) {
+            rawColor = parts[parts.length - 1];
+            message = safeDecode(parts[parts.length - 2]);
+            label = safeDecode(parts.slice(0, parts.length - 2).join("-"));
+          } else if (parts.length === 2) {
+            rawColor = parts[1];
+            message = safeDecode(parts[0]);
+          }
+          const namedColors = {
+            brightgreen: "#4c1",
+            green: "#97ca00",
+            yellowgreen: "#a4a61d",
+            yellow: "#dfb317",
+            orange: "#fe7d37",
+            red: "#e05d44",
+            blue: "#007ec6",
+            lightgrey: "#9f9f9f",
+            blueviolet: "#8a2be2"
+          };
+          const cleanColor = rawColor.replace(/^#/, "").toLowerCase();
+          let bg = "#007ec6";
+          if (/^[0-9a-f]{3}([0-9a-f]{3})?$/.test(cleanColor)) {
+            bg = "#" + cleanColor;
+          } else if (namedColors[cleanColor]) {
+            bg = namedColors[cleanColor];
+          }
+          const aria = escapeHtml(alt || (label ? label + ": " + message : message));
+          if (label) {
+            return (
+              '<span class="md-badge" role="img" aria-label="' +
+              aria +
+              '"><span class="md-badge-label">' +
+              escapeHtml(label) +
+              '</span><span class="md-badge-msg" style="background:' +
+              bg +
+              '">' +
+              escapeHtml(message) +
+              "</span></span>"
+            );
+          }
+          return (
+            '<span class="md-badge" role="img" aria-label="' +
+            aria +
+            '"><span class="md-badge-msg" style="background:' +
+            bg +
+            '">' +
+            escapeHtml(message) +
+            "</span></span>"
+          );
+        }
+        return '<span class="md-badge"><span class="md-badge-label">' + escapeHtml(alt || "image") + "</span></span>";
+      }
+
+      function renderInline(rawText, activeDoc) {
+        const tokens = [];
+        function pushToken(html) {
+          const key = "\u0000TOK" + tokens.length + "\u0000";
+          tokens.push(html);
+          return key;
+        }
+
+        // 1. Extract backslash escapes and inline code spans (supporting multi-backtick fences)
+        let working = "";
+        let i = 0;
+        while (i < rawText.length) {
+          const ch = rawText.charAt(i);
+          if (ch === "\\" && i + 1 < rawText.length && /[\\`*_~[\]()#+\-.!|<>]/.test(rawText.charAt(i + 1))) {
+            working += pushToken(escapeHtml(rawText.charAt(i + 1)));
+            i += 2;
+            continue;
+          }
+          if (ch === "`") {
+            let tickLen = 1;
+            while (i + tickLen < rawText.length && rawText.charAt(i + tickLen) === "`") {
+              tickLen += 1;
+            }
+            const fence = "`".repeat(tickLen);
+            let closeIdx = i + tickLen;
+            let found = -1;
+            while (closeIdx < rawText.length) {
+              if (rawText.charAt(closeIdx) === "`") {
+                let runLen = 1;
+                while (closeIdx + runLen < rawText.length && rawText.charAt(closeIdx + runLen) === "`") {
+                  runLen += 1;
+                }
+                if (runLen === tickLen) {
+                  found = closeIdx;
+                  break;
+                }
+                closeIdx += runLen;
+              } else {
+                closeIdx += 1;
+              }
+            }
+            if (found !== -1) {
+              let codeBody = rawText.slice(i + tickLen, found);
+              if (
+                codeBody.length >= 2 &&
+                codeBody.charAt(0) === " " &&
+                codeBody.charAt(codeBody.length - 1) === " " &&
+                /[^ ]/.test(codeBody)
+              ) {
+                codeBody = codeBody.slice(1, -1);
+              }
+              working += pushToken('<code class="inline-code">' + escapeHtml(codeBody) + "</code>");
+              i = found + tickLen;
+              continue;
+            }
+            working += fence;
+            i += tickLen;
+            continue;
+          }
+          working += ch;
+          i += 1;
+        }
+
+        // 2. Extract autolinks <https://...> / <http://...> before HTML escaping
+        working = working.replace(/<(https?:\/\/[^\s<>]+)>/g, function (_m, url) {
+          const safe = sanitizeHref(url, activeDoc);
+          if (!safe) {
+            return escapeHtml("<" + url + ">");
+          }
+          return pushToken(
+            '<a href="' + escapeHtml(safe.href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(url) + "</a>"
+          );
+        });
+
+        // 2.5. Extract markdown images ![alt](src) offline-safely before link parsing (supports [![alt](img)](href))
+        let imaged = "";
+        let imgIdx = 0;
+        while (imgIdx < working.length) {
+          if (working.charAt(imgIdx) === "!" && working.charAt(imgIdx + 1) === "[") {
+            let closeBracket = -1;
+            let depthBracket = 0;
+            for (let j = imgIdx + 1; j < working.length; j += 1) {
+              if (working.charAt(j) === "[") depthBracket += 1;
+              else if (working.charAt(j) === "]") {
+                depthBracket -= 1;
+                if (depthBracket === 0) {
+                  closeBracket = j;
+                  break;
+                }
+              }
+            }
+            if (closeBracket !== -1 && working.charAt(closeBracket + 1) === "(") {
+              let depthParen = 0;
+              let closeParen = -1;
+              for (let k = closeBracket + 1; k < working.length; k += 1) {
+                const c = working.charAt(k);
+                if (c === "(") depthParen += 1;
+                else if (c === ")") {
+                  depthParen -= 1;
+                  if (depthParen === 0) {
+                    closeParen = k;
+                    break;
+                  }
+                }
+              }
+              if (closeParen !== -1) {
+                const rawAlt = working.slice(imgIdx + 2, closeBracket);
+                const rawSrc = working.slice(closeBracket + 2, closeParen);
+                imaged += pushToken(renderOfflineBadgeHtml(rawAlt, rawSrc));
+                imgIdx = closeParen + 1;
+                continue;
+              }
+            }
+          }
+          imaged += working.charAt(imgIdx);
+          imgIdx += 1;
+        }
+        working = imaged;
+
+        // 3. Extract markdown links [label](target) (preserving balanced parentheses in target)
+        let linked = "";
+        let idx = 0;
+        while (idx < working.length) {
+          if (working.charAt(idx) === "[") {
+            let closeBracket = -1;
+            let depthBracket = 0;
+            for (let j = idx; j < working.length; j += 1) {
+              if (working.charAt(j) === "[") depthBracket += 1;
+              else if (working.charAt(j) === "]") {
+                depthBracket -= 1;
+                if (depthBracket === 0) {
+                  closeBracket = j;
+                  break;
+                }
+              }
+            }
+            if (closeBracket !== -1 && working.charAt(closeBracket + 1) === "(") {
+              let depthParen = 0;
+              let closeParen = -1;
+              for (let k = closeBracket + 1; k < working.length; k += 1) {
+                const c = working.charAt(k);
+                if (c === "(") depthParen += 1;
+                else if (c === ")") {
+                  depthParen -= 1;
+                  if (depthParen === 0) {
+                    closeParen = k;
+                    break;
+                  }
+                }
+              }
+              if (closeParen !== -1) {
+                const rawLabel = working.slice(idx + 1, closeBracket);
+                const rawTarget = working.slice(closeBracket + 2, closeParen);
+                const labelHtml = renderInlineFormattingOnly(rawLabel, tokens);
+                const safe = sanitizeHref(rawTarget, activeDoc);
+                if (safe) {
+                  if (safe.kind === "external") {
+                    linked += pushToken(
+                      '<a href="' + escapeHtml(safe.href) + '" target="_blank" rel="noopener noreferrer">' + labelHtml + "</a>"
+                    );
+                  } else if (safe.kind === "doc") {
+                    linked += pushToken(
+                      '<a href="' +
+                        escapeHtml(safe.href) +
+                        '" data-md-doc="' +
+                        escapeHtml(safe.resolvedPath) +
+                        '" data-md-frag="' +
+                        escapeHtml(safe.fragment || "") +
+                        '">' +
+                        labelHtml +
+                        "</a>"
+                    );
+                  } else {
+                    linked += pushToken(
+                      '<a href="' +
+                        escapeHtml(safe.href) +
+                        '" data-md-frag="' +
+                        escapeHtml(safe.fragment || "") +
+                        '">' +
+                        labelHtml +
+                        "</a>"
+                    );
+                  }
+                } else {
+                  linked += pushToken(labelHtml);
+                }
+                idx = closeParen + 1;
+                continue;
+              }
+            }
+          }
+          linked += working.charAt(idx);
+          idx += 1;
+        }
+
+        let formatted = renderInlineFormattingOnly(linked, tokens);
+        // Replace placeholder tokens (handle nested tokens inside link labels)
+        let passes = 0;
+        while (formatted.indexOf("\u0000TOK") !== -1 && passes < 6) {
+          formatted = formatted.replace(/\u0000TOK(\d+)\u0000/g, function (_m, num) {
+            return tokens[Number(num)] || "";
+          });
+          passes += 1;
+        }
+        return formatted;
+      }
+
+      function renderInlineFormattingOnly(textSegment, _tokens) {
+        let out = escapeHtml(textSegment);
+        out = restoreAllowedInlineHtml(out);
+
+        // Strikethrough
+        out = out.replace(/~~([^\n]+?)~~/g, "<del>$1</del>");
+        // Bold + Italic
+        out = out.replace(/\*\*\*([^\n*]+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+        // Bold **...**
+        out = out.replace(/\*\*([^\n]+?)\*\*/g, "<strong>$1</strong>");
+        // Bold __...__ (word-boundary guarded)
+        out = out.replace(/(^|[^\w])__([^\n]+?)__(?=[^\w]|$)/g, "$1<strong>$2</strong>");
+        // Italic *...*
+        out = out.replace(/\*([^\n*]+?)\*/g, "<em>$1</em>");
+        // Italic _..._ (word-boundary guarded so snake_case is preserved)
+        out = out.replace(/(^|[^\w])_([^\n_]+?)_(?=[^\w]|$)/g, "$1<em>$2</em>");
+
+        return out;
+      }
+
+      function normalizeLang(rawLang) {
+        const l = String(rawLang || "").trim().toLowerCase();
+        if (l === "c++" || l === "cpp" || l === "cc" || l === "cxx" || l === "hpp" || l === "h") return "cpp";
+        if (l === "py" || l === "python") return "python";
+        if (l === "cmake") return "cmake";
+        if (l === "sh" || l === "bash" || l === "zsh" || l === "shell" || l === "powershell" || l === "ps1" || l === "pwsh") return "shell";
+        if (l === "json") return "json";
+        return l;
+      }
+
+      function highlightCode(rawCode, lang) {
+        const norm = normalizeLang(lang);
+        if (!norm || (norm !== "cpp" && norm !== "python" && norm !== "cmake" && norm !== "shell" && norm !== "json")) {
+          return escapeHtml(rawCode);
+        }
+
+        const CPP_KW = new Set([
+          "auto", "bool", "break", "case", "catch", "char", "class", "const", "constexpr",
+          "continue", "default", "delete", "do", "double", "else", "enum", "explicit", "extern",
+          "false", "float", "for", "friend", "if", "inline", "int", "long", "namespace", "new",
+          "noexcept", "nullptr", "operator", "override", "private", "protected", "public",
+          "return", "short", "signed", "sizeof", "static", "static_cast", "struct", "switch",
+          "template", "this", "throw", "true", "try", "typedef", "typename", "uint64_t",
+          "uint32_t", "size_t", "unsigned", "using", "virtual", "void", "while"
+        ]);
+        const CPP_TY = new Set([
+          "Vector2", "Color", "Rect2", "String", "Node", "Node2D", "SceneTree", "Engine",
+          "Input", "RenderingServer", "Image", "ImageTexture", "Texture2D", "AtlasTexture",
+          "AudioStream", "AudioStreamOggVorbis", "AudioStreamPlayer", "Font", "Ref", "Object",
+          "ObjectDB", "UtilityFunctions", "Math", "Bullet", "Ammo", "Enemy", "Character",
+          "SFX", "TIMER", "CONTROLS", "Action", "CallOfGodyArena", "std", "vector", "unordered_map", "bitset"
+        ]);
+        const PY_KW = new Set([
+          "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
+          "elif", "else", "except", "False", "finally", "for", "from", "global", "if", "import",
+          "in", "is", "lambda", "None", "nonlocal", "not", "or", "pass", "raise", "return",
+          "True", "try", "while", "with", "yield"
+        ]);
+        const SH_KW = new Set([
+          "python", "cmake", "git", "cd", "ls", "dir", "echo", "set", "export", "if", "then", "fi", "for", "do", "done"
+        ]);
+
+        let tokenRegex;
+        if (norm === "cpp") {
+          tokenRegex = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|^\s*#\s*[a-zA-Z_]+[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?f?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+        } else if (norm === "python") {
+          tokenRegex = /(#[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/gm;
+        } else if (norm === "json") {
+          tokenRegex = /("(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)/gm;
+        } else {
+          tokenRegex = /(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_-]*\b)/gm;
+        }
+
+        let out = "";
+        let lastIndex = 0;
+        let m;
+        while ((m = tokenRegex.exec(rawCode)) !== null) {
+          if (m.index > lastIndex) {
+            out += escapeHtml(rawCode.slice(lastIndex, m.index));
+          }
+          const tok = m[0];
+          const esc = escapeHtml(tok);
+
+          if (norm === "cpp") {
+            if (tok.indexOf("//") === 0 || tok.indexOf("/*") === 0) {
+              out += '<span class="cm">' + esc + "</span>";
+            } else if (/^\s*#/.test(tok)) {
+              out += '<span class="mac">' + esc + "</span>";
+            } else if (tok.charAt(0) === '"' || tok.charAt(0) === "'") {
+              out += '<span class="str">' + esc + "</span>";
+            } else if (/^\d/.test(tok)) {
+              out += '<span class="num">' + esc + "</span>";
+            } else if (CPP_KW.has(tok)) {
+              out += '<span class="kw">' + esc + "</span>";
+            } else if (CPP_TY.has(tok)) {
+              out += '<span class="ty">' + esc + "</span>";
+            } else {
+              out += esc;
+            }
+          } else if (norm === "python") {
+            if (tok.charAt(0) === "#") {
+              out += '<span class="cm">' + esc + "</span>";
+            } else if (tok.charAt(0) === '"' || tok.charAt(0) === "'") {
+              out += '<span class="str">' + esc + "</span>";
+            } else if (/^\d/.test(tok)) {
+              out += '<span class="num">' + esc + "</span>";
+            } else if (PY_KW.has(tok)) {
+              out += '<span class="kw">' + esc + "</span>";
+            } else {
+              out += esc;
+            }
+          } else if (norm === "json") {
+            if (tok.charAt(0) === '"') {
+              // Check if followed by colon (property key)
+              const after = rawCode.slice(m.index + tok.length);
+              if (/^\s*:/.test(after)) {
+                out += '<span class="ty">' + esc + "</span>";
+              } else {
+                out += '<span class="str">' + esc + "</span>";
+              }
+            } else if (tok === "true" || tok === "false" || tok === "null") {
+              out += '<span class="kw">' + esc + "</span>";
+            } else {
+              out += '<span class="num">' + esc + "</span>";
+            }
+          } else {
+            if (tok.charAt(0) === "#") {
+              out += '<span class="cm">' + esc + "</span>";
+            } else if (tok.charAt(0) === '"' || tok.charAt(0) === "'") {
+              out += '<span class="str">' + esc + "</span>";
+            } else if (/^\d/.test(tok)) {
+              out += '<span class="num">' + esc + "</span>";
+            } else if (SH_KW.has(tok)) {
+              out += '<span class="kw">' + esc + "</span>";
+            } else {
+              out += esc;
+            }
+          }
+
+          lastIndex = m.index + tok.length;
+        }
+        if (lastIndex < rawCode.length) {
+          out += escapeHtml(rawCode.slice(lastIndex));
+        }
+        return out;
+      }
+
+      function splitTableRow(line) {
+        let trimmed = line.trim();
+        if (trimmed.charAt(0) === "|") trimmed = trimmed.slice(1);
+        if (trimmed.length > 0 && trimmed.charAt(trimmed.length - 1) === "|") {
+          // Only strip trailing pipe if not escaped
+          if (trimmed.length === 1 || trimmed.charAt(trimmed.length - 2) !== "\\") {
+            trimmed = trimmed.slice(0, -1);
+          }
+        }
+        const cells = [];
+        let cur = "";
+        let inBackticks = 0;
+        for (let i = 0; i < trimmed.length; i += 1) {
+          const ch = trimmed.charAt(i);
+          if (ch === "\\" && i + 1 < trimmed.length && trimmed.charAt(i + 1) === "|") {
+            cur += "|";
+            i += 1;
+            continue;
+          }
+          if (ch === "`") {
+            let run = 1;
+            while (i + run < trimmed.length && trimmed.charAt(i + run) === "`") {
+              run += 1;
+            }
+            if (inBackticks === 0) inBackticks = run;
+            else if (inBackticks === run) inBackticks = 0;
+            cur += "`".repeat(run);
+            i += run - 1;
+            continue;
+          }
+          if (ch === "|" && inBackticks === 0) {
+            cells.push(cur.trim());
+            cur = "";
+            continue;
+          }
+          cur += ch;
+        }
+        cells.push(cur.trim());
+        return cells;
+      }
+
+      function isTableDelimiterLine(line) {
+        const trimmed = line.trim();
+        if (trimmed.indexOf("|") === -1 && trimmed.indexOf("-") === -1) return false;
+        return /^\|?[ \t]*:?-{1,}:?[ \t]*(?:\|[ \t]*:?-{1,}:?[ \t]*)*\|?[ \t]*$/.test(trimmed) && trimmed.indexOf("|") !== -1;
+      }
+
+      function parseTableAlignments(delimLine) {
+        const cells = splitTableRow(delimLine);
+        return cells.map(function (c) {
+          const s = c.trim();
+          const left = s.charAt(0) === ":";
+          const right = s.charAt(s.length - 1) === ":";
+          if (left && right) return "center";
+          if (right) return "right";
+          return "left";
+        });
+      }
+
+      function isHrLine(line) {
+        return /^[ ]{0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(line);
+      }
+
+      function matchHeading(line) {
+        return line.match(/^[ ]{0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*#*[ \t]*$/);
+      }
+
+      function matchFence(line) {
+        return line.match(/^[ ]{0,3}(`{3,}|~{3,})(.*)$/);
+      }
+
+      function matchListStart(line) {
+        const m = line.match(/^([ ]*)([-*+]|\d+[.)])[ \t]+(.*)$/);
+        if (m) {
+          return {
+            indent: m[1].length,
+            marker: m[2],
+            ordered: /^\d/.test(m[2]),
+            start: /^\d/.test(m[2]) ? parseInt(m[2], 10) : 1,
+            contentIndent: m[1].length + m[2].length + 1,
+            firstText: m[3]
+          };
+        }
+        const emptyItem = line.match(/^([ ]*)([-*+]|\d+[.)])[ \t]*$/);
+        if (emptyItem) {
+          return {
+            indent: emptyItem[1].length,
+            marker: emptyItem[2],
+            ordered: /^\d/.test(emptyItem[2]),
+            start: /^\d/.test(emptyItem[2]) ? parseInt(emptyItem[2], 10) : 1,
+            contentIndent: emptyItem[1].length + emptyItem[2].length + 1,
+            firstText: ""
+          };
+        }
+        return null;
+      }
+
+      function isBlockInterrupt(line, nextLine) {
+        if (line.trim() === "") return true;
+        if (matchFence(line)) return true;
+        if (matchHeading(line)) return true;
+        if (isHrLine(line)) return true;
+        if (/^[ ]{0,3}>/.test(line)) return true;
+        if (matchListStart(line)) return true;
+        if (nextLine !== undefined && line.indexOf("|") !== -1 && isTableDelimiterLine(nextLine)) return true;
+        return false;
+      }
+
+      function parseBlocks(lines, ctx) {
+        let html = "";
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+          if (line.trim() === "") {
+            i += 1;
+            continue;
+          }
+
+          // 1. Fenced code block
+          const fenceMatch = matchFence(line);
+          if (fenceMatch) {
+            const fenceStr = fenceMatch[1];
+            const fenceChar = fenceStr.charAt(0);
+            const fenceLen = fenceStr.length;
+            const info = fenceMatch[2].trim().split(/\s+/)[0] || "";
+            const codeLines = [];
+            i += 1;
+            while (i < lines.length) {
+              const closeCheck = lines[i].match(/^[ ]{0,3}(`{3,}|~{3,})[ \t]*$/);
+              if (closeCheck && closeCheck[1].charAt(0) === fenceChar && closeCheck[1].length >= fenceLen) {
+                i += 1;
+                break;
+              }
+              codeLines.push(lines[i]);
+              i += 1;
+            }
+            const rawCode = codeLines.join("\n");
+            const copyId = "cp-" + ctx.copyIndex;
+            ctx.copyIndex += 1;
+            state.copyPayloads.set(copyId, rawCode);
+            const langLabel = info ? info.toUpperCase() : "CODE";
+            const normLang = normalizeLang(info);
+            html +=
+              '<div class="file-block md-code-block">' +
+              '<div class="file-header"><span>' +
+              escapeHtml(langLabel) +
+              '</span><button type="button" class="copy-btn" data-copy-id="' +
+              escapeHtml(copyId) +
+              '">Copy</button></div>' +
+              '<pre><code class="' +
+              escapeHtml(normLang ? "lang-" + normLang : "lang-text") +
+              '">' +
+              highlightCode(rawCode, info) +
+              "</code></pre></div>";
+            continue;
+          }
+
+          // 2. ATX Heading
+          const headMatch = matchHeading(line);
+          if (headMatch) {
+            const level = headMatch[1].length;
+            const rawTitle = (headMatch[2] || "").trim();
+            const baseSlug = githubSlugify(rawTitle);
+            const count = ctx.slugCounts.get(baseSlug) || 0;
+            ctx.slugCounts.set(baseSlug, count + 1);
+            const uniqueSlug = count === 0 ? baseSlug : baseSlug + "-" + (count + 1);
+            const elemId = ctx.doc.id + "--" + uniqueSlug;
+
+            if (level === 2 || level === 3) {
+              ctx.headings.push({
+                level: level,
+                text: stripInlineMarkdown(rawTitle),
+                slug: uniqueSlug,
+                id: elemId
+              });
+            }
+
+            html +=
+              "<h" +
+              level +
+              ' id="' +
+              escapeHtml(elemId) +
+              '">' +
+              renderInline(rawTitle, ctx.doc) +
+              '<a class="heading-anchor" href="#' +
+              escapeHtml(elemId) +
+              '" data-md-frag="' +
+              escapeHtml(uniqueSlug) +
+              '" aria-label="Section link">#</a></h' +
+              level +
+              ">";
+            i += 1;
+            continue;
+          }
+
+          // 3. GFM Pipe Table
+          if (i + 1 < lines.length && line.indexOf("|") !== -1 && isTableDelimiterLine(lines[i + 1])) {
+            const headerCells = splitTableRow(line);
+            const alignments = parseTableAlignments(lines[i + 1]);
+            const colCount = Math.max(headerCells.length, alignments.length);
+            i += 2;
+            const bodyRows = [];
+            while (i < lines.length) {
+              const rowLine = lines[i];
+              if (rowLine.trim() === "" || rowLine.indexOf("|") === -1) break;
+              if (matchFence(rowLine) || matchHeading(rowLine) || isHrLine(rowLine)) break;
+              bodyRows.push(splitTableRow(rowLine));
+              i += 1;
+            }
+
+            let tableHtml = '<div class="md-table-wrap"><table><thead><tr>';
+            for (let c = 0; c < colCount; c += 1) {
+              const align = alignments[c] || "left";
+              const cellText = headerCells[c] || "";
+              tableHtml +=
+                '<th style="text-align:' +
+                align +
+                '">' +
+                renderInline(cellText, ctx.doc) +
+                "</th>";
+            }
+            tableHtml += "</tr></thead>";
+            if (bodyRows.length > 0) {
+              tableHtml += "<tbody>";
+              for (let r = 0; r < bodyRows.length; r += 1) {
+                tableHtml += "<tr>";
+                for (let c = 0; c < colCount; c += 1) {
+                  const align = alignments[c] || "left";
+                  const cellText = bodyRows[r][c] || "";
+                  tableHtml +=
+                    '<td style="text-align:' +
+                    align +
+                    '">' +
+                    renderInline(cellText, ctx.doc) +
+                    "</td>";
+                }
+                tableHtml += "</tr>";
+              }
+              tableHtml += "</tbody>";
+            }
+            tableHtml += "</table></div>";
+            html += tableHtml;
+            continue;
+          }
+
+          // 4. Horizontal Rule
+          if (isHrLine(line)) {
+            html += "<hr />";
+            i += 1;
+            continue;
+          }
+
+          // 5. Blockquote
+          if (/^[ ]{0,3}>/.test(line)) {
+            const quoteLines = [];
+            while (i < lines.length) {
+              const qm = lines[i].match(/^[ ]{0,3}> ?(.*)$/);
+              if (qm) {
+                quoteLines.push(qm[1]);
+                i += 1;
+              } else if (lines[i].trim() !== "" && !isBlockInterrupt(lines[i], lines[i + 1]) && quoteLines.length > 0 && quoteLines[quoteLines.length - 1].trim() !== "") {
+                quoteLines.push(lines[i]);
+                i += 1;
+              } else {
+                break;
+              }
+            }
+            html += "<blockquote>" + parseBlocks(quoteLines, ctx) + "</blockquote>";
+            continue;
+          }
+
+          // 6. Lists (ordered & unordered, supporting nested lists and fenced code blocks inside items)
+          const listStart = matchListStart(line);
+          if (listStart) {
+            const isOrdered = listStart.ordered;
+            const listIndent = listStart.indent;
+            const startAttr = isOrdered && listStart.start !== 1 ? ' start="' + listStart.start + '"' : "";
+            const tag = isOrdered ? "ol" : "ul";
+            let listHtml = "<" + tag + startAttr + ">";
+            let loose = false;
+
+            while (i < lines.length) {
+              const itemStart = matchListStart(lines[i]);
+              if (!itemStart || itemStart.ordered !== isOrdered || itemStart.indent !== listIndent) {
+                break;
+              }
+              const contentIndent = Math.max(itemStart.contentIndent, listIndent + 2);
+              const itemLines = [itemStart.firstText];
+              i += 1;
+
+              let itemInFence = false;
+              let itemFenceChar = "";
+              let itemFenceLen = 0;
+              const firstFence = matchFence(itemStart.firstText);
+              if (firstFence) {
+                itemInFence = true;
+                itemFenceChar = firstFence[1].charAt(0);
+                itemFenceLen = firstFence[1].length;
+              }
+
+              while (i < lines.length) {
+                const cur = lines[i];
+                if (cur.trim() === "") {
+                  // Look ahead to see if next non-blank line belongs to this list item
+                  let look = i + 1;
+                  while (look < lines.length && lines[look].trim() === "") {
+                    look += 1;
+                  }
+                  if (look < lines.length) {
+                    const nextNonBlank = lines[look];
+                    const nextIndent = nextNonBlank.match(/^([ ]*)/)[1].length;
+                    const nextItem = matchListStart(nextNonBlank);
+                    if (itemInFence || (nextIndent >= contentIndent && (!nextItem || nextItem.indent > listIndent))) {
+                      loose = true;
+                      while (i < look) {
+                        itemLines.push("");
+                        i += 1;
+                      }
+                      continue;
+                    }
+                    if (nextItem && nextItem.ordered === isOrdered && nextItem.indent === listIndent) {
+                      loose = true;
+                    }
+                  }
+                  break;
+                }
+
+                const curIndent = cur.match(/^([ ]*)/)[1].length;
+                if (itemInFence) {
+                  const stripped = cur.slice(Math.min(curIndent, contentIndent));
+                  itemLines.push(stripped);
+                  const closeCheck = stripped.match(/^[ ]{0,3}(`{3,}|~{3,})[ \t]*$/);
+                  if (closeCheck && closeCheck[1].charAt(0) === itemFenceChar && closeCheck[1].length >= itemFenceLen) {
+                    itemInFence = false;
+                  }
+                  i += 1;
+                  continue;
+                }
+
+                const siblingOrOuter = matchListStart(cur);
+                if (siblingOrOuter && siblingOrOuter.indent <= listIndent) {
+                  break;
+                }
+
+                if (curIndent >= contentIndent || (siblingOrOuter && siblingOrOuter.indent > listIndent)) {
+                  const deindented = cur.slice(Math.min(curIndent, contentIndent));
+                  const fCheck = matchFence(deindented);
+                  if (fCheck) {
+                    itemInFence = true;
+                    itemFenceChar = fCheck[1].charAt(0);
+                    itemFenceLen = fCheck[1].length;
+                  }
+                  itemLines.push(deindented);
+                  i += 1;
+                  continue;
+                }
+
+                if (!isBlockInterrupt(cur, lines[i + 1])) {
+                  itemLines.push(cur.replace(/^[ ]+/, ""));
+                  i += 1;
+                  continue;
+                }
+                break;
+              }
+
+              // Render itemLines: if single simple line and not loose, avoid wrapping single paragraph in <p>
+              const renderedItem = parseBlocks(itemLines, ctx);
+              if (!loose && /^<p>([\s\S]*)<\/p>$/.test(renderedItem) && renderedItem.indexOf("</p><p>") === -1) {
+                listHtml += "<li>" + renderedItem.slice(3, -4) + "</li>";
+              } else {
+                listHtml += "<li>" + renderedItem + "</li>";
+              }
+            }
+
+            listHtml += "</" + tag + ">";
+            html += listHtml;
+            continue;
+          }
+
+          // 7. Paragraph
+          const paraLines = [];
+          while (i < lines.length) {
+            const pLine = lines[i];
+            if (pLine.trim() === "") break;
+            if (paraLines.length > 0 && isBlockInterrupt(pLine, lines[i + 1])) break;
+            paraLines.push(pLine);
+            i += 1;
+          }
+          let paraHtml = "";
+          for (let p = 0; p < paraLines.length; p += 1) {
+            let segment = paraLines[p];
+            const hardBreak = / {2,}$/.test(segment) || /\\$/.test(segment);
+            if (/\\$/.test(segment)) {
+              segment = segment.slice(0, -1);
+            } else {
+              segment = segment.replace(/ +$/, "");
+            }
+            paraHtml += renderInline(segment.trimStart(), ctx.doc);
+            if (p + 1 < paraLines.length) {
+              paraHtml += hardBreak ? "<br />" : " ";
+            }
+          }
+          html += "<p>" + paraHtml + "</p>";
+        }
+
+        return html;
+      }
+
+      function renderMarkdownDocument(doc) {
+        state.copyPayloads.clear();
+        const ctx = {
+          doc: doc,
+          slugCounts: new Map(),
+          headings: [],
+          copyIndex: 0
+        };
+        const lines = normalizeMarkdownText(doc.content || "").split("\n");
+        const bodyHtml = parseBlocks(lines, ctx);
+
+        let tocHtml = "";
+        if (ctx.headings.length > 0) {
+          tocHtml +=
+            '<nav class="doc-toc" aria-label="Table of contents">' +
+            '<div class="doc-toc-header"><span class="doc-toc-title">Table of Contents</span></div>' +
+            '<ul class="doc-toc-list">';
+          for (let i = 0; i < ctx.headings.length; i += 1) {
+            const h = ctx.headings[i];
+            tocHtml +=
+              '<li class="' +
+              (h.level === 3 ? "toc-h3" : "toc-h2") +
+              '"><a href="#' +
+              escapeHtml(h.id) +
+              '" data-md-frag="' +
+              escapeHtml(h.slug) +
+              '">' +
+              escapeHtml(h.text) +
+              "</a></li>";
+          }
+          tocHtml += "</ul></nav>";
+        }
+
+        return tocHtml + '<article class="doc-prose">' + bodyHtml + "</article>";
+      }
+
+      function renderSidebar() {
+        const query = state.searchQuery.trim().toLowerCase();
+        const filtered = state.docs.filter(function (doc) {
+          if (!query) return true;
+          return (
+            doc.title.toLowerCase().indexOf(query) !== -1 ||
+            doc.path.toLowerCase().indexOf(query) !== -1 ||
+            (doc.content || "").toLowerCase().indexOf(query) !== -1
+          );
+        });
+
+        els.countBadge.textContent =
+          state.docs.length === 1 ? "1 Doc" : state.docs.length + " Docs";
+
+        if (filtered.length === 0) {
+          els.sidebarGroups.innerHTML =
+            '<div class="sidebar-empty">No documents match "' + escapeHtml(state.searchQuery) + '".</div>';
+          return;
+        }
+
+        const groupOrder = [];
+        const groups = new Map();
+        for (let i = 0; i < filtered.length; i += 1) {
+          const doc = filtered[i];
+          const grp = doc.group || groupForPath(doc.path);
+          if (!groups.has(grp)) {
+            groups.set(grp, []);
+            groupOrder.push(grp);
+          }
+          groups.get(grp).push(doc);
+        }
+
+        let html = "";
+        for (let g = 0; g < groupOrder.length; g += 1) {
+          const gName = groupOrder[g];
+          const items = groups.get(gName);
+          html += '<div class="sidebar-group"><div class="sidebar-group-title">' + escapeHtml(gName) + '</div><div class="doc-list">';
+          for (let j = 0; j < items.length; j += 1) {
+            const doc = items[j];
+            const isActive = doc.id === state.activeDocId;
+            html +=
+              '<button type="button" role="option" class="doc-nav-item' +
+              (isActive ? " active" : "") +
+              '" aria-selected="' +
+              (isActive ? "true" : "false") +
+              '" data-doc-id="' +
+              escapeHtml(doc.id) +
+              '" data-doc-path="' +
+              escapeHtml(doc.path) +
+              '">' +
+              '<span class="doc-nav-title">' +
+              escapeHtml(doc.title) +
+              "</span>" +
+              '<span class="doc-nav-meta">' +
+              escapeHtml(doc.path) +
+              "</span>" +
+              "</button>";
+          }
+          html += "</div></div>";
+        }
+        els.sidebarGroups.innerHTML = html;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        return (bytes / 1024).toFixed(1) + " KB";
+      }
+
+      function selectDocument(docId, fragment, updateHash) {
+        const doc = state.docs.find(function (d) {
+          return d.id === docId;
+        });
+        if (!doc) return;
+
+        const switchedDoc = state.activeDocId !== doc.id;
+        state.activeDocId = doc.id;
+
+        if (switchedDoc || els.metaBar.hidden) {
+          const lineCount = normalizeMarkdownText(doc.content || "").split("\n").length;
+          els.metaBar.hidden = false;
+          els.metaPath.textContent = doc.path;
+          els.metaGroup.textContent = doc.group || groupForPath(doc.path);
+          els.metaSize.textContent = lineCount + " lines · " + formatBytes(doc.bytes || 0);
+          els.docContent.innerHTML = renderMarkdownDocument(doc);
+          renderSidebar();
+        }
+
+        const targetHash = "#" + doc.id + (fragment ? "--" + fragment : "");
+        if (updateHash && window.location.hash !== targetHash) {
+          try {
+            history.pushState(null, "", targetHash);
+          } catch (_e) {
+            window.location.hash = targetHash;
+          }
+        }
+
+        if (fragment) {
+          scrollToFragment(doc.id, fragment);
+        } else if (switchedDoc) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+      }
+
+      function scrollToFragment(docId, fragment) {
+        const exactId = docId + "--" + fragment;
+        let targetEl = document.getElementById(exactId);
+        if (!targetEl) {
+          // Case-insensitive heading fallback inside active document
+          const lowerExact = exactId.toLowerCase();
+          const allIds = els.docContent.querySelectorAll("[id]");
+          for (let i = 0; i < allIds.length; i += 1) {
+            if (allIds[i].id.toLowerCase() === lowerExact) {
+              targetEl = allIds[i];
+              break;
+            }
+          }
+        }
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function parseHashAndNavigate() {
+        const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+        if (!rawHash) {
+          if (state.docs.length > 0 && !state.activeDocId) {
+            selectDocument(state.docs[0].id, "", false);
+          }
+          return;
+        }
+        const splitIdx = rawHash.indexOf("--");
+        const docId = splitIdx === -1 ? rawHash : rawHash.slice(0, splitIdx);
+        const fragment = splitIdx === -1 ? "" : rawHash.slice(splitIdx + 2);
+        const found = state.docs.find(function (d) {
+          return d.id === docId;
+        });
+        if (found) {
+          selectDocument(found.id, fragment, false);
+        } else if (state.docs.length > 0) {
+          selectDocument(state.docs[0].id, "", false);
+        }
+      }
+
+      function updateSourceBadge() {
+        if (state.sourceMode === "folder") {
+          els.sourceBadge.textContent = "Live Folder Scan";
+          els.sourceBadge.className = "badge purple";
+        } else {
+          els.sourceBadge.textContent = "Synced Bundle";
+          els.sourceBadge.className = "badge green";
+        }
+      }
+
+      function loadEmbeddedManifest() {
+        const scriptEl = document.getElementById("embedded-docs-manifest");
+        if (!scriptEl) {
+          showBanner("warn", "Embedded manifest block is missing. Use Scan Repo Folder or run scripts/sync_docs.py.");
+          els.docContent.innerHTML = '<div class="empty-viewer">No embedded documentation manifest found.</div>';
+          return;
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(scriptEl.textContent || "{}");
+        } catch (err) {
+          showBanner("warn", "Failed to parse embedded manifest JSON: " + err.message);
+          els.docContent.innerHTML = '<div class="empty-viewer">Embedded documentation manifest is invalid JSON.</div>';
+          return;
+        }
+        const docs = Array.isArray(parsed) ? parsed : Array.isArray(parsed.docs) ? parsed.docs : [];
+        state.docs = docs.slice().sort(function (a, b) {
+          return compareDocPaths(a.path || "", b.path || "");
+        });
+        state.sourceMode = "bundle";
+        updateSourceBadge();
+        renderSidebar();
+
+        if (state.docs.length === 0) {
+          els.metaBar.hidden = true;
+          els.docContent.innerHTML =
+            '<div class="empty-viewer">No documents embedded yet. Run <code>python -B scripts/sync_docs.py</code> or click <strong>Scan Repo Folder</strong>.</div>';
+          return;
+        }
+        parseHashAndNavigate();
+      }
+
+      async function handleFolderSelection(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) {
+          showBanner("info", "Folder scan cancelled. Preserved currently loaded documentation.");
+          return;
+        }
+
+        // Check for root .gitmodules after stripping top-level directory segment
+        let submodulePaths = new Set();
+        for (let i = 0; i < files.length; i += 1) {
+          const relPath = stripTopLevelSegment(files[i].webkitRelativePath, files[i].name);
+          if (relPath === ".gitmodules") {
+            const gmText = await files[i].text();
+            submodulePaths = parseGitmodules(gmText);
+            break;
+          }
+        }
+
+        const candidateFiles = [];
+        for (let i = 0; i < files.length; i += 1) {
+          const file = files[i];
+          const relPath = stripTopLevelSegment(file.webkitRelativePath, file.name);
+          if (!relPath.toLowerCase().endsWith(".md")) {
+            continue;
+          }
+          if (isExcludedRepoPath(relPath, submodulePaths)) {
+            continue;
+          }
+          candidateFiles.push({ file: file, relPath: relPath });
+        }
+
+        if (candidateFiles.length === 0) {
+          showBanner(
+            "warn",
+            "No project Markdown (.md) files found outside excluded folders (.git, build, build-*, submodules). Preserved current view."
+          );
+          return;
+        }
+
+        candidateFiles.sort(function (a, b) {
+          return compareDocPaths(a.relPath, b.relPath);
+        });
+
+        const encoder = new TextEncoder();
+        const usedIds = new Set();
+        const scannedDocs = [];
+
+        for (let i = 0; i < candidateFiles.length; i += 1) {
+          const item = candidateFiles[i];
+          const rawText = await item.file.text();
+          const content = normalizeMarkdownText(rawText);
+          const byteLen = encoder.encode(content).length;
+
+          const baseId = slugifyDocId(item.relPath);
+          let docId = baseId;
+          let suffix = 2;
+          while (usedIds.has(docId)) {
+            docId = baseId + "-" + suffix;
+            suffix += 1;
+          }
+          usedIds.add(docId);
+
+          const fallbackName = item.relPath.split("/").pop() || item.relPath;
+          scannedDocs.push({
+            id: docId,
+            path: item.relPath,
+            title: extractTitle(content, fallbackName),
+            group: groupForPath(item.relPath),
+            bytes: byteLen,
+            content: content
+          });
+        }
+
+        const previousActivePath = (
+          state.docs.find(function (d) {
+            return d.id === state.activeDocId;
+          }) || {}
+        ).path;
+
+        state.docs = scannedDocs;
+        state.sourceMode = "folder";
+        state.activeDocId = null;
+        updateSourceBadge();
+        renderSidebar();
+
+        const nextActive =
+          (previousActivePath && findDocByPath(previousActivePath)) || state.docs[0];
+        if (nextActive) {
+          selectDocument(nextActive.id, "", true);
+        }
+        showBanner("ok", "Live folder scan loaded " + scannedDocs.length + " Markdown file(s).");
+      }
+
+      function copyTextWithFallback(text, buttonEl) {
+        function markCopied() {
+          const orig = buttonEl.textContent;
+          buttonEl.textContent = "Copied";
+          window.setTimeout(function () {
+            buttonEl.textContent = orig;
+          }, 1400);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+            fallbackCopy(text, markCopied);
+          });
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          onDone();
+        } catch (_e) {
+          // Ignore clipboard denial on restricted origins
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function bindEvents() {
+        els.statusClose.addEventListener("click", hideBanner);
+
+        els.scanBtn.addEventListener("click", function () {
+          els.folderInput.value = "";
+          els.folderInput.click();
+        });
+
+        els.folderInput.addEventListener("change", function (evt) {
+          handleFolderSelection(evt.target.files).catch(function (err) {
+            showBanner("warn", "Failed to read selected folder: " + err.message);
+          });
+        });
+
+        els.searchInput.addEventListener("input", function (evt) {
+          state.searchQuery = evt.target.value || "";
+          renderSidebar();
+        });
+
+        els.sidebarGroups.addEventListener("click", function (evt) {
+          const btn = evt.target.closest(".doc-nav-item");
+          if (!btn) return;
+          const docId = btn.getAttribute("data-doc-id");
+          if (docId) {
+            selectDocument(docId, "", true);
+          }
+        });
+
+        els.sidebarGroups.addEventListener("keydown", function (evt) {
+          const items = Array.from(els.sidebarGroups.querySelectorAll(".doc-nav-item"));
+          if (items.length === 0) return;
+          const currentIdx = items.indexOf(document.activeElement);
+          if (evt.key === "ArrowDown") {
+            evt.preventDefault();
+            const next = items[(currentIdx + 1) % items.length];
+            next.focus();
+          } else if (evt.key === "ArrowUp") {
+            evt.preventDefault();
+            const prev = items[(currentIdx - 1 + items.length) % items.length];
+            prev.focus();
+          } else if (evt.key === "Home") {
+            evt.preventDefault();
+            items[0].focus();
+          } else if (evt.key === "End") {
+            evt.preventDefault();
+            items[items.length - 1].focus();
+          }
+        });
+
+        els.docContent.addEventListener("click", function (evt) {
+          const copyBtn = evt.target.closest(".copy-btn");
+          if (copyBtn) {
+            const copyId = copyBtn.getAttribute("data-copy-id");
+            const payload = state.copyPayloads.get(copyId);
+            if (typeof payload === "string") {
+              copyTextWithFallback(payload, copyBtn);
+            }
+            return;
+          }
+
+          const link = evt.target.closest("a");
+          if (!link) return;
+
+          const mdDocPath = link.getAttribute("data-md-doc");
+          const mdFrag = link.getAttribute("data-md-frag") || "";
+
+          if (mdDocPath !== null) {
+            evt.preventDefault();
+            const targetDoc = findDocByPath(mdDocPath);
+            if (targetDoc) {
+              selectDocument(targetDoc.id, mdFrag, true);
+            } else {
+              showBanner("warn", "Linked document not found in current scan: " + mdDocPath);
+            }
+            return;
+          }
+
+          if (link.hasAttribute("data-md-frag")) {
+            evt.preventDefault();
+            if (state.activeDocId) {
+              selectDocument(state.activeDocId, mdFrag, true);
+            }
+          }
+        });
+
+        window.addEventListener("hashchange", parseHashAndNavigate);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        bindEvents();
+        loadEmbeddedManifest();
+      });
+    })();
+  </script>
+</body>
+
+</html>
