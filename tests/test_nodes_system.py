@@ -904,12 +904,12 @@ class TestFollowup1LayoutAndRotatePtVisibility(unittest.TestCase):
                 )
         return node_rects
 
-    def test_arch_map_rotate_pt_and_all_118_nodes_non_overlapping_and_contained(
+    def test_arch_map_rotate_pt_and_all_nodes_non_overlapping_and_contained(
         self,
     ) -> None:
         nodes = self.arch_data["nodes"]
         stages = self.arch_data["stages"]
-        self.assertEqual(len(nodes), 118)
+        self.assertEqual(len(nodes), 124)
         self.assertEqual(len(stages), 6)
 
         nodes_by_id = {n["id"]: n for n in nodes}
@@ -923,7 +923,7 @@ class TestFollowup1LayoutAndRotatePtVisibility(unittest.TestCase):
             msg="utils::rotate_pt should sit above utils::chase",
         )
 
-        # Headless _default_measure_text check across all 118 nodes and 6 stages
+        # Headless _default_measure_text check across all 124 nodes and 6 stages
         rects_headless = self._assert_layout_clean(self.arch_data, font_size=14.0)
         self.assertFalse(
             self._rects_overlap(
@@ -3945,6 +3945,270 @@ class TestInterfaceContractAndModularityGates(unittest.TestCase):
             (ROOT_DIR / "nodes_system" / "__pycache__").exists(),
             msg="nodes_system/__pycache__ must not exist",
         )
+
+
+class TestStdMapContainerAndGodotSafety(unittest.TestCase):
+    """Verify `std::map<String, SFX>` container parsing, call resolution, and Godot safety."""
+
+    def test_std_map_string_sfx_parsing_formatting_and_safety(self) -> None:
+        from nodes_system import cpp_lexer, cpp_scanner
+
+        parsed = cpp_lexer.parse_container_from_type(
+            "SFXS", "std::map<String, SFX>", "member"
+        )
+        self.assertEqual(
+            parsed,
+            {
+                "name": "SFXS",
+                "container_type": "std::map",
+                "element_or_kv_types": ["String", "SFX"],
+                "capacity": None,
+                "scope": "member",
+            },
+        )
+
+        local_conts = cpp_lexer._extract_local_containers_from_body(
+            "std::map<String, SFX> temp_sfx;"
+        )
+        self.assertEqual(len(local_conts), 1)
+        self.assertEqual(local_conts[0]["container_type"], "std::map")
+        self.assertEqual(local_conts[0]["element_or_kv_types"], ["String", "SFX"])
+
+        self.assertEqual(
+            node_lookup._format_container_entry(parsed), "std::map<String, SFX>"
+        )
+
+        arch_data = constants.load_arch_map(constants.DEFAULT_MAP_PATH)
+        color_codes = arch_data["ui_state"]["color_codes"]
+        expected_container_color = constants.hex_to_color(
+            color_codes["types"]["container"]
+        )
+        actual_color = constants.type_to_color("std::map<String, SFX>", color_codes)
+        self.assertEqual(
+            (actual_color.r, actual_color.g, actual_color.b, actual_color.a),
+            (
+                expected_container_color.r,
+                expected_container_color.g,
+                expected_container_color.b,
+                expected_container_color.a,
+            ),
+        )
+
+        ok_sfx, err_sfx = godot_safety.check_stl_container_godot_safety(
+            "std::map<String, SFX>", arch_data
+        )
+        self.assertTrue(ok_sfx, msg=err_sfx)
+
+        ok_ptr, err_ptr = godot_safety.check_stl_container_godot_safety(
+            "std::map<String, Node *>", arch_data
+        )
+        self.assertFalse(ok_ptr)
+        self.assertIn("Unsafe Godot type", err_ptr)
+
+        ok_asp, err_asp = godot_safety.check_stl_container_godot_safety(
+            "std::map<String, AudioStreamPlayer>", arch_data
+        )
+        self.assertFalse(ok_asp)
+        self.assertIn("Unsafe Godot type", err_asp)
+
+        # Verify subscript call resolution via element_type_of for std::map<String, SFX>
+        mock_nodes = {
+            "assets::SFX": {
+                "id": "assets::SFX",
+                "file_pair": "assets",
+                "kind": "struct",
+                "name": "SFX",
+                "members": [],
+            },
+            "assets::SFX::play_bgm": {
+                "id": "assets::SFX::play_bgm",
+                "file_pair": "assets",
+                "kind": "method",
+                "name": "play_bgm",
+                "parent": "assets::SFX",
+                "parameters": [],
+            },
+            "arena::CallOfGodyArena": {
+                "id": "arena::CallOfGodyArena",
+                "file_pair": "arena",
+                "kind": "class",
+                "name": "CallOfGodyArena",
+                "members": [
+                    {"name": "BGMs", "type": "std::map<String, SFX>"}
+                ],
+            },
+            "arena::CallOfGodyArena::_ready": {
+                "id": "arena::CallOfGodyArena::_ready",
+                "file_pair": "arena",
+                "kind": "method",
+                "name": "_ready",
+                "parent": "arena::CallOfGodyArena",
+                "parameters": [],
+            },
+        }
+        calls = cpp_scanner._resolve_calls_for_bodies(
+            mock_nodes,
+            {"arena::CallOfGodyArena::_ready": 'BGMs["Dark_future"].play_bgm();'},
+        )
+        self.assertIn(
+            ("arena::CallOfGodyArena::_ready", "assets::SFX::play_bgm"), calls
+        )
+
+    def test_std_map_nested_comma_key_subscript_call_resolution(self) -> None:
+        from nodes_system import cpp_scanner
+
+        mock_nodes = {
+            "entities::Item": {
+                "id": "entities::Item",
+                "file_pair": "entities",
+                "kind": "struct",
+                "name": "Item",
+                "members": [],
+            },
+            "entities::Item::use": {
+                "id": "entities::Item::use",
+                "file_pair": "entities",
+                "kind": "method",
+                "name": "use",
+                "parent": "entities::Item",
+                "parameters": [],
+            },
+            "arena::CallOfGodyArena": {
+                "id": "arena::CallOfGodyArena",
+                "file_pair": "arena",
+                "kind": "class",
+                "name": "CallOfGodyArena",
+                "members": [
+                    {"name": "grid_items", "type": "std::map<std::pair<int, int>, Item>"},
+                    {"name": "hash_items", "type": "std::unordered_map<std::pair<int, int>, Item>"},
+                ],
+            },
+            "arena::CallOfGodyArena::_process": {
+                "id": "arena::CallOfGodyArena::_process",
+                "file_pair": "arena",
+                "kind": "method",
+                "name": "_process",
+                "parent": "arena::CallOfGodyArena",
+                "parameters": [],
+            },
+            "arena::CallOfGodyArena::_ready": {
+                "id": "arena::CallOfGodyArena::_ready",
+                "file_pair": "arena",
+                "kind": "method",
+                "name": "_ready",
+                "parent": "arena::CallOfGodyArena",
+                "parameters": [],
+            },
+            "arena::CallOfGodyArena::cleanup": {
+                "id": "arena::CallOfGodyArena::cleanup",
+                "file_pair": "arena",
+                "kind": "method",
+                "name": "cleanup",
+                "parent": "arena::CallOfGodyArena",
+                "parameters": [],
+            },
+        }
+        calls = cpp_scanner._resolve_calls_for_bodies(
+            mock_nodes,
+            {
+                "arena::CallOfGodyArena::_process": "grid_items[{1, 2}].use();",
+                "arena::CallOfGodyArena::_ready": "hash_items[{3, 4}].use();",
+                "arena::CallOfGodyArena::cleanup": (
+                    "std::map<std::pair<int, int>, Item> local_items;\n"
+                    "local_items[{0, 0}].use();"
+                ),
+            },
+        )
+        self.assertIn(("arena::CallOfGodyArena::_process", "entities::Item::use"), calls)
+        self.assertIn(("arena::CallOfGodyArena::_ready", "entities::Item::use"), calls)
+        self.assertIn(("arena::CallOfGodyArena::cleanup", "entities::Item::use"), calls)
+
+    def test_range_for_map_entry_second_method_call_resolution(self) -> None:
+        from nodes_system import cpp_scanner
+
+        mock_nodes = {
+            "assets::SFX": {
+                "id": "assets::SFX",
+                "file_pair": "assets",
+                "kind": "struct",
+                "name": "SFX",
+                "members": [],
+            },
+            "assets::SFX::stop": {
+                "id": "assets::SFX::stop",
+                "file_pair": "assets",
+                "kind": "method",
+                "name": "stop",
+                "parent": "assets::SFX",
+                "parameters": [{"name": "max_time", "type": "float"}],
+            },
+            "assets::SFX::play_bgm": {
+                "id": "assets::SFX::play_bgm",
+                "file_pair": "assets",
+                "kind": "method",
+                "name": "play_bgm",
+                "parent": "assets::SFX",
+                "parameters": [],
+            },
+            "arena::CallOfGodyArena": {
+                "id": "arena::CallOfGodyArena",
+                "file_pair": "arena",
+                "kind": "class",
+                "name": "CallOfGodyArena",
+                "members": [
+                    {"name": "BGMs", "type": "std::map<String, SFX>"},
+                    {"name": "SFXS", "type": "std::unordered_map<String, SFX>"},
+                ],
+            },
+            "arena::CallOfGodyArena::cleanup": {
+                "id": "arena::CallOfGodyArena::cleanup",
+                "file_pair": "arena",
+                "kind": "method",
+                "name": "cleanup",
+                "parent": "arena::CallOfGodyArena",
+                "parameters": [],
+            },
+            "arena::CallOfGodyArena::_ready": {
+                "id": "arena::CallOfGodyArena::_ready",
+                "file_pair": "arena",
+                "kind": "method",
+                "name": "_ready",
+                "parent": "arena::CallOfGodyArena",
+                "parameters": [],
+            },
+            "arena::CallOfGodyArena::_process": {
+                "id": "arena::CallOfGodyArena::_process",
+                "file_pair": "arena",
+                "kind": "method",
+                "name": "_process",
+                "parent": "arena::CallOfGodyArena",
+                "parameters": [],
+            },
+        }
+        calls = cpp_scanner._resolve_calls_for_bodies(
+            mock_nodes,
+            {
+                "arena::CallOfGodyArena::cleanup": (
+                    "for (auto &entry : BGMs) {\n"
+                    "  entry.second.stop(0.0f);\n"
+                    "}"
+                ),
+                "arena::CallOfGodyArena::_ready": (
+                    "for (const auto &entry : SFXS) {\n"
+                    "  auto &sfx = entry.second;\n"
+                    "  sfx.play_bgm();\n"
+                    "}"
+                ),
+                "arena::CallOfGodyArena::_process": (
+                    "for (auto &[key, val] : BGMs) {\n"
+                    "  val.stop(0.0f);\n"
+                    "}"
+                ),
+            },
+        )
+        self.assertIn(("arena::CallOfGodyArena::cleanup", "assets::SFX::stop"), calls)
+        self.assertIn(("arena::CallOfGodyArena::_ready", "assets::SFX::play_bgm"), calls)
+        self.assertIn(("arena::CallOfGodyArena::_process", "assets::SFX::stop"), calls)
 
 
 if __name__ == "__main__":

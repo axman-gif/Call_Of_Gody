@@ -234,7 +234,7 @@ def normalize_cpp_type(raw_type: str) -> str:
 def parse_container_from_type(
     var_name: str, norm_type: str, scope: str
 ) -> Optional[Dict[str, Any]]:
-    """Extract container metadata dict for `std::vector`, `unordered_map`, `bitset`, C-array, or `Ref<T>`."""
+    """Extract container metadata dict for `std::vector`, `unordered_map`, `map`, `bitset`, C-array, or `Ref<T>`."""
     m = re.match(r"^std::vector<(.+)>$", norm_type)
     if m:
         return {
@@ -250,6 +250,16 @@ def parse_container_from_type(
         return {
             "name": var_name,
             "container_type": "std::unordered_map",
+            "element_or_kv_types": kv,
+            "capacity": None,
+            "scope": scope,
+        }
+    m = re.match(r"^std::map<(.+)>$", norm_type)
+    if m:
+        kv = [normalize_cpp_type(x) for x in _split_top_level(m.group(1), ",")]
+        return {
+            "name": var_name,
+            "container_type": "std::map",
             "element_or_kv_types": kv,
             "capacity": None,
             "scope": scope,
@@ -562,9 +572,9 @@ def _extract_local_containers_from_body(body: str) -> List[Dict[str, Any]]:
     """Extract local STL container and fixed C-array declarations from a function body."""
     containers: List[Dict[str, Any]] = []
     seen: Set[str] = set()
-    # Match `std::vector<...> name`, `std::unordered_map<...> name`, `std::bitset<N> name`
+    # Match `std::vector<...> name`, `std::unordered_map<...> name`, `std::map<...> name`, `std::bitset<N> name`
     for m in re.finditer(
-        r"\b(std::(?:vector|unordered_map|bitset)\s*<[^;{}()]+>)\s+([A-Za-z_][A-Za-z0-9_]*)",
+        r"\b(std::(?:vector|unordered_map|map|bitset)\s*<[^;{}()]+>)\s+([A-Za-z_][A-Za-z0-9_]*)",
         body,
     ):
         norm_t = normalize_cpp_type(m.group(1))

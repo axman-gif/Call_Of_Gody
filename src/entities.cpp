@@ -15,7 +15,6 @@ using namespace godot;
 std::vector<Bullet> active_bullets;
 std::vector<Enemy> enemies;
 std::vector<Ammo> active_ammo;
-std::unordered_map<std::string, bool> plays;
 
 Bullet::Bullet(Vector2 start_pos, float ang, bool seek, int n, int dmg) {
   pos = start_pos;
@@ -98,7 +97,12 @@ void Enemy::chasing(Vector2 player_pos, float frame) {
 }
 
 void Enemy::draw() const {
-  active_canvas().draw_texture(zombie_sprites[sprite_idx],
+  if (zombie_sprites.empty()) {
+    return;
+  }
+  int count = static_cast<int>(zombie_sprites.size());
+  int idx = (sprite_idx >= 0 && sprite_idx < count) ? sprite_idx : 0;
+  active_canvas().draw_texture(zombie_sprites[idx],
                                {pos.x - size_r, pos.y - size_r});
 }
 
@@ -134,6 +138,9 @@ Character::Character(Vector2 start_pos) {
   shotgun_timer.time = shotgun_timer.trigger;
   shotgun_accuracy = 6;
   seeking = false;
+  sfx_rifle = false;
+  sfx_shotgun = false;
+  sfx_clipping = false;
 
   general_timer = TIMER(10.0f);
   actions = CONTROLS();
@@ -156,6 +163,10 @@ void Character::draw(float w, float h) const {
 }
 
 void Character::handle_input(float dt) {
+  sfx_rifle = false;
+  sfx_shotgun = false;
+  sfx_clipping = false;
+
   if (actions.is_released(QUIT)) {
     game_over = true;
   }
@@ -209,7 +220,7 @@ void Character::handle_input(float dt) {
     if (mag < 0) {
       mag = 0;
     } else {
-      plays["rifle"] = true;
+      sfx_rifle = true;
     }
     float drift =
         angle + (static_cast<float>(get_random_value(
@@ -221,7 +232,7 @@ void Character::handle_input(float dt) {
   }
 
   if (actions.is_active(SHOTGUN) && shotgun_timer.ready() && mag > 0) {
-    plays["shotgun"] = true;
+    sfx_shotgun = true;
     for (int n = 0; n < 5; n++) {
       if (mag <= 0) {
         break;
@@ -239,7 +250,7 @@ void Character::handle_input(float dt) {
   }
 
   if ((actions.is_active(RIFLE) || actions.is_active(SHOTGUN)) && mag <= 0) {
-    plays["clipping"] = true;
+    sfx_clipping = true;
   }
   if (actions.is_active(RIFLE) && actions.is_active(PLUS) &&
       general_timer.ready()) {
@@ -279,44 +290,3 @@ void Character::handle_input(float dt) {
     general_timer.reset();
   }
 }
-
-SFX::SFX(const String &res_path, float volume, float del, float len) {
-  name = name_from_path(res_path);
-  player_id = create_audio_player(res_path, volume);
-  delay = del;
-  length = len;
-  timer = TIMER(del);
-  timer.time = del;
-  timer.limit = std::max(1000.0f, len);
-  pitch = 1.0f;
-}
-
-void SFX::update(float frame) {
-  timer.trigger = delay;
-  timer.update(frame);
-}
-
-void SFX::change_pitch() {
-  pitch = static_cast<float>(get_random_value(95, 105)) / 100.0f;
-  audio_set_pitch(player_id, pitch);
-}
-
-void SFX::play() { audio_play(player_id); }
-
-void SFX::play_sfx() {
-  if (timer.ready()) {
-    audio_play(player_id);
-    timer.reset();
-  }
-}
-
-void SFX::stop(float max_time) {
-  if (max_time > 0.0f && timer.time >= max_time && is_playing()) {
-    audio_stop(player_id);
-    timer.reset();
-  } else if (max_time == 0.0f && is_playing()) {
-    audio_stop(player_id);
-  }
-}
-
-bool SFX::is_playing() const { return audio_is_playing(player_id); }

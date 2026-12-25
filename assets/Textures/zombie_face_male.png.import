@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ha0kk5nc65uc"
-path="res://.godot/imported/zombie_face_male.png-75945dd65c01b049b631e99fb9e2f300.ctex"
+path="res://.godot/imported/zombie_face_male.png-6e82d3351d784f104e4970562c827f3e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/zombie_face_male.png"
-dest_files=["res://.godot/imported/zombie_face_male.png-75945dd65c01b049b631e99fb9e2f300.ctex"]
+source_file="res://assets/Textures/zombie_face_male.png"
+dest_files=["res://.godot/imported/zombie_face_male.png-6e82d3351d784f104e4970562c827f3e.ctex"]
 
 [params]
 

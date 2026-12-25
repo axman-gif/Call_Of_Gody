@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://gpdc187y5kp8"
-path="res://.godot/imported/Gun_shot.ogg-707dbfab29f592357c5a57019db84c5c.oggvorbisstr"
+path="res://.godot/imported/Gun_shot.ogg-bb2b7be2182cc4892a197359d14e51be.oggvorbisstr"
 
 [deps]
 
-source_file="res://assets/Gun_shot.ogg"
-dest_files=["res://.godot/imported/Gun_shot.ogg-707dbfab29f592357c5a57019db84c5c.oggvorbisstr"]
+source_file="res://assets/SFXs/Gun_shot.ogg"
+dest_files=["res://.godot/imported/Gun_shot.ogg-bb2b7be2182cc4892a197359d14e51be.oggvorbisstr"]
 
 [params]
 

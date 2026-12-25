@@ -4,9 +4,7 @@
 
 #include <godot_cpp/variant/color.hpp>
 
-#include <cstdint>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 using namespace godot;
@@ -79,6 +77,9 @@ public:
   TIMER shotgun_timer;
   int shotgun_accuracy = 6;
   bool seeking = false;
+  bool sfx_rifle = false;
+  bool sfx_shotgun = false;
+  bool sfx_clipping = false;
   TIMER general_timer;
   CONTROLS actions;
 
@@ -89,27 +90,6 @@ public:
   void handle_input(float dt);
 };
 
-class SFX {
-public:
-  String name;
-  uint64_t player_id = 0;
-  TIMER timer;
-  float length = 1000.0f;
-  float delay = 0.0f;
-  float pitch = 1.0f;
-
-  SFX() = default;
-  SFX(const String &res_path, float volume = 1.0f, float del = 0.0f,
-      float len = 1000.0f);
-  void update(float frame);
-  void change_pitch();
-  void play();
-  void play_sfx();
-  void stop(float max_time);
-  bool is_playing() const;
-};
-
 extern std::vector<Bullet> active_bullets;
 extern std::vector<Enemy> enemies;
 extern std::vector<Ammo> active_ammo;
-extern std::unordered_map<std::string, bool> plays;

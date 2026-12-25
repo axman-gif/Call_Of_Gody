@@ -1,2 +1,8 @@
 {
+  "csv-edit.readOption_hasHeader": "true",
+  "csv-edit.tryToGuessHasHeader": true,
+  "csv-edit.readOption_comment": "#",
+  "csv-edit.writeOption_comment": "#",
+  "rainbow_csv.rbql_with_headers_by_default": true,
+  "rainbow_csv.comment_prefix": "#"
 }

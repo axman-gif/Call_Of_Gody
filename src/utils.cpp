@@ -60,7 +60,12 @@ int get_random_value(int min_val, int max_val) {
   return static_cast<int>(UtilityFunctions::randi_range(min_val, max_val));
 }
 
-int random_sprite() { return get_random_value(0, 1); }
+int random_sprite() {
+  if (zombie_sprites.size() <= 1) {
+    return 0;
+  }
+  return get_random_value(0, static_cast<int>(zombie_sprites.size()) - 1);
+}
 
 bool happened(float chance) {
   int test = static_cast<int>(chance * 100.0f);

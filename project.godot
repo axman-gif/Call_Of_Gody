@@ -14,7 +14,7 @@ config/name="Call Of Gody"
 config/description="2D Top-Down Zombie Survival Shooter built with Godot 4.7 C++17 GDExtension and Vulkan Forward+."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
-config/icon="res://assets/zombie_face_male.png"
+config/icon="res://assets/Textures/zombie_face_male.png"
 
 [display]
 

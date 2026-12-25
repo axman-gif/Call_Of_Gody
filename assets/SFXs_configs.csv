@@ -1,0 +1,8 @@
+file_name (stripped audio key without .ogg),category (bgm or sfx group),volume (linear 0.0 to 1.0),delay_ms (cooldown ms before replay),length_ms (max playback duration ms),play (true to auto-play on start)
+Game_machine_gun,weapon_rifle,0.6,10.0,1000.0,false
+Graveyard_Shift,ambient_sfx,0.5,0.0,1000.0,false
+Gun_Clipping,weapon_empty,0.7,125.0,1000.0,false
+Gun_shot,weapon_pistol,0.5,0.0,1000.0,false
+Shotgun,weapon_shotgun,0.5,50.0,1000.0,false
+Zombie_Killed,enemy_death,0.7,250.0,1000.0,false
+shotgun_echo,weapon_shotgun,0.3,50.0,1000.0,false

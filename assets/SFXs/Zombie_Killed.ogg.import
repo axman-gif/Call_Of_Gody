@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://d14fmbwraql2b"
-path="res://.godot/imported/Zombie_Killed.ogg-cf923e095a2aadb37403f942975d4058.oggvorbisstr"
+path="res://.godot/imported/Zombie_Killed.ogg-6b357c6c7ac47c240f01e5c0e867fc0e.oggvorbisstr"
 
 [deps]
 
-source_file="res://assets/Zombie_Killed.ogg"
-dest_files=["res://.godot/imported/Zombie_Killed.ogg-cf923e095a2aadb37403f942975d4058.oggvorbisstr"]
+source_file="res://assets/SFXs/Zombie_Killed.ogg"
+dest_files=["res://.godot/imported/Zombie_Killed.ogg-6b357c6c7ac47c240f01e5c0e867fc0e.oggvorbisstr"]
 
 [params]
 

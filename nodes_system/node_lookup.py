@@ -111,6 +111,8 @@ def _format_container_entry(cont: Dict[str, Any]) -> Optional[str]:
         return f"std::vector<{elems[0]}>"
     if ctype == "std::unordered_map" and len(elems) >= 2:
         return f"std::unordered_map<{elems[0]}, {elems[1]}>"
+    if ctype == "std::map" and len(elems) >= 2:
+        return f"std::map<{elems[0]}, {elems[1]}>"
     if ctype == "std::bitset" and cap is not None:
         return f"std::bitset<{cap}>"
     if ctype == "c_array" and elems and cap is not None:

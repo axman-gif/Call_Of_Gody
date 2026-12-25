@@ -1,12 +1,13 @@
 #pragma once
 
+#include "assets.hpp"
 #include "entities.hpp"
 
 #include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/variant/string.hpp>
 
-#include <string>
-#include <unordered_map>
+#include <map>
+#include <vector>
 
 using namespace godot;
 
@@ -17,8 +18,8 @@ class CallOfGodyArena : public Node2D {
 
 private:
   Character player;
-  SFX bgm;
-  std::unordered_map<std::string, SFX> SFXS;
+  std::map<String, SFX> SFXS;
+  std::map<String, SFX> BGMs;
   String graphics_api_version = "Unknown";
   float frame = 0.0f;
   float last_frame_ms = 16.6f;

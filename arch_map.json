@@ -3,9 +3,9 @@
   "project": "Call_Of_Gody",
   "ui_state": {
     "camera": {
-      "x": 1977.411,
-      "y": -1142.248,
-      "zoom": 0.4659
+      "x": 1345.272,
+      "y": 1377.99,
+      "zoom": 0.84
     },
     "font": {
       "family": "Nachlieli CLM",
@@ -14,7 +14,7 @@
       "path": "C:\\Windows\\Fonts\\NachlieliCLM-Bold.otf"
     },
     "highlight_mode": "keep",
-    "selected_node_id": "arena::CallOfGodyArena::_ready",
+    "selected_node_id": "assets::load_assets",
     "legend_visible": true,
     "color_codes": {
       "file_pairs": {
@@ -48,7 +48,7 @@
       "order": 1,
       "x": 32.0,
       "y": 20.0,
-      "width": 487.0,
+      "width": 520.64,
       "height": 2534.2,
       "color": "#6C757D"
     },
@@ -58,17 +58,17 @@
       "order": 2,
       "x": 622.0,
       "y": 20.0,
-      "width": 946.63,
-      "height": 2349.81,
+      "width": 1704.4,
+      "height": 5210.8,
       "color": "#E76F51"
     },
     {
       "id": "stage_03_utils",
       "name": "3. Math, Input & Timers",
       "order": 3,
-      "x": 1765.44,
+      "x": 2374.4,
       "y": 20.0,
-      "width": 662.0,
+      "width": 689.92,
       "height": 1673.6,
       "color": "#2A9D8F"
     },
@@ -76,29 +76,29 @@
       "id": "stage_04_entities",
       "name": "4. Gameplay Entities",
       "order": 4,
-      "x": 2524.73,
+      "x": 3112.32,
       "y": 20.0,
-      "width": 1049.0,
-      "height": 3562.6,
+      "width": 1000.8,
+      "height": 2594.2,
       "color": "#E9C46A"
     },
     {
       "id": "stage_05_arena",
       "name": "5. Game Loop (Arena)",
       "order": 5,
-      "x": 3742.16,
+      "x": 4161.12,
       "y": 20.0,
-      "width": 409.5,
-      "height": 2044.81,
+      "width": 602.49,
+      "height": 2229.0,
       "color": "#457B9D"
     },
     {
       "id": "stage_06_bootstrap",
       "name": "6. GDExtension Entry",
       "order": 6,
-      "x": 4245.74,
+      "x": 4811.61,
       "y": 20.0,
-      "width": 630.5,
+      "width": 676.89,
       "height": 480.4,
       "color": "#8E5EA2"
     }
@@ -149,9 +149,13 @@
       "cpp": "src/assets.cpp",
       "subagent_role": "assets pair owner",
       "includes": {
-        "hpp_local": [],
+        "hpp_local": [
+          "utils.hpp"
+        ],
         "hpp_system": [
           "cstdint",
+          "map",
+          "vector",
           "godot_cpp/classes/engine.hpp",
           "godot_cpp/classes/font.hpp",
           "godot_cpp/classes/input.hpp",
@@ -159,6 +163,7 @@
           "godot_cpp/classes/ref.hpp",
           "godot_cpp/classes/rendering_server.hpp",
           "godot_cpp/classes/texture2d.hpp",
+          "godot_cpp/variant/packed_string_array.hpp",
           "godot_cpp/variant/rect2.hpp",
           "godot_cpp/variant/string.hpp",
           "godot_cpp/variant/vector2.hpp"
@@ -173,6 +178,8 @@
           "godot_cpp/classes/audio_stream.hpp",
           "godot_cpp/classes/audio_stream_ogg_vorbis.hpp",
           "godot_cpp/classes/audio_stream_player.hpp",
+          "godot_cpp/classes/dir_access.hpp",
+          "godot_cpp/classes/file_access.hpp",
           "godot_cpp/classes/global_constants.hpp",
           "godot_cpp/classes/image.hpp",
           "godot_cpp/classes/image_texture.hpp",
@@ -186,9 +193,13 @@
           "godot_cpp/variant/color.hpp",
           "godot_cpp/variant/node_path.hpp",
           "godot_cpp/variant/rect2i.hpp",
+          "godot_cpp/variant/utility_functions.hpp",
+          "godot_cpp/variant/variant.hpp",
           "godot_cpp/variant/vector2i.hpp",
           "algorithm",
-          "cmath"
+          "cmath",
+          "exception",
+          "set"
         ]
       }
     },
@@ -202,9 +213,7 @@
         ],
         "hpp_system": [
           "godot_cpp/variant/color.hpp",
-          "cstdint",
           "string",
-          "unordered_map",
           "vector"
         ],
         "cpp_local": [
@@ -228,13 +237,14 @@
       "subagent_role": "arena pair owner",
       "includes": {
         "hpp_local": [
+          "assets.hpp",
           "entities.hpp"
         ],
         "hpp_system": [
           "godot_cpp/classes/node2d.hpp",
           "godot_cpp/variant/string.hpp",
-          "string",
-          "unordered_map"
+          "map",
+          "vector"
         ],
         "cpp_local": [
           "arena.hpp",
@@ -248,6 +258,7 @@
           "algorithm",
           "cmath",
           "cstddef",
+          "map",
           "utility",
           "vector"
         ]
@@ -312,7 +323,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::HEIGHT",
@@ -350,7 +362,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::FPS",
@@ -388,7 +401,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::WHITE_C",
@@ -426,7 +440,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::PINK_C",
@@ -464,7 +479,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::GREEN_C",
@@ -502,7 +518,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::BLACK_C",
@@ -540,7 +557,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::RED_C",
@@ -578,7 +596,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::YELLOW_C",
@@ -616,7 +635,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::BLUE_C",
@@ -654,7 +674,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::PURPLE_C",
@@ -692,7 +713,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::SKIN_COLORS",
@@ -707,7 +729,7 @@
         {
           "name": "SKIN_COLORS",
           "type": "const Color [5]",
-          "default_value": "{{141.0f / 255.0f, 85.0f / 255.0f, 36.0f / 255.0f, 1.0f}, {198.0f / 255.0f, 134.0f / 255.0f, 66.0f / 255.0f, 1.0f}, {224.0f / 255.0f, 172.0f / 255.0f, 105.0f / 255.0f, 1.0f}, {241.0f / 255.0f, 194.0f / 255.0f, 125.0f / 255.0f, 1.0f}, {255.0f / 255.0f, 219.0f / 255.0f, 172.0f / 255.0f, 1.0f}}"
+          "default_value": "{ {141.0f / 255.0f, 85.0f / 255.0f, 36.0f / 255.0f, 1.0f}, {198.0f / 255.0f, 134.0f / 255.0f, 66.0f / 255.0f, 1.0f}, {224.0f / 255.0f, 172.0f / 255.0f, 105.0f / 255.0f, 1.0f}, {241.0f / 255.0f, 194.0f / 255.0f, 125.0f / 255.0f, 1.0f}, {255.0f / 255.0f, 219.0f / 255.0f, 172.0f / 255.0f, 1.0f}}"
         }
       ],
       "containers": [
@@ -740,7 +762,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::fontsize",
@@ -778,7 +801,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::fontsize2",
@@ -816,7 +840,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::my_size",
@@ -854,7 +879,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::starting_life",
@@ -892,7 +918,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::starting_zombies",
@@ -930,7 +957,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::global_angle",
@@ -968,7 +996,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "settings::game_over",
@@ -1006,7 +1035,8 @@
         "color_key": "settings",
         "collapsed": false
       },
-      "stage": "stage_01_config"
+      "stage": "stage_01_config",
+      "manual": false
     },
     {
       "id": "utils::rotate_pt",
@@ -1044,14 +1074,15 @@
         ]
       },
       "gui": {
-        "x": 1792.15,
-        "y": 66.61,
+        "x": 2402.4,
+        "y": 72.0,
         "width": 260.0,
         "height": 134.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::move_pt",
@@ -1089,14 +1120,15 @@
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 231.2,
         "width": 260.0,
         "height": 134.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::chase",
@@ -1134,14 +1166,15 @@
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 390.4,
         "width": 260.0,
         "height": 134.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::two_points_distance",
@@ -1175,14 +1208,15 @@
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 549.6,
         "width": 310.0,
         "height": 114.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::out_of_range",
@@ -1220,14 +1254,15 @@
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 686.8,
         "width": 260.0,
         "height": 134.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::distance_trigger",
@@ -1265,14 +1300,15 @@
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 846.0,
         "width": 280.0,
         "height": 134.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::get_random_value",
@@ -1306,14 +1342,15 @@
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 1005.2,
         "width": 280.0,
         "height": 114.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::random_sprite",
@@ -1334,18 +1371,19 @@
         ],
         "cpp_lines": [
           63,
-          63
+          68
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 1142.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::happened",
@@ -1370,19 +1408,20 @@
           20
         ],
         "cpp_lines": [
-          65,
-          68
+          70,
+          73
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 1272.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::name_from_path",
@@ -1407,19 +1446,20 @@
           21
         ],
         "cpp_lines": [
-          70,
-          72
+          75,
+          77
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 1402.4,
         "width": 270.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::TIMER",
@@ -1455,19 +1495,20 @@
           34
         ],
         "cpp_lines": [
-          78,
-          92
+          83,
+          97
         ]
       },
       "gui": {
-        "x": 1793.44,
+        "x": 2402.4,
         "y": 1532.4,
         "width": 260.0,
         "height": 134.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::TIMER::TIMER",
@@ -1492,19 +1533,20 @@
           30
         ],
         "cpp_lines": [
-          78,
-          82
+          83,
+          87
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 72.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::TIMER::update",
@@ -1529,19 +1571,20 @@
           31
         ],
         "cpp_lines": [
-          84,
-          88
+          89,
+          93
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 202.0,
         "width": 260.0,
         "height": 114.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::TIMER::ready",
@@ -1561,19 +1604,20 @@
           32
         ],
         "cpp_lines": [
-          90,
-          90
+          95,
+          95
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 339.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::TIMER::reset",
@@ -1593,19 +1637,20 @@
           33
         ],
         "cpp_lines": [
-          92,
-          92
+          97,
+          97
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 469.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::Action",
@@ -1639,14 +1684,15 @@
         "cpp_lines": null
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 599.2,
         "width": 260.0,
         "height": 184.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::CONTROLS",
@@ -1696,19 +1742,20 @@
           59
         ],
         "cpp_lines": [
-          94,
-          147
+          99,
+          152
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 803.2,
         "width": 260.0,
         "height": 162.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::CONTROLS::CONTROLS",
@@ -1728,19 +1775,20 @@
           51
         ],
         "cpp_lines": [
-          94,
-          97
+          99,
+          102
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 985.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::CONTROLS::get_input",
@@ -1760,19 +1808,20 @@
           52
         ],
         "cpp_lines": [
-          99,
-          136
+          104,
+          141
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 1115.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::CONTROLS::reset",
@@ -1792,19 +1841,20 @@
           53
         ],
         "cpp_lines": [
-          138,
-          141
+          143,
+          146
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 1245.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::CONTROLS::is_active",
@@ -1829,19 +1879,20 @@
           55
         ],
         "cpp_lines": [
-          143,
-          143
+          148,
+          148
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 1375.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "utils::CONTROLS::is_released",
@@ -1866,19 +1917,20 @@
           56
         ],
         "cpp_lines": [
-          145,
-          147
+          150,
+          152
         ]
       },
       "gui": {
-        "x": 2139.44,
+        "x": 2769.12,
         "y": 1505.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "utils",
         "collapsed": false
       },
-      "stage": "stage_03_utils"
+      "stage": "stage_03_utils",
+      "manual": false
     },
     {
       "id": "assets::zombie_atlas",
@@ -1910,12 +1962,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          42,
-          42
+          88,
+          88
         ],
         "cpp_lines": [
-          30,
-          30
+          36,
+          36
         ]
       },
       "gui": {
@@ -1926,7 +1978,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::zombie_rects",
@@ -1940,30 +1993,30 @@
       "members": [
         {
           "name": "zombie_rects",
-          "type": "Rect2 [2]",
+          "type": "std::vector<Rect2>",
           "default_value": null
         }
       ],
       "containers": [
         {
           "name": "zombie_rects",
-          "container_type": "c_array",
+          "container_type": "std::vector",
           "element_or_kv_types": [
             "Rect2"
           ],
-          "capacity": 2,
+          "capacity": null,
           "scope": "global"
         }
       ],
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          43,
-          43
+          89,
+          89
         ],
         "cpp_lines": [
-          31,
-          31
+          37,
+          37
         ]
       },
       "gui": {
@@ -1974,7 +2027,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::zombie_sprites",
@@ -1988,30 +2042,30 @@
       "members": [
         {
           "name": "zombie_sprites",
-          "type": "Ref<Texture2D> [2]",
+          "type": "std::vector<Ref<Texture2D>>",
           "default_value": null
         }
       ],
       "containers": [
         {
           "name": "zombie_sprites",
-          "container_type": "c_array",
+          "container_type": "std::vector",
           "element_or_kv_types": [
             "Ref<Texture2D>"
           ],
-          "capacity": 2,
+          "capacity": null,
           "scope": "global"
         }
       ],
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          44,
-          44
+          90,
+          90
         ],
         "cpp_lines": [
-          32,
-          32
+          38,
+          38
         ]
       },
       "gui": {
@@ -2022,7 +2076,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::player_sprite",
@@ -2054,12 +2109,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          45,
-          45
+          91,
+          91
         ],
         "cpp_lines": [
-          33,
-          33
+          39,
+          39
         ]
       },
       "gui": {
@@ -2070,7 +2125,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::Gun",
@@ -2102,12 +2158,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          46,
-          46
+          92,
+          92
         ],
         "cpp_lines": [
-          34,
-          34
+          40,
+          40
         ]
       },
       "gui": {
@@ -2118,7 +2174,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::gun_half_size",
@@ -2140,12 +2197,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          47,
-          47
+          93,
+          93
         ],
         "cpp_lines": [
-          35,
-          35
+          41,
+          41
         ]
       },
       "gui": {
@@ -2156,7 +2213,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::ammo_box",
@@ -2188,12 +2246,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          48,
-          48
+          94,
+          94
         ],
         "cpp_lines": [
-          36,
-          36
+          42,
+          42
         ]
       },
       "gui": {
@@ -2204,7 +2262,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::default_font",
@@ -2236,12 +2295,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          49,
-          49
+          95,
+          95
         ],
         "cpp_lines": [
-          37,
-          37
+          43,
+          43
         ]
       },
       "gui": {
@@ -2252,7 +2311,8 @@
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::active_arena_id",
@@ -2275,19 +2335,20 @@
       "source_ref": {
         "hpp_lines": null,
         "cpp_lines": [
-          43,
-          43
+          57,
+          57
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 1183.4,
+        "y": 1323.6,
         "width": 280.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::current_canvas_ptr",
@@ -2310,19 +2371,20 @@
       "source_ref": {
         "hpp_lines": null,
         "cpp_lines": [
-          44,
-          44
+          58,
+          58
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 1313.4,
+        "y": 1593.8,
         "width": 330.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::engine",
@@ -2338,23 +2400,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          19,
-          19
+          24,
+          24
         ],
         "cpp_lines": [
-          46,
-          46
+          60,
+          60
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 1443.4,
+        "y": 1864.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::input",
@@ -2370,23 +2433,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          20,
-          20
+          25,
+          25
         ],
         "cpp_lines": [
-          47,
-          47
+          61,
+          61
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 1573.4,
+        "y": 1994.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::renderer",
@@ -2402,23 +2466,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          21,
-          21
+          26,
+          26
         ],
         "cpp_lines": [
-          48,
-          48
+          62,
+          62
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 1703.4,
+        "y": 2124.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::set_active_arena",
@@ -2439,23 +2504,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          23,
-          23
+          28,
+          28
         ],
         "cpp_lines": [
-          50,
-          50
+          64,
+          64
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 1833.4,
+        "y": 2254.0,
         "width": 280.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::clear_active_arena",
@@ -2471,23 +2537,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          24,
-          24
+          29,
+          29
         ],
         "cpp_lines": [
-          52,
-          52
+          66,
+          66
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 1970.6,
+        "y": 2391.2,
         "width": 300.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::set_active_canvas",
@@ -2508,23 +2575,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          26,
-          26
+          31,
+          31
         ],
         "cpp_lines": [
-          54,
-          56
+          68,
+          70
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 2100.6,
+        "y": 2521.2,
         "width": 290.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::clear_active_canvas",
@@ -2540,23 +2608,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          27,
-          27
+          32,
+          32
         ],
         "cpp_lines": [
-          58,
-          58
+          72,
+          72
         ]
       },
       "gui": {
         "x": 650.0,
-        "y": 2237.8,
+        "y": 2658.4,
         "width": 310.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::active_canvas",
@@ -2572,23 +2641,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          28,
-          28
+          33,
+          33
         ],
         "cpp_lines": [
-          60,
-          60
+          74,
+          74
         ]
       },
       "gui": {
-        "x": 1176.64,
-        "y": 74.73,
+        "x": 1789.12,
+        "y": 72.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::quit_scene",
@@ -2604,23 +2674,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          30,
-          30
+          35,
+          35
         ],
         "cpp_lines": [
-          62,
-          76
+          76,
+          90
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 202.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::get_graphics_api_version",
@@ -2636,23 +2707,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          31,
-          31
+          36,
+          36
         ],
         "cpp_lines": [
-          78,
-          98
+          92,
+          112
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 332.0,
         "width": 340.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::get_text_width",
@@ -2677,23 +2749,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          32,
-          32
+          37,
+          37
         ],
         "cpp_lines": [
-          100,
-          107
+          114,
+          121
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 462.0,
         "width": 270.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::find_audio_player",
@@ -2715,19 +2788,20 @@
       "source_ref": {
         "hpp_lines": null,
         "cpp_lines": [
-          109,
-          114
+          123,
+          128
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 599.2,
         "width": 290.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::load_ogg_asset",
@@ -2749,19 +2823,20 @@
       "source_ref": {
         "hpp_lines": null,
         "cpp_lines": [
-          116,
-          128
+          130,
+          142
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 729.2,
         "width": 270.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::create_audio_player",
@@ -2786,23 +2861,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          35,
-          35
+          40,
+          40
         ],
         "cpp_lines": [
-          130,
-          164
+          144,
+          190
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 859.2,
         "width": 310.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::audio_play",
@@ -2823,23 +2899,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          36,
-          36
+          41,
+          41
         ],
         "cpp_lines": [
-          166,
-          174
+          192,
+          200
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 996.4,
         "width": 260.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::audio_stop",
@@ -2860,23 +2937,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          37,
-          37
+          42,
+          42
         ],
         "cpp_lines": [
-          176,
-          182
+          202,
+          208
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 1133.6,
         "width": 260.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::audio_is_playing",
@@ -2897,23 +2975,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          38,
-          38
+          43,
+          43
         ],
         "cpp_lines": [
-          184,
-          191
+          210,
+          217
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 1270.8,
         "width": 280.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::audio_set_pitch",
@@ -2938,23 +3017,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          39,
-          39
+          44,
+          44
         ],
         "cpp_lines": [
-          193,
-          199
+          219,
+          225
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 1408.0,
         "width": 280.0,
         "height": 114.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::make_fallback_texture",
@@ -2984,19 +3064,20 @@
       "source_ref": {
         "hpp_lines": null,
         "cpp_lines": [
-          205,
-          220
+          666,
+          682
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 1545.2,
         "width": 330.0,
         "height": 134.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::load_texture_asset",
@@ -3018,53 +3099,20 @@
       "source_ref": {
         "hpp_lines": null,
         "cpp_lines": [
-          222,
-          239
+          684,
+          701
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 1704.4,
         "width": 300.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
-    },
-    {
-      "id": "assets::load_image_from_texture_asset",
-      "file_pair": "assets",
-      "kind": "function",
-      "name": "load_image_from_texture_asset",
-      "parent": null,
-      "visibility": "internal",
-      "return_type": "Ref<Image>",
-      "parameters": [
-        {
-          "name": "res_path",
-          "type": "const String &"
-        }
-      ],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": null,
-        "cpp_lines": [
-          241,
-          248
-        ]
-      },
-      "gui": {
-        "x": 1178.0,
-        "y": 1834.4,
-        "width": 340.0,
-        "height": 114.0,
-        "color_key": "assets",
-        "collapsed": false
-      },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::load_assets",
@@ -3076,53 +3124,29 @@
       "return_type": "void",
       "parameters": [],
       "members": [],
-      "containers": [
-        {
-          "name": "zombie_paths",
-          "container_type": "c_array",
-          "element_or_kv_types": [
-            "const String"
-          ],
-          "capacity": 2,
-          "scope": "local"
-        }
-      ],
+      "containers": [],
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          51,
-          51
+          97,
+          97
         ],
         "cpp_lines": [
-          250,
-          347
+          961,
+          966
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 1971.6,
         "width": 260.0,
         "height": 186.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "loops": [
-        {
-          "loop_type": "for_index",
-          "collection": "zombie_sprites",
-          "iterator_var": "i",
-          "condition": "i < 2",
-          "line": 307
-        },
-        {
-          "loop_type": "for_index",
-          "collection": "zombie_sprites",
-          "iterator_var": "i",
-          "condition": "i < 2",
-          "line": 318
-        }
-      ],
-      "stage": "stage_02_assets"
+      "loops": [],
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "assets::unload_assets",
@@ -3138,23 +3162,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          52,
-          52
+          98,
+          98
         ],
         "cpp_lines": [
-          349,
-          359
+          968,
+          984
         ]
       },
       "gui": {
-        "x": 1178.0,
+        "x": 1789.12,
         "y": 2183.8,
         "width": 260.0,
         "height": 110.0,
         "color_key": "assets",
         "collapsed": false
       },
-      "stage": "stage_02_assets"
+      "stage": "stage_02_assets",
+      "manual": false
     },
     {
       "id": "entities::Bullet",
@@ -3221,23 +3246,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          14,
-          31
+          12,
+          29
         ],
         "cpp_lines": [
-          20,
-          54
+          19,
+          53
         ]
       },
       "gui": {
-        "x": 2552.73,
+        "x": 3140.32,
         "y": 72.0,
         "width": 260.0,
         "height": 286.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Bullet::Bullet",
@@ -3274,23 +3300,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          26,
-          26
+          24,
+          24
         ],
         "cpp_lines": [
-          20,
-          31
+          19,
+          30
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 72.0,
         "width": 260.0,
         "height": 176.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Bullet::move",
@@ -3311,23 +3338,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          27,
-          27
+          25,
+          25
         ],
         "cpp_lines": [
-          33,
-          36
+          32,
+          35
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 275.2,
         "width": 260.0,
         "height": 114.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Bullet::seek",
@@ -3352,23 +3380,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          28,
-          28
+          26,
+          26
         ],
         "cpp_lines": [
-          42,
-          50
+          41,
+          49
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 412.4,
         "width": 260.0,
         "height": 134.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Bullet::draw",
@@ -3384,23 +3413,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          29,
-          29
+          27,
+          27
         ],
         "cpp_lines": [
-          52,
-          54
+          51,
+          53
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 571.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Bullet::collision",
@@ -3425,23 +3455,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          30,
-          30
+          28,
+          28
         ],
         "cpp_lines": [
-          38,
-          40
+          37,
+          39
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 701.6,
         "width": 280.0,
         "height": 134.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Ammo",
@@ -3483,23 +3514,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          33,
-          44
+          31,
+          42
         ],
         "cpp_lines": [
-          56,
-          77
+          55,
+          76
         ]
       },
       "gui": {
-        "x": 2552.73,
+        "x": 3140.32,
         "y": 385.2,
         "width": 260.0,
         "height": 176.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Ammo::Ammo",
@@ -3524,23 +3556,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          40,
-          40
+          38,
+          38
         ],
         "cpp_lines": [
-          56,
-          62
+          55,
+          61
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 860.8,
         "width": 260.0,
         "height": 114.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Ammo::draw",
@@ -3556,23 +3589,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          41,
-          41
+          39,
+          39
         ],
         "cpp_lines": [
-          68,
-          70
+          67,
+          69
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 998.0,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Ammo::collision",
@@ -3597,23 +3631,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          42,
-          42
+          40,
+          40
         ],
         "cpp_lines": [
-          64,
-          66
+          63,
+          65
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 1128.0,
         "width": 260.0,
         "height": 134.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Ammo::seek",
@@ -3642,23 +3677,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          43,
-          43
+          41,
+          41
         ],
         "cpp_lines": [
-          72,
-          77
+          71,
+          76
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 1287.2,
         "width": 260.0,
         "height": 154.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Enemy",
@@ -3715,23 +3751,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          46,
-          61
+          44,
+          59
         ],
         "cpp_lines": [
-          79,
-          115
+          78,
+          119
         ]
       },
       "gui": {
-        "x": 2552.73,
+        "x": 3140.32,
         "y": 588.4,
         "width": 260.0,
         "height": 242.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Enemy::Enemy",
@@ -3752,23 +3789,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          57,
-          57
+          55,
+          55
         ],
         "cpp_lines": [
-          79,
-          91
+          78,
+          90
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 1468.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Enemy::draw",
@@ -3784,23 +3822,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          58,
-          58
+          56,
+          56
         ],
         "cpp_lines": [
-          100,
-          103
+          99,
+          107
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 1598.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Enemy::draw_label",
@@ -3816,23 +3855,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          59,
-          59
+          57,
+          57
         ],
         "cpp_lines": [
-          105,
-          115
+          109,
+          119
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 1728.4,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Enemy::chasing",
@@ -3857,23 +3897,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          60,
-          60
+          58,
+          58
         ],
         "cpp_lines": [
-          93,
-          98
+          92,
+          97
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 1858.4,
         "width": 340.0,
         "height": 134.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Character",
@@ -3961,6 +4002,21 @@
           "default_value": "false"
         },
         {
+          "name": "sfx_rifle",
+          "type": "bool",
+          "default_value": "false"
+        },
+        {
+          "name": "sfx_shotgun",
+          "type": "bool",
+          "default_value": "false"
+        },
+        {
+          "name": "sfx_clipping",
+          "type": "bool",
+          "default_value": "false"
+        },
+        {
           "name": "general_timer",
           "type": "TIMER",
           "default_value": null
@@ -3975,23 +4031,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          63,
-          90
+          61,
+          91
         ],
         "cpp_lines": [
-          117,
-          281
+          121,
+          292
         ]
       },
       "gui": {
-        "x": 2552.73,
+        "x": 3140.32,
         "y": 857.6,
         "width": 260.0,
         "height": 440.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Character::Character",
@@ -4012,23 +4069,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          86,
-          86
+          87,
+          87
         ],
         "cpp_lines": [
-          117,
-          140
+          121,
+          147
         ]
       },
       "gui": {
-        "x": 3204.64,
-        "y": 2015.43,
+        "x": 3745.12,
+        "y": 2017.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Character::update",
@@ -4049,23 +4107,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          87,
-          87
+          88,
+          88
         ],
         "cpp_lines": [
-          142,
-          146
+          149,
+          153
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 2147.6,
         "width": 260.0,
         "height": 114.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Character::draw",
@@ -4090,23 +4149,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          88,
-          88
+          89,
+          89
         ],
         "cpp_lines": [
-          148,
-          156
+          155,
+          163
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 2284.8,
         "width": 260.0,
         "height": 114.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::Character::handle_input",
@@ -4127,16 +4187,16 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          89,
-          89
+          90,
+          90
         ],
         "cpp_lines": [
-          158,
-          281
+          165,
+          292
         ]
       },
       "gui": {
-        "x": 3205.73,
+        "x": 3745.12,
         "y": 2422.0,
         "width": 260.0,
         "height": 166.0,
@@ -4166,321 +4226,8 @@
           "line": 225
         }
       ],
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX",
-      "file_pair": "entities",
-      "kind": "class",
-      "name": "SFX",
-      "parent": null,
-      "visibility": "public",
-      "return_type": null,
-      "parameters": [],
-      "members": [
-        {
-          "name": "name",
-          "type": "String",
-          "default_value": null
-        },
-        {
-          "name": "player_id",
-          "type": "uint64_t",
-          "default_value": "0"
-        },
-        {
-          "name": "timer",
-          "type": "TIMER",
-          "default_value": null
-        },
-        {
-          "name": "length",
-          "type": "float",
-          "default_value": "1000.0f"
-        },
-        {
-          "name": "delay",
-          "type": "float",
-          "default_value": "0.0f"
-        },
-        {
-          "name": "pitch",
-          "type": "float",
-          "default_value": "1.0f"
-        }
-      ],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          92,
-          110
-        ],
-        "cpp_lines": [
-          283,
-          322
-        ]
-      },
-      "gui": {
-        "x": 2552.73,
-        "y": 1324.8,
-        "width": 260.0,
-        "height": 198.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX::SFX",
-      "file_pair": "entities",
-      "kind": "method",
-      "name": "SFX",
-      "parent": "entities::SFX",
-      "visibility": "public",
-      "return_type": null,
-      "parameters": [
-        {
-          "name": "res_path",
-          "type": "const String &"
-        },
-        {
-          "name": "volume",
-          "type": "float"
-        },
-        {
-          "name": "del",
-          "type": "float"
-        },
-        {
-          "name": "len",
-          "type": "float"
-        }
-      ],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          102,
-          103
-        ],
-        "cpp_lines": [
-          283,
-          292
-        ]
-      },
-      "gui": {
-        "x": 3205.73,
-        "y": 2612.2,
-        "width": 260.0,
-        "height": 154.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX::update",
-      "file_pair": "entities",
-      "kind": "method",
-      "name": "update",
-      "parent": "entities::SFX",
-      "visibility": "public",
-      "return_type": "void",
-      "parameters": [
-        {
-          "name": "frame",
-          "type": "float"
-        }
-      ],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          104,
-          104
-        ],
-        "cpp_lines": [
-          294,
-          297
-        ]
-      },
-      "gui": {
-        "x": 3205.73,
-        "y": 2793.4,
-        "width": 260.0,
-        "height": 114.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX::change_pitch",
-      "file_pair": "entities",
-      "kind": "method",
-      "name": "change_pitch",
-      "parent": "entities::SFX",
-      "visibility": "public",
-      "return_type": "void",
-      "parameters": [],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          105,
-          105
-        ],
-        "cpp_lines": [
-          299,
-          302
-        ]
-      },
-      "gui": {
-        "x": 3205.73,
-        "y": 2930.6,
-        "width": 260.0,
-        "height": 110.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX::play",
-      "file_pair": "entities",
-      "kind": "method",
-      "name": "play",
-      "parent": "entities::SFX",
-      "visibility": "public",
-      "return_type": "void",
-      "parameters": [],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          106,
-          106
-        ],
-        "cpp_lines": [
-          304,
-          304
-        ]
-      },
-      "gui": {
-        "x": 3205.73,
-        "y": 3060.6,
-        "width": 260.0,
-        "height": 110.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX::play_sfx",
-      "file_pair": "entities",
-      "kind": "method",
-      "name": "play_sfx",
-      "parent": "entities::SFX",
-      "visibility": "public",
-      "return_type": "void",
-      "parameters": [],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          107,
-          107
-        ],
-        "cpp_lines": [
-          306,
-          311
-        ]
-      },
-      "gui": {
-        "x": 3205.73,
-        "y": 3190.6,
-        "width": 260.0,
-        "height": 110.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX::stop",
-      "file_pair": "entities",
-      "kind": "method",
-      "name": "stop",
-      "parent": "entities::SFX",
-      "visibility": "public",
-      "return_type": "void",
-      "parameters": [
-        {
-          "name": "max_time",
-          "type": "float"
-        }
-      ],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          108,
-          108
-        ],
-        "cpp_lines": [
-          313,
-          320
-        ]
-      },
-      "gui": {
-        "x": 3205.73,
-        "y": 3320.6,
-        "width": 260.0,
-        "height": 110.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::SFX::is_playing",
-      "file_pair": "entities",
-      "kind": "method",
-      "name": "is_playing",
-      "parent": "entities::SFX",
-      "visibility": "public",
-      "return_type": "bool",
-      "parameters": [],
-      "members": [],
-      "containers": [],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          109,
-          109
-        ],
-        "cpp_lines": [
-          322,
-          322
-        ]
-      },
-      "gui": {
-        "x": 3205.73,
-        "y": 3450.6,
-        "width": 260.0,
-        "height": 110.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::active_bullets",
@@ -4512,8 +4259,8 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          112,
-          112
+          93,
+          93
         ],
         "cpp_lines": [
           15,
@@ -4521,14 +4268,15 @@
         ]
       },
       "gui": {
-        "x": 2552.73,
-        "y": 1550.0,
+        "x": 3140.32,
+        "y": 1390.8,
         "width": 280.0,
         "height": 118.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::enemies",
@@ -4560,8 +4308,8 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          113,
-          113
+          94,
+          94
         ],
         "cpp_lines": [
           16,
@@ -4569,14 +4317,15 @@
         ]
       },
       "gui": {
-        "x": 2552.73,
-        "y": 1690.2,
+        "x": 3140.32,
+        "y": 1531.0,
         "width": 260.0,
         "height": 118.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "entities::active_ammo",
@@ -4608,8 +4357,8 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          114,
-          114
+          95,
+          95
         ],
         "cpp_lines": [
           17,
@@ -4617,63 +4366,15 @@
         ]
       },
       "gui": {
-        "x": 2552.73,
-        "y": 1830.4,
+        "x": 3140.32,
+        "y": 1671.2,
         "width": 260.0,
         "height": 118.0,
         "color_key": "entities",
         "collapsed": false
       },
-      "stage": "stage_04_entities"
-    },
-    {
-      "id": "entities::plays",
-      "file_pair": "entities",
-      "kind": "container",
-      "name": "plays",
-      "parent": null,
-      "visibility": "public",
-      "return_type": null,
-      "parameters": [],
-      "members": [
-        {
-          "name": "plays",
-          "type": "std::unordered_map<std::string, bool>",
-          "default_value": null
-        }
-      ],
-      "containers": [
-        {
-          "name": "plays",
-          "container_type": "std::unordered_map",
-          "element_or_kv_types": [
-            "std::string",
-            "bool"
-          ],
-          "capacity": null,
-          "scope": "global"
-        }
-      ],
-      "enum_values": [],
-      "source_ref": {
-        "hpp_lines": [
-          115,
-          115
-        ],
-        "cpp_lines": [
-          18,
-          18
-        ]
-      },
-      "gui": {
-        "x": 2552.73,
-        "y": 1970.6,
-        "width": 260.0,
-        "height": 118.0,
-        "color_key": "entities",
-        "collapsed": false
-      },
-      "stage": "stage_04_entities"
+      "stage": "stage_04_entities",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena",
@@ -4691,13 +4392,13 @@
           "default_value": null
         },
         {
-          "name": "bgm",
-          "type": "SFX",
+          "name": "SFXS",
+          "type": "std::map<String, SFX>",
           "default_value": null
         },
         {
-          "name": "SFXS",
-          "type": "std::unordered_map<std::string, SFX>",
+          "name": "BGMs",
+          "type": "std::map<String, SFX>",
           "default_value": null
         },
         {
@@ -4724,9 +4425,19 @@
       "containers": [
         {
           "name": "SFXS",
-          "container_type": "std::unordered_map",
+          "container_type": "std::map",
           "element_or_kv_types": [
-            "std::string",
+            "String",
+            "SFX"
+          ],
+          "capacity": null,
+          "scope": "member"
+        },
+        {
+          "name": "BGMs",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "String",
             "SFX"
           ],
           "capacity": null,
@@ -4736,23 +4447,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          15,
-          40
+          16,
+          41
         ],
         "cpp_lines": [
-          19,
-          311
+          20,
+          325
         ]
       },
       "gui": {
-        "x": 3770.16,
+        "x": 4189.12,
         "y": 72.0,
         "width": 340.0,
         "height": 244.0,
         "color_key": "arena",
         "collapsed": false
       },
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena::cleanup",
@@ -4768,23 +4480,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          27,
-          27
+          28,
+          28
         ],
         "cpp_lines": [
-          21,
-          34
+          22,
+          42
         ]
       },
       "gui": {
-        "x": 3770.16,
+        "x": 4189.12,
         "y": 344.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
       },
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena::_bind_methods",
@@ -4800,23 +4513,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          30,
-          30
+          31,
+          31
         ],
         "cpp_lines": [
-          311,
-          311
+          325,
+          325
         ]
       },
       "gui": {
-        "x": 3770.16,
+        "x": 4189.12,
         "y": 474.2,
         "width": 260.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
       },
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena::~CallOfGodyArena",
@@ -4832,23 +4546,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          34,
-          34
+          35,
+          35
         ],
         "cpp_lines": [
-          19,
-          19
+          20,
+          20
         ]
       },
       "gui": {
-        "x": 3770.16,
+        "x": 4189.12,
         "y": 604.2,
         "width": 270.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
       },
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena::_ready",
@@ -4864,17 +4579,17 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          36,
-          36
+          37,
+          37
         ],
         "cpp_lines": [
-          36,
-          79
+          44,
+          83
         ]
       },
       "gui": {
-        "x": 3770.16,
-        "y": 735.91,
+        "x": 4189.12,
+        "y": 918.4,
         "width": 260.0,
         "height": 178.0,
         "color_key": "arena",
@@ -4889,7 +4604,8 @@
           "line": 57
         }
       ],
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena::_exit_tree",
@@ -4905,23 +4621,24 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          37,
-          37
+          38,
+          38
         ],
         "cpp_lines": [
-          81,
-          81
+          85,
+          85
         ]
       },
       "gui": {
-        "x": 3770.16,
-        "y": 940.4,
+        "x": 4189.12,
+        "y": 1124.6,
         "width": 260.0,
         "height": 110.0,
         "color_key": "arena",
         "collapsed": false
       },
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena::_process",
@@ -4942,17 +4659,17 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          38,
-          38
+          39,
+          39
         ],
         "cpp_lines": [
-          83,
-          225
+          87,
+          239
         ]
       },
       "gui": {
-        "x": 3770.16,
-        "y": 1070.4,
+        "x": 4189.12,
+        "y": 1254.6,
         "width": 260.0,
         "height": 518.0,
         "color_key": "arena",
@@ -5002,7 +4719,8 @@
           "line": 200
         }
       ],
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "arena::CallOfGodyArena::_draw",
@@ -5028,17 +4746,17 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          39,
-          39
+          40,
+          40
         ],
         "cpp_lines": [
-          227,
-          309
+          241,
+          323
         ]
       },
       "gui": {
-        "x": 3783.07,
-        "y": 1617.31,
+        "x": 4189.12,
+        "y": 1805.8,
         "width": 260.0,
         "height": 408.0,
         "color_key": "arena",
@@ -5081,7 +4799,8 @@
           "line": 295
         }
       ],
-      "stage": "stage_05_arena"
+      "stage": "stage_05_arena",
+      "manual": false
     },
     {
       "id": "register_types::initialize_call_of_gody_module",
@@ -5111,14 +4830,15 @@
         ]
       },
       "gui": {
-        "x": 4273.74,
+        "x": 4839.61,
         "y": 72.0,
         "width": 340.0,
         "height": 114.0,
         "color_key": "register_types",
         "collapsed": false
       },
-      "stage": "stage_06_bootstrap"
+      "stage": "stage_06_bootstrap",
+      "manual": false
     },
     {
       "id": "register_types::uninitialize_call_of_gody_module",
@@ -5148,14 +4868,15 @@
         ]
       },
       "gui": {
-        "x": 4273.74,
+        "x": 4839.61,
         "y": 209.2,
         "width": 340.0,
         "height": 110.0,
         "color_key": "register_types",
         "collapsed": false
       },
-      "stage": "stage_06_bootstrap"
+      "stage": "stage_06_bootstrap",
+      "manual": false
     },
     {
       "id": "register_types::call_of_gody_library_init",
@@ -5190,14 +4911,1657 @@
         ]
       },
       "gui": {
-        "x": 4273.74,
+        "x": 4839.61,
         "y": 339.2,
         "width": 340.0,
         "height": 134.0,
         "color_key": "register_types",
         "collapsed": false
       },
-      "stage": "stage_06_bootstrap"
+      "stage": "stage_06_bootstrap",
+      "manual": false
+    },
+    {
+      "id": "assets::SFX::SFX",
+      "file_pair": "assets",
+      "kind": "method",
+      "name": "SFX",
+      "parent": "assets::SFX",
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [
+        {
+          "name": "res_path",
+          "type": "const String &"
+        },
+        {
+          "name": "volume",
+          "type": "float"
+        },
+        {
+          "name": "del",
+          "type": "float"
+        },
+        {
+          "name": "len",
+          "type": "float"
+        },
+        {
+          "name": "should_play",
+          "type": "bool"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          57,
+          58
+        ],
+        "cpp_lines": [
+          241,
+          252
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 2860.4,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::SFX::update",
+      "file_pair": "assets",
+      "kind": "method",
+      "name": "update",
+      "parent": "assets::SFX",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "frame",
+          "type": "float"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          59,
+          59
+        ],
+        "cpp_lines": [
+          254,
+          257
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 3063.6,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::SFX::change_pitch",
+      "file_pair": "assets",
+      "kind": "method",
+      "name": "change_pitch",
+      "parent": "assets::SFX",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          60,
+          60
+        ],
+        "cpp_lines": [
+          259,
+          262
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 3200.8,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::SFX::play_bgm",
+      "file_pair": "assets",
+      "kind": "method",
+      "name": "play_bgm",
+      "parent": "assets::SFX",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          61,
+          61
+        ],
+        "cpp_lines": [
+          264,
+          264
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 3330.8,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::SFX::play_sfx",
+      "file_pair": "assets",
+      "kind": "method",
+      "name": "play_sfx",
+      "parent": "assets::SFX",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          62,
+          62
+        ],
+        "cpp_lines": [
+          266,
+          271
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 3460.8,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::SFX::stop",
+      "file_pair": "assets",
+      "kind": "method",
+      "name": "stop",
+      "parent": "assets::SFX",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "max_time",
+          "type": "float"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          63,
+          63
+        ],
+        "cpp_lines": [
+          273,
+          280
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 3590.8,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::SFX::is_playing",
+      "file_pair": "assets",
+      "kind": "method",
+      "name": "is_playing",
+      "parent": "assets::SFX",
+      "visibility": "public",
+      "return_type": "bool",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          64,
+          64
+        ],
+        "cpp_lines": [
+          282,
+          282
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 3720.8,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::SFX",
+      "file_pair": "assets",
+      "kind": "struct",
+      "name": "SFX",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "name",
+          "type": "String",
+          "default_value": null
+        },
+        {
+          "name": "player_id",
+          "type": "uint64_t",
+          "default_value": "0"
+        },
+        {
+          "name": "timer",
+          "type": "TIMER",
+          "default_value": null
+        },
+        {
+          "name": "length",
+          "type": "float",
+          "default_value": "1000.0f"
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "default_value": "0.0f"
+        },
+        {
+          "name": "pitch",
+          "type": "float",
+          "default_value": "1.0f"
+        },
+        {
+          "name": "play",
+          "type": "bool",
+          "default_value": "false"
+        }
+      ],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          47,
+          65
+        ],
+        "cpp_lines": [
+          241,
+          282
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 2613.2,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::bgm_paths",
+      "file_pair": "assets",
+      "kind": "container",
+      "name": "bgm_paths",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "bgm_paths",
+          "type": "std::map<String, String>",
+          "default_value": null
+        }
+      ],
+      "containers": [
+        {
+          "name": "bgm_paths",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "String",
+            "String"
+          ],
+          "capacity": null,
+          "scope": "global"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          76,
+          76
+        ],
+        "cpp_lines": [
+          48,
+          48
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 650.0,
+        "y": 1183.4,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::sfx_paths",
+      "file_pair": "assets",
+      "kind": "container",
+      "name": "sfx_paths",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "sfx_paths",
+          "type": "std::map<String, String>",
+          "default_value": null
+        }
+      ],
+      "containers": [
+        {
+          "name": "sfx_paths",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "String",
+            "String"
+          ],
+          "capacity": null,
+          "scope": "global"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          77,
+          77
+        ],
+        "cpp_lines": [
+          49,
+          49
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 650.0,
+        "y": 1453.6,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::read_csv_data_rows",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "read_csv_data_rows",
+      "parent": null,
+      "visibility": "public",
+      "return_type": "std::vector<CsvRow>",
+      "parameters": [
+        {
+          "name": "res_path",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [
+        {
+          "name": "rows",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "CsvRow"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          82,
+          82
+        ],
+        "cpp_lines": [
+          410,
+          444
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 2451.0,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::audio_streams",
+      "file_pair": "assets",
+      "kind": "container",
+      "name": "audio_streams",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "audio_streams",
+          "type": "std::map<String, Ref<AudioStream>>",
+          "default_value": null
+        }
+      ],
+      "containers": [
+        {
+          "name": "audio_streams",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "String",
+            "Ref<AudioStream>"
+          ],
+          "capacity": null,
+          "scope": "global"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          51,
+          51
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 650.0,
+        "y": 1723.8,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::scan_audio_directory",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "scan_audio_directory",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "dir_path",
+          "type": "const String &"
+        },
+        {
+          "name": "target_map",
+          "type": "std::map<String, String> &"
+        }
+      ],
+      "members": [],
+      "containers": [
+        {
+          "name": "audio_files",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "String"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          534,
+          568
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1789.12,
+        "y": 2313.8,
+        "width": 260.0,
+        "height": 110.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::clear_audio_player",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "clear_audio_player",
+      "parent": null,
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "player_id",
+          "type": "uint64_t"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          45,
+          45
+        ],
+        "cpp_lines": [
+          227,
+          235
+        ]
+      },
+      "stage": "stage_02_assets",
+      "description": "",
+      "gui": {
+        "x": 1463.12,
+        "y": 72.0,
+        "width": 290.0,
+        "height": 114.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "manual": false
+    },
+    {
+      "id": "assets::CsvRow",
+      "file_pair": "assets",
+      "kind": "struct",
+      "name": "CsvRow",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "line_number",
+          "type": "int",
+          "default_value": "0"
+        },
+        {
+          "name": "raw_line",
+          "type": "String",
+          "default_value": null
+        },
+        {
+          "name": "columns",
+          "type": "PackedStringArray",
+          "default_value": null
+        }
+      ],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          67,
+          71
+        ],
+        "cpp_lines": null
+      },
+      "gui": {
+        "x": 662.0,
+        "y": 3870.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::build_zombie_atlas",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "build_zombie_atlas",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "zombie_keys",
+          "type": "const std::vector<String> &"
+        }
+      ],
+      "members": [],
+      "containers": [
+        {
+          "name": "valid_keys",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "String"
+          ],
+          "capacity": null,
+          "scope": "local"
+        },
+        {
+          "name": "images",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "Ref<Image>"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          786,
+          863
+        ]
+      },
+      "gui": {
+        "x": 1002.0,
+        "y": 3870.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::config_paths",
+      "file_pair": "assets",
+      "kind": "container",
+      "name": "config_paths",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "config_paths",
+          "type": "std::map<String, String>",
+          "default_value": null
+        }
+      ],
+      "containers": [
+        {
+          "name": "config_paths",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "String",
+            "String"
+          ],
+          "capacity": null,
+          "scope": "global"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          74,
+          74
+        ],
+        "cpp_lines": [
+          46,
+          46
+        ]
+      },
+      "gui": {
+        "x": 1342.0,
+        "y": 3870.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::extract_rgba8_image",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "extract_rgba8_image",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "Ref<Image>",
+      "parameters": [
+        {
+          "name": "tex_ref",
+          "type": "const Ref<Texture2D> &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          703,
+          723
+        ]
+      },
+      "gui": {
+        "x": 1682.0,
+        "y": 3870.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::find_texture_case_insensitive",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "find_texture_case_insensitive",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "Ref<Texture2D>",
+      "parameters": [
+        {
+          "name": "target_key",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          725,
+          733
+        ]
+      },
+      "gui": {
+        "x": 662.0,
+        "y": 4090.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::get_config_path",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "get_config_path",
+      "parent": null,
+      "visibility": "public",
+      "return_type": "String",
+      "parameters": [
+        {
+          "name": "bank_name",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          80,
+          80
+        ],
+        "cpp_lines": [
+          365,
+          371
+        ]
+      },
+      "gui": {
+        "x": 1002.0,
+        "y": 4090.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::get_texture",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "get_texture",
+      "parent": null,
+      "visibility": "public",
+      "return_type": "Ref<Texture2D>",
+      "parameters": [
+        {
+          "name": "key",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          81,
+          81
+        ],
+        "cpp_lines": [
+          373,
+          379
+        ]
+      },
+      "gui": {
+        "x": 1342.0,
+        "y": 4090.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::has_extension",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "has_extension",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "bool",
+      "parameters": [
+        {
+          "name": "ext",
+          "type": "const String &"
+        },
+        {
+          "name": "allowed_extensions",
+          "type": "const std::vector<String> &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          288,
+          296
+        ]
+      },
+      "gui": {
+        "x": 1682.0,
+        "y": 4090.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::is_ignored_sidecar_extension",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "is_ignored_sidecar_extension",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "bool",
+      "parameters": [
+        {
+          "name": "ext",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          298,
+          301
+        ]
+      },
+      "gui": {
+        "x": 662.0,
+        "y": 4310.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::load_audio_assets",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "load_audio_assets",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          570,
+          574
+        ]
+      },
+      "gui": {
+        "x": 1002.0,
+        "y": 4310.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::load_audio_bank",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "load_audio_bank",
+      "parent": null,
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "bank_name",
+          "type": "const String &"
+        },
+        {
+          "name": "discovered_paths",
+          "type": "const std::map<String, String> &"
+        },
+        {
+          "name": "out_map",
+          "type": "std::map<String, SFX> &"
+        }
+      ],
+      "members": [],
+      "containers": [
+        {
+          "name": "rows",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "CsvRow"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          83,
+          85
+        ],
+        "cpp_lines": [
+          576,
+          653
+        ]
+      },
+      "gui": {
+        "x": 1342.0,
+        "y": 4310.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::load_default_font",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "load_default_font",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          865,
+          871
+        ]
+      },
+      "gui": {
+        "x": 1682.0,
+        "y": 4310.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::load_textures",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "load_textures",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [
+        {
+          "name": "image_files",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "String"
+          ],
+          "capacity": null,
+          "scope": "local"
+        },
+        {
+          "name": "configs",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "TextureConfigEntry"
+          ],
+          "capacity": null,
+          "scope": "local"
+        },
+        {
+          "name": "zombie_keys",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "String"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          873,
+          959
+        ]
+      },
+      "gui": {
+        "x": 662.0,
+        "y": 4530.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::log_csv_row_error",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "log_csv_row_error",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "csv_path",
+          "type": "const String &"
+        },
+        {
+          "name": "row",
+          "type": "const CsvRow &"
+        },
+        {
+          "name": "reason",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          527,
+          532
+        ]
+      },
+      "gui": {
+        "x": 1002.0,
+        "y": 4530.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::parse_fallback_color",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "parse_fallback_color",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "bool",
+      "parameters": [
+        {
+          "name": "raw",
+          "type": "const String &"
+        },
+        {
+          "name": "out_color",
+          "type": "Color &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          481,
+          525
+        ]
+      },
+      "gui": {
+        "x": 1342.0,
+        "y": 4530.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::parse_strict_bool",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "parse_strict_bool",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "bool",
+      "parameters": [
+        {
+          "name": "raw",
+          "type": "const String &"
+        },
+        {
+          "name": "out_value",
+          "type": "bool &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          468,
+          479
+        ]
+      },
+      "gui": {
+        "x": 1682.0,
+        "y": 4530.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::parse_strict_float",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "parse_strict_float",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "bool",
+      "parameters": [
+        {
+          "name": "raw",
+          "type": "const String &"
+        },
+        {
+          "name": "out_value",
+          "type": "float &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          446,
+          457
+        ]
+      },
+      "gui": {
+        "x": 662.0,
+        "y": 4750.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::parse_strict_int",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "parse_strict_int",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "bool",
+      "parameters": [
+        {
+          "name": "raw",
+          "type": "const String &"
+        },
+        {
+          "name": "out_value",
+          "type": "int &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          459,
+          466
+        ]
+      },
+      "gui": {
+        "x": 1002.0,
+        "y": 4750.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::parse_texture_configs",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "parse_texture_configs",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "std::vector<TextureConfigEntry>",
+      "parameters": [],
+      "members": [],
+      "containers": [
+        {
+          "name": "entries",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "TextureConfigEntry"
+          ],
+          "capacity": null,
+          "scope": "local"
+        },
+        {
+          "name": "rows",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "CsvRow"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          735,
+          784
+        ]
+      },
+      "gui": {
+        "x": 1342.0,
+        "y": 4750.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::scan_asset_directory",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "scan_asset_directory",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "std::vector<String>",
+      "parameters": [
+        {
+          "name": "dir_path",
+          "type": "const String &"
+        },
+        {
+          "name": "allowed_extensions",
+          "type": "const std::vector<String> &"
+        },
+        {
+          "name": "warn_on_unexpected",
+          "type": "bool"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          303,
+          345
+        ]
+      },
+      "gui": {
+        "x": 1682.0,
+        "y": 4750.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::scan_config_files",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "scan_config_files",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "assets_root",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [
+        {
+          "name": "csv_files",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "String"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          347,
+          363
+        ]
+      },
+      "gui": {
+        "x": 662.0,
+        "y": 4970.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::split_csv_line",
+      "file_pair": "assets",
+      "kind": "function",
+      "name": "split_csv_line",
+      "parent": null,
+      "visibility": "internal",
+      "return_type": "PackedStringArray",
+      "parameters": [
+        {
+          "name": "line",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": null,
+        "cpp_lines": [
+          381,
+          408
+        ]
+      },
+      "gui": {
+        "x": 1002.0,
+        "y": 4970.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::texture_paths",
+      "file_pair": "assets",
+      "kind": "container",
+      "name": "texture_paths",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "texture_paths",
+          "type": "std::map<String, String>",
+          "default_value": null
+        }
+      ],
+      "containers": [
+        {
+          "name": "texture_paths",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "String",
+            "String"
+          ],
+          "capacity": null,
+          "scope": "global"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          75,
+          75
+        ],
+        "cpp_lines": [
+          47,
+          47
+        ]
+      },
+      "gui": {
+        "x": 1342.0,
+        "y": 4970.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
+    },
+    {
+      "id": "assets::textures",
+      "file_pair": "assets",
+      "kind": "container",
+      "name": "textures",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "textures",
+          "type": "std::map<String, Ref<Texture2D>>",
+          "default_value": null
+        }
+      ],
+      "containers": [
+        {
+          "name": "textures",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "String",
+            "Ref<Texture2D>"
+          ],
+          "capacity": null,
+          "scope": "global"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          78,
+          78
+        ],
+        "cpp_lines": [
+          50,
+          50
+        ]
+      },
+      "gui": {
+        "x": 1682.0,
+        "y": 4970.8,
+        "width": 280.0,
+        "height": 170.0,
+        "color_key": "assets",
+        "collapsed": false
+      },
+      "stage": "stage_02_assets",
+      "manual": false
     }
   ],
   "connections": [
@@ -5472,16 +6836,6 @@
       "highlighted": false
     },
     {
-      "id": "assets_e003",
-      "from_node": "assets::load_assets",
-      "from_port": "symbol",
-      "to_node": "utils::name_from_path",
-      "to_port": "callee",
-      "data_type": "String",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
       "id": "assets_e004",
       "from_node": "assets::load_assets",
       "from_port": "zombie_paths",
@@ -5489,7 +6843,7 @@
       "to_port": "res_path",
       "data_type": "const String &",
       "relation": "param_flow",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_e005",
@@ -5499,7 +6853,7 @@
       "to_port": "my_size",
       "data_type": "int",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_e006",
@@ -5509,7 +6863,7 @@
       "to_port": "GREEN_C",
       "data_type": "const Color",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_e007",
@@ -5519,7 +6873,7 @@
       "to_port": "BLUE_C",
       "data_type": "const Color",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_e008",
@@ -5529,7 +6883,7 @@
       "to_port": "BLACK_C",
       "data_type": "const Color",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_e009",
@@ -5539,7 +6893,7 @@
       "to_port": "SKIN_COLORS",
       "data_type": "const Color [5]",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i001",
@@ -5722,26 +7076,6 @@
       "highlighted": false
     },
     {
-      "id": "assets_i019",
-      "from_node": "assets::load_image_from_texture_asset",
-      "from_port": "symbol",
-      "to_node": "assets::load_texture_asset",
-      "to_port": "callee",
-      "data_type": "Ref<Texture2D>",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
-      "id": "assets_i020",
-      "from_node": "assets::load_image_from_texture_asset",
-      "from_port": "res_path",
-      "to_node": "assets::load_texture_asset",
-      "to_port": "res_path",
-      "data_type": "const String &",
-      "relation": "param_flow",
-      "highlighted": false
-    },
-    {
       "id": "assets_i021",
       "from_node": "assets::load_assets",
       "from_port": "symbol",
@@ -5749,27 +7083,7 @@
       "to_port": "default_font",
       "data_type": "Ref<Font>",
       "relation": "member_write",
-      "highlighted": false
-    },
-    {
-      "id": "assets_i022",
-      "from_node": "assets::load_assets",
-      "from_port": "symbol",
-      "to_node": "assets::load_image_from_texture_asset",
-      "to_port": "callee",
-      "data_type": "Ref<Image>",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
-      "id": "assets_i023",
-      "from_node": "assets::load_assets",
-      "from_port": "zombie_paths",
-      "to_node": "assets::load_image_from_texture_asset",
-      "to_port": "res_path",
-      "data_type": "const String &",
-      "relation": "param_flow",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i024",
@@ -5779,7 +7093,7 @@
       "to_port": "zombie_rects",
       "data_type": "Rect2 [2]",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i025",
@@ -5789,7 +7103,7 @@
       "to_port": "zombie_atlas",
       "data_type": "Ref<Texture2D>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i026",
@@ -5799,7 +7113,7 @@
       "to_port": "zombie_atlas",
       "data_type": "Ref<Texture2D>",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i027",
@@ -5809,7 +7123,7 @@
       "to_port": "zombie_rects",
       "data_type": "Rect2 [2]",
       "relation": "member_read",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i028",
@@ -5819,7 +7133,7 @@
       "to_port": "zombie_sprites",
       "data_type": "Ref<Texture2D> [2]",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i029",
@@ -5829,7 +7143,7 @@
       "to_port": "callee",
       "data_type": "Ref<Texture2D>",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i030",
@@ -5839,7 +7153,7 @@
       "to_port": "callee",
       "data_type": "Ref<Texture2D>",
       "relation": "call",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i031",
@@ -5849,7 +7163,7 @@
       "to_port": "ammo_box",
       "data_type": "Ref<Texture2D>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i032",
@@ -5859,7 +7173,7 @@
       "to_port": "player_sprite",
       "data_type": "Ref<Texture2D>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i033",
@@ -5869,7 +7183,7 @@
       "to_port": "Gun",
       "data_type": "Ref<Texture2D>",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i034",
@@ -5879,7 +7193,7 @@
       "to_port": "gun_half_size",
       "data_type": "Vector2",
       "relation": "member_write",
-      "highlighted": false
+      "highlighted": true
     },
     {
       "id": "assets_i035",
@@ -6682,8 +7996,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_ctor_to_name_from_path",
-      "from_node": "entities::SFX::SFX",
+      "id": "a_sfx_ctor_to_name_from_path",
+      "from_node": "assets::SFX::SFX",
       "from_port": "res_path",
       "to_node": "utils::name_from_path",
       "to_port": "res_path",
@@ -6692,8 +8006,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_ctor_res_path_to_create_audio",
-      "from_node": "entities::SFX::SFX",
+      "id": "a_sfx_ctor_res_path_to_create_audio",
+      "from_node": "assets::SFX::SFX",
       "from_port": "res_path",
       "to_node": "assets::create_audio_player",
       "to_port": "res_path",
@@ -6702,8 +8016,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_ctor_volume_to_create_audio",
-      "from_node": "entities::SFX::SFX",
+      "id": "a_sfx_ctor_volume_to_create_audio",
+      "from_node": "assets::SFX::SFX",
       "from_port": "volume",
       "to_node": "assets::create_audio_player",
       "to_port": "volume_linear",
@@ -6712,8 +8026,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_ctor_del_to_timer_ctor",
-      "from_node": "entities::SFX::SFX",
+      "id": "a_sfx_ctor_del_to_timer_ctor",
+      "from_node": "assets::SFX::SFX",
       "from_port": "del",
       "to_node": "utils::TIMER::TIMER",
       "to_port": "t",
@@ -6722,8 +8036,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_update_frame_to_timer_update",
-      "from_node": "entities::SFX::update",
+      "id": "a_sfx_update_frame_to_timer_update",
+      "from_node": "assets::SFX::update",
       "from_port": "frame",
       "to_node": "utils::TIMER::update",
       "to_port": "dt",
@@ -6732,8 +8046,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_change_pitch_to_get_random_value",
-      "from_node": "entities::SFX::change_pitch",
+      "id": "a_sfx_change_pitch_to_get_random_value",
+      "from_node": "assets::SFX::change_pitch",
       "from_port": "symbol",
       "to_node": "utils::get_random_value",
       "to_port": "callee",
@@ -6742,8 +8056,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_change_pitch_to_audio_set_pitch",
-      "from_node": "entities::SFX::change_pitch",
+      "id": "a_sfx_change_pitch_to_audio_set_pitch",
+      "from_node": "assets::SFX::change_pitch",
       "from_port": "symbol",
       "to_node": "assets::audio_set_pitch",
       "to_port": "callee",
@@ -6752,8 +8066,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_player_id_to_audio_set_pitch",
-      "from_node": "entities::SFX",
+      "id": "a_sfx_player_id_to_audio_set_pitch",
+      "from_node": "assets::SFX",
       "from_port": "player_id",
       "to_node": "assets::audio_set_pitch",
       "to_port": "player_id",
@@ -6762,8 +8076,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_pitch_to_audio_set_pitch",
-      "from_node": "entities::SFX",
+      "id": "a_sfx_pitch_to_audio_set_pitch",
+      "from_node": "assets::SFX",
       "from_port": "pitch",
       "to_node": "assets::audio_set_pitch",
       "to_port": "pitch",
@@ -6772,8 +8086,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_play_to_audio_play",
-      "from_node": "entities::SFX::play",
+      "id": "a_sfx_play_to_audio_play",
+      "from_node": "assets::SFX::play_bgm",
       "from_port": "symbol",
       "to_node": "assets::audio_play",
       "to_port": "callee",
@@ -6782,8 +8096,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_player_id_to_audio_play",
-      "from_node": "entities::SFX",
+      "id": "a_sfx_player_id_to_audio_play",
+      "from_node": "assets::SFX",
       "from_port": "player_id",
       "to_node": "assets::audio_play",
       "to_port": "player_id",
@@ -6792,8 +8106,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_play_sfx_to_timer_ready",
-      "from_node": "entities::SFX::play_sfx",
+      "id": "a_sfx_play_sfx_to_timer_ready",
+      "from_node": "assets::SFX::play_sfx",
       "from_port": "symbol",
       "to_node": "utils::TIMER::ready",
       "to_port": "callee",
@@ -6802,8 +8116,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_play_sfx_to_audio_play",
-      "from_node": "entities::SFX::play_sfx",
+      "id": "a_sfx_play_sfx_to_audio_play",
+      "from_node": "assets::SFX::play_sfx",
       "from_port": "symbol",
       "to_node": "assets::audio_play",
       "to_port": "callee",
@@ -6812,8 +8126,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_play_sfx_to_timer_reset",
-      "from_node": "entities::SFX::play_sfx",
+      "id": "a_sfx_play_sfx_to_timer_reset",
+      "from_node": "assets::SFX::play_sfx",
       "from_port": "symbol",
       "to_node": "utils::TIMER::reset",
       "to_port": "callee",
@@ -6822,8 +8136,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_stop_to_audio_stop",
-      "from_node": "entities::SFX::stop",
+      "id": "a_sfx_stop_to_audio_stop",
+      "from_node": "assets::SFX::stop",
       "from_port": "symbol",
       "to_node": "assets::audio_stop",
       "to_port": "callee",
@@ -6832,8 +8146,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_player_id_to_audio_stop",
-      "from_node": "entities::SFX",
+      "id": "a_sfx_player_id_to_audio_stop",
+      "from_node": "assets::SFX",
       "from_port": "player_id",
       "to_node": "assets::audio_stop",
       "to_port": "player_id",
@@ -6842,8 +8156,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_stop_to_timer_reset",
-      "from_node": "entities::SFX::stop",
+      "id": "a_sfx_stop_to_timer_reset",
+      "from_node": "assets::SFX::stop",
       "from_port": "symbol",
       "to_node": "utils::TIMER::reset",
       "to_port": "callee",
@@ -6852,8 +8166,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_is_playing_to_audio_is_playing",
-      "from_node": "entities::SFX::is_playing",
+      "id": "a_sfx_is_playing_to_audio_is_playing",
+      "from_node": "assets::SFX::is_playing",
       "from_port": "symbol",
       "to_node": "assets::audio_is_playing",
       "to_port": "callee",
@@ -6862,8 +8176,8 @@
       "highlighted": false
     },
     {
-      "id": "e_sfx_player_id_to_audio_is_playing",
-      "from_node": "entities::SFX",
+      "id": "a_sfx_player_id_to_audio_is_playing",
+      "from_node": "assets::SFX",
       "from_port": "player_id",
       "to_node": "assets::audio_is_playing",
       "to_port": "player_id",
@@ -7082,50 +8396,40 @@
       "highlighted": false
     },
     {
-      "id": "e_int_char_input_write_plays",
-      "from_node": "entities::Character::handle_input",
+      "id": "a_int_sfx_ctor_write",
+      "from_node": "assets::SFX::SFX",
       "from_port": "symbol",
-      "to_node": "entities::plays",
-      "to_port": "plays",
-      "data_type": "std::unordered_map<std::string, bool>",
-      "relation": "member_write",
-      "highlighted": false
-    },
-    {
-      "id": "e_int_sfx_ctor_write",
-      "from_node": "entities::SFX::SFX",
-      "from_port": "symbol",
-      "to_node": "entities::SFX",
+      "to_node": "assets::SFX",
       "to_port": "player_id",
       "data_type": "uint64_t",
       "relation": "member_write",
       "highlighted": false
     },
     {
-      "id": "e_int_sfx_update_write_timer",
-      "from_node": "entities::SFX::update",
+      "id": "a_int_sfx_update_write_timer",
+      "from_node": "assets::SFX::update",
       "from_port": "symbol",
-      "to_node": "entities::SFX",
+      "to_node": "assets::SFX",
       "to_port": "timer",
       "data_type": "TIMER",
       "relation": "member_write",
       "highlighted": false
     },
     {
-      "id": "e_int_sfx_change_pitch_write_pitch",
-      "from_node": "entities::SFX::change_pitch",
+      "id": "a_int_sfx_change_pitch_write_pitch",
+      "from_node": "assets::SFX::change_pitch",
       "from_port": "symbol",
-      "to_node": "entities::SFX",
+      "to_node": "assets::SFX",
       "to_port": "pitch",
       "data_type": "float",
       "relation": "member_write",
       "highlighted": false
     },
     {
-      "id": "e_int_sfx_stop_to_is_playing",
-      "from_node": "entities::SFX::stop",
+      "id": "a_int_sfx_stop_to_is_playing",
+      "from_node": "assets::SFX::stop",
       "from_port": "symbol",
-      "to_node": "entities::SFX::is_playing",
+      "to_node": "assets::SFX::is_playing",
       "to_port": "callee",
       "data_type": "bool",
       "relation": "call",
@@ -7192,16 +8496,6 @@
       "highlighted": false
     },
     {
-      "id": "arena_out_004",
-      "from_node": "arena::CallOfGodyArena::cleanup",
-      "from_port": "symbol",
-      "to_node": "entities::plays",
-      "to_port": "plays",
-      "data_type": "std::unordered_map<std::string, bool>",
-      "relation": "member_write",
-      "highlighted": false
-    },
-    {
       "id": "arena_out_005",
       "from_node": "arena::CallOfGodyArena::cleanup",
       "from_port": "symbol",
@@ -7229,7 +8523,7 @@
       "to_port": "game_over",
       "data_type": "bool",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_008",
@@ -7239,7 +8533,7 @@
       "to_port": "active_bullets",
       "data_type": "std::vector<Bullet>",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_009",
@@ -7249,7 +8543,7 @@
       "to_port": "enemies",
       "data_type": "std::vector<Enemy>",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_010",
@@ -7259,17 +8553,7 @@
       "to_port": "active_ammo",
       "data_type": "std::vector<Ammo>",
       "relation": "member_write",
-      "highlighted": true
-    },
-    {
-      "id": "arena_out_011",
-      "from_node": "arena::CallOfGodyArena::_ready",
-      "from_port": "symbol",
-      "to_node": "entities::plays",
-      "to_port": "plays",
-      "data_type": "std::unordered_map<std::string, bool>",
-      "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_012",
@@ -7279,7 +8563,7 @@
       "to_port": "WIDTH",
       "data_type": "float",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_013",
@@ -7289,7 +8573,7 @@
       "to_port": "HEIGHT",
       "data_type": "float",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_014",
@@ -7299,7 +8583,7 @@
       "to_port": "WIDTH",
       "data_type": "float",
       "relation": "member_read",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_015",
@@ -7309,7 +8593,7 @@
       "to_port": "HEIGHT",
       "data_type": "float",
       "relation": "member_read",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_016",
@@ -7319,7 +8603,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_017",
@@ -7329,7 +8613,7 @@
       "to_port": "node_id",
       "data_type": "uint64_t",
       "relation": "param_flow",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_018",
@@ -7349,7 +8633,7 @@
       "to_port": "callee",
       "data_type": "String",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_020",
@@ -7359,7 +8643,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_021",
@@ -7369,7 +8653,7 @@
       "to_port": "start_pos",
       "data_type": "Vector2",
       "relation": "param_flow",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_022",
@@ -7379,7 +8663,7 @@
       "to_port": "starting_zombies",
       "data_type": "int",
       "relation": "member_read",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_023",
@@ -7389,7 +8673,7 @@
       "to_port": "callee",
       "data_type": "int",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_024",
@@ -7399,7 +8683,7 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_025",
@@ -7409,17 +8693,7 @@
       "to_port": "spr",
       "data_type": "int",
       "relation": "param_flow",
-      "highlighted": true
-    },
-    {
-      "id": "arena_out_026",
-      "from_node": "arena::CallOfGodyArena::_ready",
-      "from_port": "symbol",
-      "to_node": "entities::SFX::SFX",
-      "to_port": "callee",
-      "data_type": "void",
-      "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_027",
@@ -7429,17 +8703,17 @@
       "to_port": "callee",
       "data_type": "Engine &",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_028",
       "from_node": "arena::CallOfGodyArena::_ready",
       "from_port": "symbol",
-      "to_node": "entities::SFX::play",
+      "to_node": "assets::SFX::play_bgm",
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_out_029",
@@ -7495,7 +8769,7 @@
       "id": "arena_out_034",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX::is_playing",
+      "to_node": "assets::SFX::is_playing",
       "to_port": "callee",
       "data_type": "bool",
       "relation": "call",
@@ -7505,7 +8779,7 @@
       "id": "arena_out_035",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX::play",
+      "to_node": "assets::SFX::play_bgm",
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
@@ -7539,26 +8813,6 @@
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
-      "highlighted": false
-    },
-    {
-      "id": "arena_out_039",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "entities::plays",
-      "to_port": "plays",
-      "data_type": "std::unordered_map<std::string, bool>",
-      "relation": "member_write",
-      "highlighted": false
-    },
-    {
-      "id": "arena_out_040",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "entities::plays",
-      "to_port": "plays",
-      "data_type": "std::unordered_map<std::string, bool>",
-      "relation": "member_read",
       "highlighted": false
     },
     {
@@ -7955,7 +9209,7 @@
       "id": "arena_out_080",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX::update",
+      "to_node": "assets::SFX::update",
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
@@ -7965,7 +9219,7 @@
       "id": "arena_out_081",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "frame",
-      "to_node": "entities::SFX::update",
+      "to_node": "assets::SFX::update",
       "to_port": "frame",
       "data_type": "float",
       "relation": "param_flow",
@@ -7975,7 +9229,7 @@
       "id": "arena_out_082",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX::change_pitch",
+      "to_node": "assets::SFX::change_pitch",
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
@@ -7985,7 +9239,7 @@
       "id": "arena_out_083",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX::play_sfx",
+      "to_node": "assets::SFX::play_sfx",
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
@@ -7995,7 +9249,7 @@
       "id": "arena_out_084",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX::stop",
+      "to_node": "assets::SFX::stop",
       "to_port": "callee",
       "data_type": "void",
       "relation": "call",
@@ -8005,7 +9259,7 @@
       "id": "arena_out_085",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "max_time",
-      "to_node": "entities::SFX::stop",
+      "to_node": "assets::SFX::stop",
       "to_port": "max_time",
       "data_type": "float",
       "relation": "param_flow",
@@ -8065,7 +9319,7 @@
       "id": "arena_out_091",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX",
+      "to_node": "assets::SFX",
       "to_port": "delay",
       "data_type": "float",
       "relation": "member_write",
@@ -8075,7 +9329,7 @@
       "id": "arena_out_092",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "symbol",
-      "to_node": "entities::SFX",
+      "to_node": "assets::SFX",
       "to_port": "length",
       "data_type": "float",
       "relation": "member_read",
@@ -8377,17 +9631,7 @@
       "from_port": "symbol",
       "to_node": "arena::CallOfGodyArena",
       "to_port": "SFXS",
-      "data_type": "std::unordered_map<std::string, SFX>",
-      "relation": "member_write",
-      "highlighted": false
-    },
-    {
-      "id": "arena_int_004",
-      "from_node": "arena::CallOfGodyArena::cleanup",
-      "from_port": "symbol",
-      "to_node": "arena::CallOfGodyArena",
-      "to_port": "bgm",
-      "data_type": "SFX",
+      "data_type": "std::map<String, SFX>",
       "relation": "member_write",
       "highlighted": false
     },
@@ -8409,7 +9653,7 @@
       "to_port": "initialized",
       "data_type": "bool",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_int_007",
@@ -8419,7 +9663,7 @@
       "to_port": "graphics_api_version",
       "data_type": "String",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_int_008",
@@ -8429,17 +9673,7 @@
       "to_port": "player",
       "data_type": "Character",
       "relation": "member_write",
-      "highlighted": true
-    },
-    {
-      "id": "arena_int_009",
-      "from_node": "arena::CallOfGodyArena::_ready",
-      "from_port": "symbol",
-      "to_node": "arena::CallOfGodyArena",
-      "to_port": "bgm",
-      "data_type": "SFX",
-      "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_int_010",
@@ -8447,9 +9681,9 @@
       "from_port": "symbol",
       "to_node": "arena::CallOfGodyArena",
       "to_port": "SFXS",
-      "data_type": "std::unordered_map<std::string, SFX>",
+      "data_type": "std::map<String, SFX>",
       "relation": "member_write",
-      "highlighted": true
+      "highlighted": false
     },
     {
       "id": "arena_int_011",
@@ -8487,7 +9721,7 @@
       "from_port": "symbol",
       "to_node": "arena::CallOfGodyArena",
       "to_port": "SFXS",
-      "data_type": "std::unordered_map<std::string, SFX>",
+      "data_type": "std::map<String, SFX>",
       "relation": "member_write",
       "highlighted": false
     },
@@ -8579,6 +9813,396 @@
       "to_port": "WIDTH",
       "data_type": "float",
       "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "a_scan_to_name_from_path",
+      "from_node": "assets::scan_audio_directory",
+      "from_port": "symbol",
+      "to_node": "utils::name_from_path",
+      "to_port": "callee",
+      "data_type": "String",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "a_scan_to_load_ogg",
+      "from_node": "assets::scan_audio_directory",
+      "from_port": "symbol",
+      "to_node": "assets::load_ogg_asset",
+      "to_port": "callee",
+      "data_type": "Ref<AudioStream>",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "a_scan_write_streams",
+      "from_node": "assets::scan_audio_directory",
+      "from_port": "symbol",
+      "to_node": "assets::audio_streams",
+      "to_port": "audio_streams",
+      "data_type": "std::map<String, Ref<AudioStream>>",
+      "relation": "member_write",
+      "highlighted": false
+    },
+    {
+      "id": "a_load_to_scan",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::scan_audio_directory",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": true
+    },
+    {
+      "id": "a_load_write_bgm_paths",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::bgm_paths",
+      "to_port": "bgm_paths",
+      "data_type": "std::map<String, String>",
+      "relation": "member_write",
+      "highlighted": true
+    },
+    {
+      "id": "a_load_write_sfx_paths",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::sfx_paths",
+      "to_port": "sfx_paths",
+      "data_type": "std::map<String, String>",
+      "relation": "member_write",
+      "highlighted": true
+    },
+    {
+      "id": "a_load_write_streams",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::audio_streams",
+      "to_port": "audio_streams",
+      "data_type": "std::map<String, Ref<AudioStream>>",
+      "relation": "member_write",
+      "highlighted": true
+    },
+    {
+      "id": "a_unload_write_bgm_paths",
+      "from_node": "assets::unload_assets",
+      "from_port": "symbol",
+      "to_node": "assets::bgm_paths",
+      "to_port": "bgm_paths",
+      "data_type": "std::map<String, String>",
+      "relation": "member_write",
+      "highlighted": false
+    },
+    {
+      "id": "a_unload_write_sfx_paths",
+      "from_node": "assets::unload_assets",
+      "from_port": "symbol",
+      "to_node": "assets::sfx_paths",
+      "to_port": "sfx_paths",
+      "data_type": "std::map<String, String>",
+      "relation": "member_write",
+      "highlighted": false
+    },
+    {
+      "id": "a_unload_write_streams",
+      "from_node": "assets::unload_assets",
+      "from_port": "symbol",
+      "to_node": "assets::audio_streams",
+      "to_port": "audio_streams",
+      "data_type": "std::map<String, Ref<AudioStream>>",
+      "relation": "member_write",
+      "highlighted": false
+    },
+    {
+      "id": "a_create_audio_read_streams",
+      "from_node": "assets::create_audio_player",
+      "from_port": "symbol",
+      "to_node": "assets::audio_streams",
+      "to_port": "audio_streams",
+      "data_type": "std::map<String, Ref<AudioStream>>",
+      "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "arena_cleanup_write_bgms",
+      "from_node": "arena::CallOfGodyArena::cleanup",
+      "from_port": "symbol",
+      "to_node": "arena::CallOfGodyArena",
+      "to_port": "BGMs",
+      "data_type": "std::map<String, SFX>",
+      "relation": "member_write",
+      "highlighted": false
+    },
+    {
+      "id": "arena_ready_read_bgm_paths",
+      "from_node": "arena::CallOfGodyArena::_ready",
+      "from_port": "symbol",
+      "to_node": "assets::bgm_paths",
+      "to_port": "bgm_paths",
+      "data_type": "std::map<String, String>",
+      "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "arena_ready_read_sfx_paths",
+      "from_node": "arena::CallOfGodyArena::_ready",
+      "from_port": "symbol",
+      "to_node": "assets::sfx_paths",
+      "to_port": "sfx_paths",
+      "data_type": "std::map<String, String>",
+      "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "arena_ready_write_bgms",
+      "from_node": "arena::CallOfGodyArena::_ready",
+      "from_port": "symbol",
+      "to_node": "arena::CallOfGodyArena",
+      "to_port": "BGMs",
+      "data_type": "std::map<String, SFX>",
+      "relation": "member_write",
+      "highlighted": false
+    },
+    {
+      "id": "arena_process_read_bgms",
+      "from_node": "arena::CallOfGodyArena::_process",
+      "from_port": "symbol",
+      "to_node": "arena::CallOfGodyArena",
+      "to_port": "BGMs",
+      "data_type": "std::map<String, SFX>",
+      "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "arena_process_write_sfx_play",
+      "from_node": "arena::CallOfGodyArena::_process",
+      "from_port": "symbol",
+      "to_node": "assets::SFX",
+      "to_port": "play",
+      "data_type": "bool",
+      "relation": "member_write",
+      "highlighted": false
+    },
+    {
+      "id": "arena_process_read_char_sfx_rifle",
+      "from_node": "arena::CallOfGodyArena::_process",
+      "from_port": "symbol",
+      "to_node": "entities::Character",
+      "to_port": "sfx_rifle",
+      "data_type": "bool",
+      "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "arena_process_read_char_sfx_shotgun",
+      "from_node": "arena::CallOfGodyArena::_process",
+      "from_port": "symbol",
+      "to_node": "entities::Character",
+      "to_port": "sfx_shotgun",
+      "data_type": "bool",
+      "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "arena_process_read_char_sfx_clipping",
+      "from_node": "arena::CallOfGodyArena::_process",
+      "from_port": "symbol",
+      "to_node": "entities::Character",
+      "to_port": "sfx_clipping",
+      "data_type": "bool",
+      "relation": "member_read",
+      "highlighted": false
+    },
+    {
+      "id": "assets_i049",
+      "from_node": "assets::clear_audio_player",
+      "from_port": "symbol",
+      "to_node": "assets::find_audio_player",
+      "to_port": "callee",
+      "data_type": "AudioStreamPlayer *",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_i050",
+      "from_node": "assets::clear_audio_player",
+      "from_port": "player_id",
+      "to_node": "assets::find_audio_player",
+      "to_port": "player_id",
+      "data_type": "uint64_t",
+      "relation": "param_flow",
+      "highlighted": false
+    },
+    {
+      "id": "arena_cleanup_sfx_stop",
+      "from_node": "arena::CallOfGodyArena::cleanup",
+      "from_port": "symbol",
+      "to_node": "assets::SFX::stop",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "arena_cleanup_clear_audio_player",
+      "from_node": "arena::CallOfGodyArena::cleanup",
+      "from_port": "symbol",
+      "to_node": "assets::clear_audio_player",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "arena_ready_call_load_audio_bank",
+      "from_node": "arena::CallOfGodyArena::_ready",
+      "from_port": "symbol",
+      "to_node": "assets::load_audio_bank",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_load_textures_name_from_path",
+      "from_node": "assets::load_textures",
+      "from_port": "symbol",
+      "to_node": "utils::name_from_path",
+      "to_port": "callee",
+      "data_type": "String",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_load_to_font",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::load_default_font",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_load_to_configs",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::scan_config_files",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_load_to_textures",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::load_textures",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_load_to_audio",
+      "from_node": "assets::load_assets",
+      "from_port": "symbol",
+      "to_node": "assets::load_audio_assets",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_audio_bank_to_cfg",
+      "from_node": "assets::load_audio_bank",
+      "from_port": "symbol",
+      "to_node": "assets::get_config_path",
+      "to_port": "callee",
+      "data_type": "String",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_audio_bank_to_csv",
+      "from_node": "assets::load_audio_bank",
+      "from_port": "symbol",
+      "to_node": "assets::read_csv_data_rows",
+      "to_port": "callee",
+      "data_type": "std::vector<CsvRow>",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_audio_bank_to_sfx",
+      "from_node": "assets::load_audio_bank",
+      "from_port": "symbol",
+      "to_node": "assets::SFX::SFX",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_textures_to_scan",
+      "from_node": "assets::load_textures",
+      "from_port": "symbol",
+      "to_node": "assets::scan_asset_directory",
+      "to_port": "callee",
+      "data_type": "std::vector<String>",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_textures_to_cfg",
+      "from_node": "assets::load_textures",
+      "from_port": "symbol",
+      "to_node": "assets::parse_texture_configs",
+      "to_port": "callee",
+      "data_type": "std::vector<TextureConfigEntry>",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_textures_to_atlas",
+      "from_node": "assets::load_textures",
+      "from_port": "symbol",
+      "to_node": "assets::build_zombie_atlas",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_scan_cfg_to_scan_dir",
+      "from_node": "assets::scan_config_files",
+      "from_port": "symbol",
+      "to_node": "assets::scan_asset_directory",
+      "to_port": "callee",
+      "data_type": "std::vector<String>",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_scan_audio_to_scan_dir",
+      "from_node": "assets::scan_audio_directory",
+      "from_port": "symbol",
+      "to_node": "assets::scan_asset_directory",
+      "to_port": "callee",
+      "data_type": "std::vector<String>",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "assets_load_audio_to_scan_audio",
+      "from_node": "assets::load_audio_assets",
+      "from_port": "symbol",
+      "to_node": "assets::scan_audio_directory",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
       "highlighted": false
     }
   ]

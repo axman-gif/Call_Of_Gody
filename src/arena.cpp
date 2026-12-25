@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <map>
 #include <utility>
 #include <vector>
 
@@ -22,9 +23,16 @@ void CallOfGodyArena::cleanup() {
   active_bullets.clear();
   enemies.clear();
   active_ammo.clear();
-  plays.clear();
+  for (auto &entry : BGMs) {
+    entry.second.stop(0.0f);
+    clear_audio_player(entry.second.player_id);
+  }
+  for (auto &entry : SFXS) {
+    entry.second.stop(0.0f);
+    clear_audio_player(entry.second.player_id);
+  }
+  BGMs.clear();
   SFXS.clear();
-  bgm = SFX();
   clear_active_arena();
 
   if (initialized) {
@@ -38,7 +46,8 @@ void CallOfGodyArena::_ready() {
   active_bullets.clear();
   enemies.clear();
   active_ammo.clear();
-  plays.clear();
+  BGMs.clear();
+  SFXS.clear();
 
   // Read real viewport dimensions first (important on Android screens)
   Rect2 viewport_rect = get_viewport_rect();
@@ -58,21 +67,16 @@ void CallOfGodyArena::_ready() {
     enemies.push_back(Enemy(random_sprite()));
   }
 
-  bgm = SFX("res://assets/Dark_future.ogg");
-  SFXS["rifle"] = SFX("res://assets/Game_machine_gun.ogg", 0.6f, 10.0f);
-  SFXS["shotgun"] = SFX("res://assets/shotgun_echo.ogg", 0.3f, 50.0f);
-  SFXS["pistol"] = SFX("res://assets/Gun_shot.ogg", 0.5f);
-  SFXS["death"] = SFX("res://assets/Zombie_Killed.ogg", 0.7f, 250.0f);
-  SFXS["clipping"] = SFX("res://assets/Gun_Clipping.ogg", 0.7f, 125.0f);
-
-  plays["rifle"] = false;
-  plays["shotgun"] = false;
-  plays["pistol"] = false;
-  plays["death"] = false;
-  plays["clipping"] = false;
+  load_audio_bank("BGMs", bgm_paths, BGMs);
+  load_audio_bank("SFXs", sfx_paths, SFXS);
 
   if (!engine().is_editor_hint()) {
-    bgm.play();
+    for (auto &entry : BGMs) {
+      SFX &bgm = entry.second;
+      if (bgm.play) {
+        bgm.play_bgm();
+      }
+    }
   }
 
   queue_redraw();
@@ -92,8 +96,11 @@ void CallOfGodyArena::_process(double delta) {
     return;
   }
 
-  if (!bgm.is_playing()) {
-    bgm.play();
+  for (auto &entry : BGMs) {
+    SFX &bgm = entry.second;
+    if (bgm.play && !bgm.is_playing()) {
+      bgm.play_bgm();
+    }
   }
 
   last_frame_ms = static_cast<float>(delta) * 1000.0f;
@@ -103,9 +110,9 @@ void CallOfGodyArena::_process(double delta) {
   player.update(frame);
   player.actions.get_input();
 
-  // Reset plays
-  for (auto &play : plays) {
-    play.second = false;
+  // Reset SFX triggers
+  for (auto &entry : SFXS) {
+    entry.second.play = false;
   }
 
   player.handle_input(dt);
@@ -113,6 +120,16 @@ void CallOfGodyArena::_process(double delta) {
   if (game_over) {
     quit_scene();
     return;
+  }
+
+  if (player.sfx_rifle && SFXS.count("Game_machine_gun") > 0) {
+    SFXS["Game_machine_gun"].play = true;
+  }
+  if (player.sfx_shotgun && SFXS.count("shotgun_echo") > 0) {
+    SFXS["shotgun_echo"].play = true;
+  }
+  if (player.sfx_clipping && SFXS.count("Gun_Clipping") > 0) {
+    SFXS["Gun_Clipping"].play = true;
   }
 
   for (auto &zombie : enemies) {
@@ -151,7 +168,9 @@ void CallOfGodyArena::_process(double delta) {
           z.life -= b.damage;
           remove_bullet = true;
           if (z.life <= 0) {
-            plays["death"] = true;
+            if (SFXS.count("Zombie_Killed") > 0) {
+              SFXS["Zombie_Killed"].play = true;
+            }
             if (happened(z.drop_chance)) {
               active_ammo.push_back(Ammo(z.pos, "rifle"));
             }
@@ -183,41 +202,36 @@ void CallOfGodyArena::_process(double delta) {
   }
 
   // Dynamic Delays
-  if (player.r_fire_rate > 10.0f) {
-    SFXS["rifle"].delay = 50.0f;
+  if (SFXS.count("Game_machine_gun") > 0) {
+    SFXS["Game_machine_gun"].delay =
+        (player.r_fire_rate > 10.0f) ? 50.0f : 0.0f;
   }
-  if (player.r_fire_rate <= 10.0f) {
-    SFXS["rifle"].delay = 0.0f;
-  }
-  if (player.s_fire_rate > 5.0f) {
-    SFXS["shotgun"].delay = 50.0f;
-  }
-  if (player.s_fire_rate <= 5.0f) {
-    SFXS["shotgun"].delay = 0.0f;
+  if (SFXS.count("shotgun_echo") > 0) {
+    SFXS["shotgun_echo"].delay = (player.s_fire_rate > 5.0f) ? 50.0f : 0.0f;
   }
 
   // Play sounds
-  for (auto &play : plays) {
-    SFXS[play.first].update(frame);
-    float max_time = 200.0f;
-    if (play.second) {
-      SFXS[play.first].change_pitch();
-      SFXS[play.first].play_sfx();
+  for (auto &entry : SFXS) {
+    const String &key = entry.first;
+    SFX &sfx = entry.second;
+    sfx.update(frame);
+    float max_time = 200.0f; // miliseconds
+    if (sfx.play) {
+      sfx.change_pitch();
+      sfx.play_sfx();
     }
-    if (play.first == "rifle") {
+    if (key == "Game_machine_gun") {
       max_time = 100.0f;
-    }
-    if (play.first == "shotgun") {
+    } else if (key == "shotgun_echo") {
       max_time = 200.0f;
       if (player.s_fire_rate <= 4.9f && player.s_fire_rate >= 0.1f) {
         max_time = 1000.0f / player.s_fire_rate;
       }
-    }
-    if (play.first == "death") {
-      max_time = SFXS[play.first].length;
+    } else if (key == "Zombie_Killed") {
+      max_time = sfx.length;
     }
 
-    SFXS[play.first].stop(max_time);
+    sfx.stop(max_time);
   }
 
   player.actions.reset();

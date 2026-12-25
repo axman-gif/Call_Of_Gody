@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://b4vhqg21xxwus"
-path="res://.godot/imported/Dark_future.ogg-c495c4c4f2d013818f85d8937c926f0e.oggvorbisstr"
+path="res://.godot/imported/Dark_future.ogg-6a5309ad2dfa818f6818d7ef2d224417.oggvorbisstr"
 
 [deps]
 
-source_file="res://assets/Dark_future.ogg"
-dest_files=["res://.godot/imported/Dark_future.ogg-c495c4c4f2d013818f85d8937c926f0e.oggvorbisstr"]
+source_file="res://assets/BGMs/Dark_future.ogg"
+dest_files=["res://.godot/imported/Dark_future.ogg-6a5309ad2dfa818f6818d7ef2d224417.oggvorbisstr"]
 
 [params]
 

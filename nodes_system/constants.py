@@ -127,6 +127,7 @@ def type_to_color(
     if (
         dt.startswith("std::vector")
         or dt.startswith("std::unordered_map")
+        or dt.startswith("std::map")
         or dt.startswith("std::bitset")
         or "[" in dt
         or dt == "container"

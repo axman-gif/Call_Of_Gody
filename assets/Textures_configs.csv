@@ -1,0 +1,6 @@
+file_name (stripped texture key without extension),role (zombie/player/gun/ammo/sprite),fallback_size (px or 0 for my_size*2),fallback_color (palette name or #RRGGBB)
+zombie_face_male,zombie,0,green
+zombie_face_female,zombie,0,green
+Ammo,ammo,50,blue
+player,player,0,skin
+Gun,gun,16,black

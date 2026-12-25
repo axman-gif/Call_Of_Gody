@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://c2j4pw26kydny"
-path="res://.godot/imported/Game_machine_gun.ogg-07cce8aae239ac4148db847e5c484125.oggvorbisstr"
+path="res://.godot/imported/Game_machine_gun.ogg-0e0213fafcd247be6fb81e4f3943e1a7.oggvorbisstr"
 
 [deps]
 
-source_file="res://assets/Game_machine_gun.ogg"
-dest_files=["res://.godot/imported/Game_machine_gun.ogg-07cce8aae239ac4148db847e5c484125.oggvorbisstr"]
+source_file="res://assets/SFXs/Game_machine_gun.ogg"
+dest_files=["res://.godot/imported/Game_machine_gun.ogg-0e0213fafcd247be6fb81e4f3943e1a7.oggvorbisstr"]
 
 [params]
 

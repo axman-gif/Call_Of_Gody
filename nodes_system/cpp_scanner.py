@@ -380,17 +380,54 @@ def _resolve_calls_for_bodies(
         elif kind in ("global", "container") and n.get("members"):
             globals_type[n["name"]] = n["members"][0]["type"]
 
+    def _split_template_args(type_str: str, prefix: str) -> Optional[List[str]]:
+        s = (type_str or "").strip()
+        if not s.startswith(f"{prefix}<") or not s.endswith(">"):
+            return None
+        open_idx = len(prefix)
+        if _find_matching(s, open_idx, "<", ">") != len(s) - 1:
+            return None
+        inner = s[open_idx + 1 : -1].strip()
+        return [
+            normalize_cpp_type(a) for a in _split_top_level(inner, ",") if a.strip()
+        ]
+
     def element_type_of(container_type: str) -> Optional[str]:
-        m = re.match(r"^std::vector<(.+)>$", container_type)
-        if m:
-            return _strip_type_decorators(m.group(1))
-        m = re.match(r"^std::unordered_map<[^,]+,\s*(.+)>$", container_type)
-        if m:
-            return _strip_type_decorators(m.group(1))
-        m = re.match(r"^(.+?)\s*\[\d+\]$", container_type)
+        norm_c = normalize_cpp_type(container_type)
+        args = _split_template_args(norm_c, "std::vector")
+        if args:
+            return _strip_type_decorators(args[0])
+        for map_prefix in ("std::unordered_map", "std::map"):
+            args = _split_template_args(norm_c, map_prefix)
+            if args and len(args) >= 2:
+                return _strip_type_decorators(args[1])
+        m = re.match(r"^(.+?)\s*\[\d+\]$", norm_c)
         if m:
             return _strip_type_decorators(m.group(1))
         return None
+
+    def map_kv_types_of(container_type: str) -> Optional[Tuple[str, str]]:
+        norm_c = normalize_cpp_type(container_type)
+        for map_prefix in ("std::unordered_map", "std::map"):
+            args = _split_template_args(norm_c, map_prefix)
+            if args and len(args) >= 2:
+                return _strip_type_decorators(args[0]), _strip_type_decorators(args[1])
+        return None
+
+    def pair_member_type(pair_type: str, member_name: str) -> Optional[str]:
+        if member_name not in ("first", "second"):
+            return None
+        norm_p = normalize_cpp_type(pair_type)
+        args = _split_template_args(norm_p, "std::pair")
+        if args and len(args) >= 2:
+            return _strip_type_decorators(args[0] if member_name == "first" else args[1])
+        return None
+
+    def range_var_type_of(container_type: str) -> Optional[str]:
+        kv = map_kv_types_of(container_type)
+        if kv is not None:
+            return f"std::pair<{kv[0]}, {kv[1]}>"
+        return element_type_of(container_type)
 
     cpp_keywords = {
         "if",
@@ -424,6 +461,19 @@ def _resolve_calls_for_bodies(
             s = line.strip()
             if not s:
                 continue
+            # `for (const auto &[k, v] : map_container)`
+            sbm = re.match(
+                r"^for\s*\(\s*(?:const\s+)?auto\s*[&*]?\s*\[\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z_][A-Za-z0-9_]*)\s*\]\s*:\s*([A-Za-z_][A-Za-z0-9_]*)",
+                s,
+            )
+            if sbm:
+                kname, vname, cname = sbm.group(1), sbm.group(2), sbm.group(3)
+                kv = map_kv_types_of(var_env.get(cname, ""))
+                if kv is not None:
+                    var_env[kname] = kv[0]
+                    var_env[vname] = kv[1]
+                continue
+
             # `for (const auto &item : container)` or `for (auto &item : container)`
             fm = re.match(
                 r"^for\s*\(\s*(?:const\s+)?auto\s*[&*]?\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)",
@@ -432,7 +482,7 @@ def _resolve_calls_for_bodies(
             if fm:
                 vname, cname = fm.group(1), fm.group(2)
                 ctype = var_env.get(cname, "")
-                el = element_type_of(ctype)
+                el = range_var_type_of(ctype)
                 if el:
                     var_env[vname] = el
                 continue
@@ -450,9 +500,21 @@ def _resolve_calls_for_bodies(
                     var_env[vname] = el
                 continue
 
+            # `auto &x = entry.second;` (or `.first`)
+            pm = re.match(
+                r"^(?:const\s+)?auto\s*[&*]?\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*(first|second)\s*;",
+                s,
+            )
+            if pm:
+                vname, pname, pfield = pm.group(1), pm.group(2), pm.group(3)
+                pt = pair_member_type(var_env.get(pname, ""), pfield)
+                if pt:
+                    var_env[vname] = pt
+                continue
+
             # Explicit `Type name = ...` or `Type name(...)`
             tm = re.match(
-                r"^(?:const\s+)?([A-Za-z_][A-Za-z0-9_:<>\s]*?)\s+[&*]?\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|;|\()",
+                r"^(?:const\s+)?([A-Za-z_][A-Za-z0-9_:<>,\s]*?)\s+[&*]?\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|;|\()",
                 s,
             )
             if tm:
@@ -506,13 +568,14 @@ def _resolve_calls_for_bodies(
                     if cur_type is None:
                         cur_type = _strip_type_decorators(var_env.get(seg, ""))
                     else:
-                        cls_n = classes_by_name.get(cur_type)
-                        next_t = None
-                        if cls_n:
-                            for mem in cls_n.get("members", []):
-                                if mem["name"] == seg:
-                                    next_t = _strip_type_decorators(mem["type"])
-                                    break
+                        next_t = pair_member_type(cur_type, seg)
+                        if next_t is None:
+                            cls_n = classes_by_name.get(cur_type)
+                            if cls_n:
+                                for mem in cls_n.get("members", []):
+                                    if mem["name"] == seg:
+                                        next_t = _strip_type_decorators(mem["type"])
+                                        break
                         cur_type = next_t
             if cur_type and cur_type in methods_by_class:
                 target_id = methods_by_class[cur_type].get(mname)
