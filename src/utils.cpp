@@ -10,6 +10,11 @@
 #include <utility>
 
 using namespace godot;
+// =============================================================================
+// General Helpers
+// =============================================================================
+// Note: `remove_dead<T>` is a header-only template defined in include/utils.hpp
+// so it automatically supports any entity vector with `bool alive`.
 
 // =============================================================================
 // Math & Gameplay Utilities

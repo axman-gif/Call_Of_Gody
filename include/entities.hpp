@@ -14,6 +14,7 @@ struct Bullet {
   Vector2 pos;
   float angle = 0.0f;
   bool seeking = false;
+  bool alive = true;
   float seek_d = 150.0f;
   int index = 0;
   int size_r = 5;
@@ -63,7 +64,9 @@ struct Ammo {
   int size_r = 25;
   String type = "rifle";
   float speed = 500.0f;
+  bool alive = true;
 
+  Ammo() = default;
   Ammo(Vector2 start_pos, String t);
   void draw() const;
   bool collision(Vector2 t_pos, int t_size) const;
@@ -79,7 +82,8 @@ public:
   Color color;
   float speed = 150.0f;
   float detect_d = 200.0f;
-  float drop_chance = 7.0f;
+  float drop_chance = 8.0f;
+  bool alive = true;
 
   Enemy(int spr);
   void draw() const;

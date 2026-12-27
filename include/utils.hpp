@@ -1,11 +1,15 @@
 #pragma once
 
+#include <algorithm>
 #include <bitset>
+#include <vector>
 
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/vector2.hpp>
 
 using namespace godot;
+// --- General Helpers ---
+template <typename T> void remove_dead(std::vector<T> &entities);
 
 // --- Math & Utility Functions ---
 Vector2 rotate_pt(Vector2 center, float angle, float length);
@@ -62,3 +66,28 @@ struct CONTROLS {
   std::bitset<TOTAL_ACTIONS> prev;
   std::bitset<TOTAL_ACTIONS> inputs;
 };
+
+// --- Template Implementations ---
+// Defined in the header so any std::vector<T> with a public `bool alive`
+// works automatically with zero per-type registration.
+template <typename T> void remove_dead(std::vector<T> &entities) {
+  entities.erase(std::remove_if(entities.begin(), entities.end(),
+                                [](const T &e) { return !e.alive; }),
+                 entities.end());
+}
+
+/* Example usage (e.g. in src/arena.cpp):
+  // 1. Mark dead entities during the update/collision loop:
+  for (auto &ammo : active_ammo) {
+    ammo.seek(player.pos, player.magnet, dt);
+    if (ammo.collision(player.pos, player.size)) {
+      player.mag += ammo.mag;
+      ammo.alive = false;
+    }
+  }
+
+  // 2. Single-pass O(N) cleanup for any entity vector with `bool alive`:
+  remove_dead(active_ammo);
+  remove_dead(active_bullets);
+  remove_dead(enemies);
+*/

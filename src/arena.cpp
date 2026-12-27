@@ -134,14 +134,15 @@ void CallOfGodyArena::_process(double delta) {
   for (auto &zombie : enemies) {
     zombie.chasing(player.pos, frame);
   }
-
   // Collisions
-  for (size_t i = 0; i < active_bullets.size();) {
+  // Collisions
+  for (size_t i = 0; i < active_bullets.size(); i++) {
     auto &b = active_bullets[i];
-    bool remove_bullet = false;
-
+    if (!b.alive) {
+      continue;
+    }
     if (out_of_range(b.pos, WIDTH, HEIGHT)) {
-      remove_bullet = true;
+      b.alive = false;
     } else {
       if (enemies.empty()) {
         b.move(dt);
@@ -151,6 +152,9 @@ void CallOfGodyArena::_process(double delta) {
         float closest = two_points_distance(b.pos, enemies[0].pos);
         for (size_t j = 1; j < enemies.size(); j++) {
           auto &e = enemies[j];
+          if (!e.alive) {
+            continue;
+          }
           float d = two_points_distance(b.pos, e.pos);
           if (d < closest) {
             closest = d;
@@ -163,42 +167,39 @@ void CallOfGodyArena::_process(double delta) {
         } else {
           b.move(dt);
         }
-        if (b.collision(z.size_r, z.pos)) {
+        if (b.collision(z.size_r, z.pos) && z.alive) {
           z.life -= b.damage;
-          remove_bullet = true;
+          b.alive = false;
           if (z.life <= 0) {
+            z.alive = false;
             if (SFXS.count("Zombie_Killed") > 0) {
               SFXS["Zombie_Killed"].play = true;
             }
             if (happened(z.drop_chance)) {
               active_ammo.push_back(Ammo(z.pos, "rifle"));
             }
-            enemies.erase(enemies.begin() + closest_idx);
           }
         }
       }
     }
-
-    if (remove_bullet) {
-      active_bullets.erase(active_bullets.begin() + i);
-    } else {
-      i += 1;
-    }
   }
+  remove_dead(active_bullets);
+  remove_dead(enemies);
 
-  // Ammo-player collisions
-  for (size_t a = 0; a < active_ammo.size();) {
-    Ammo &ammo = active_ammo[a];
-
+  // 1. Update & mark collected ammo (no shifting inside the loop!)
+  for (auto &ammo : active_ammo) {
     ammo.seek(player.pos, player.magnet, dt);
     if (ammo.collision(player.pos, player.size)) {
       player.mag += ammo.mag;
-      std::swap(active_ammo[a], active_ammo.back());
-      active_ammo.pop_back();
-    } else {
-      a += 1;
+      ammo.alive = false; // Just set a bool
     }
   }
+
+  // 2. Single-pass C++17 cleanup (preserves exact drawing order in O(N) time)
+  /*active_ammo.erase(std::remove_if(active_ammo.begin(), active_ammo.end(),
+                                   [](const Ammo &a) { return !a.alive; }),
+                    active_ammo.end());*/
+  remove_dead(active_ammo);
 
   // Update current weapon's SFX timing from weapon_configs.csv settings
   String curr_sfx_key;
@@ -212,7 +213,8 @@ void CallOfGodyArena::_process(double delta) {
                        ? curr.sfx_fast_delay_ms
                        : 0.0f;
       curr_max_time = curr.sfx_max_time_ms;
-      if (curr.sfx_scale_max_time && curr.fire_rate < curr.sfx_delay_threshold &&
+      if (curr.sfx_scale_max_time &&
+          curr.fire_rate < curr.sfx_delay_threshold &&
           curr.fire_rate >= curr.min_fire_rate) {
         curr_max_time = 1000.0f / curr.fire_rate;
       }
