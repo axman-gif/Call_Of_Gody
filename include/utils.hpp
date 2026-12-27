@@ -34,17 +34,22 @@ public:
 };
 
 enum Action {
-  TURN_L,
-  TURN_R,
-  FORWARD,
-  BACKWARD,
-  PLUS,
-  MINUS,
-  SEEK,
-  SHOTGUN,
-  RIFLE,
-  RESET,
-  QUIT
+  ACT_LEFT,
+  ACT_RIGHT,
+  ACT_UP,
+  ACT_DOWN,
+  ACT_PLUS,
+  ACT_MINUS,
+  ACT_A,
+  ACT_S,
+  ACT_F,
+  ACT_R,
+  ACT_Q,
+  ACT_1,
+  ACT_2,
+  ACT_3,
+  ACT_4,
+  TOTAL_ACTIONS
 };
 
 struct CONTROLS {
@@ -54,6 +59,6 @@ struct CONTROLS {
 
   bool is_active(Action action) const;
   bool is_released(Action action) const;
-  std::bitset<11> prev;
-  std::bitset<11> inputs;
+  std::bitset<TOTAL_ACTIONS> prev;
+  std::bitset<TOTAL_ACTIONS> inputs;
 };

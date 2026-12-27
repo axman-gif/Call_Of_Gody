@@ -5,6 +5,7 @@
 
 #include <godot_cpp/classes/global_constants.hpp>
 #include <godot_cpp/core/math.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -52,11 +53,73 @@ void Bullet::draw() const {
   active_canvas().draw_circle(pos, size_r, YELLOW_C);
 }
 
-Ammo::Ammo(Vector2 start_pos, std::string t) {
+Weapon::Weapon(String weap_name, String sound_key, float rate, float rate_step,
+               float min_rate, int pellet_count, int dmg, float drift,
+               float delay_threshold, float fast_delay_ms, float max_time_ms,
+               bool scale_max_time) {
+  name = weap_name;
+  sfx_key = sound_key;
+  min_fire_rate = std::max(0.1f, min_rate);
+  fire_rate = std::max(min_fire_rate, rate);
+  initial_fire_rate = fire_rate;
+  fire_rate_step = rate_step;
+  pellets = std::max(1, pellet_count);
+  damage = dmg;
+  angle_drift = drift;
+  sfx_delay_threshold = delay_threshold;
+  sfx_fast_delay_ms = fast_delay_ms;
+  sfx_max_time_ms = max_time_ms;
+  sfx_scale_max_time = scale_max_time;
+  timer = TIMER(1000.0f / fire_rate);
+  timer.time = timer.trigger;
+  fired = false;
+  clipping = false;
+}
+
+void Weapon::shoot(Vector2 muzzle_pos, float aim_angle, bool seeking,
+                   int &mag) {
+  fired = false;
+  clipping = false;
+  if (mag <= 0) {
+    clipping = true;
+    return;
+  }
+  if (!timer.ready()) {
+    return;
+  }
+
+  for (int n = 0; n < pellets && mag > 0; n++) {
+    mag -= 1;
+    float spread = static_cast<float>(get_random_value(
+                       static_cast<int>(-3.0f * angle_drift * 100.0f),
+                       static_cast<int>(3.0f * angle_drift * 100.0f))) /
+                   100.0f;
+    active_bullets.push_back(
+        Bullet(muzzle_pos, aim_angle + spread, seeking,
+               static_cast<int>(active_bullets.size()), damage));
+  }
+  fired = true;
+  timer.reset();
+}
+
+void Weapon::adjust_fire_rate(float delta) {
+  fire_rate = std::max(min_fire_rate, fire_rate + delta);
+  timer.trigger = 1000.0f / fire_rate;
+}
+
+void Weapon::reset() {
+  fire_rate = initial_fire_rate;
+  timer = TIMER(1000.0f / fire_rate);
+  timer.time = timer.trigger;
+  fired = false;
+  clipping = false;
+}
+
+Ammo::Ammo(Vector2 start_pos, String t) {
   pos = start_pos;
   mag = 50;
   size_r = 25;
-  type = std::move(t);
+  type = t;
   speed = 500.0f;
 }
 
@@ -128,27 +191,104 @@ Character::Character(Vector2 start_pos) {
   angle_spd = 180.0f;
   size = 25;
 
-  r_fire_rate = 10.0f;
-  rifle_timer = TIMER(1000.0f / r_fire_rate);
-  rifle_timer.time = rifle_timer.trigger;
-  rifle_accuracy = 2;
-
-  s_fire_rate = 0.5f;
-  shotgun_timer = TIMER(1000.0f / s_fire_rate);
-  shotgun_timer.time = shotgun_timer.trigger;
-  shotgun_accuracy = 6;
+  slot_n = 1;
+  load_weapons("res://src/CONFIGS/weapon_configs.csv");
   seeking = false;
-  sfx_rifle = false;
-  sfx_shotgun = false;
-  sfx_clipping = false;
 
   general_timer = TIMER(10.0f);
   actions = CONTROLS();
 }
 
+void Character::load_weapons(const String &csv_path) {
+  weapons.clear();
+
+  std::vector<CsvRow> rows = read_csv_data_rows(csv_path);
+  for (const CsvRow &row : rows) {
+    if (row.columns.size() != 13) {
+      UtilityFunctions::push_error(
+          vformat("Invalid weapon CSV row in %s:%d (expected 13 columns, got %d)",
+                  csv_path, row.line_number,
+                  static_cast<int64_t>(row.columns.size())));
+      continue;
+    }
+
+    String slot_str = row.columns[0].strip_edges();
+    String name_str = row.columns[1].strip_edges();
+    String sfx_str = row.columns[2].strip_edges();
+    if (!slot_str.is_valid_int() || name_str.is_empty() || sfx_str.is_empty()) {
+      UtilityFunctions::push_error(
+          vformat("Invalid slot/name/sfx_key in %s:%d | %s", csv_path,
+                  row.line_number, row.raw_line));
+      continue;
+    }
+
+    int slot = static_cast<int>(slot_str.to_int());
+    if (slot < 1 || slot > 4) {
+      UtilityFunctions::push_error(
+          vformat("Weapon slot out of range (1..4) in %s:%d: %d", csv_path,
+                  row.line_number, slot));
+      continue;
+    }
+
+    String rate_str = row.columns[3].strip_edges();
+    String step_str = row.columns[4].strip_edges();
+    String min_rate_str = row.columns[5].strip_edges();
+    String pellets_str = row.columns[6].strip_edges();
+    String damage_str = row.columns[7].strip_edges();
+    String drift_str = row.columns[8].strip_edges();
+    String delay_thr_str = row.columns[9].strip_edges();
+    String fast_delay_str = row.columns[10].strip_edges();
+    String max_time_str = row.columns[11].strip_edges();
+    String scale_str = row.columns[12].strip_edges().to_lower();
+
+    bool numbers_ok = rate_str.is_valid_float() && step_str.is_valid_float() &&
+                      min_rate_str.is_valid_float() &&
+                      pellets_str.is_valid_int() &&
+                      damage_str.is_valid_int() &&
+                      drift_str.is_valid_float() &&
+                      delay_thr_str.is_valid_float() &&
+                      fast_delay_str.is_valid_float() &&
+                      max_time_str.is_valid_float();
+    bool scale_valid = (scale_str == "true" || scale_str == "1" ||
+                        scale_str == "false" || scale_str == "0");
+    if (!numbers_ok || !scale_valid) {
+      UtilityFunctions::push_error(
+          vformat("Invalid numeric/bool field in %s:%d | %s", csv_path,
+                  row.line_number, row.raw_line));
+      continue;
+    }
+
+    bool scale_max_time = (scale_str == "true" || scale_str == "1");
+    weapons[slot] = Weapon(
+        name_str, sfx_str, static_cast<float>(rate_str.to_float()),
+        static_cast<float>(step_str.to_float()),
+        static_cast<float>(min_rate_str.to_float()),
+        static_cast<int>(pellets_str.to_int()),
+        static_cast<int>(damage_str.to_int()),
+        static_cast<float>(drift_str.to_float()),
+        static_cast<float>(delay_thr_str.to_float()),
+        static_cast<float>(fast_delay_str.to_float()),
+        static_cast<float>(max_time_str.to_float()), scale_max_time);
+  }
+
+  if (weapons.empty()) {
+    UtilityFunctions::push_warning(
+        vformat("No valid weapons loaded from %s; using defaults", csv_path));
+    weapons[1] = Weapon("Rifle", "Game_machine_gun", 10.0f, 1.0f, 1.0f, 1, 70,
+                        2.0f, 10.0f, 50.0f, 100.0f, false);
+    weapons[2] = Weapon("Shotgun", "shotgun_echo", 0.5f, 0.1f, 0.1f, 5, 70,
+                        6.0f, 5.0f, 50.0f, 200.0f, true);
+  }
+
+  if (weapons.count(slot_n) == 0) {
+    slot_n = (*weapons.begin()).first;
+  }
+}
+
 void Character::update(float frametime) {
-  rifle_timer.update(frametime);
-  shotgun_timer.update(frametime);
+  for (auto &entry : weapons) {
+    entry.second.timer.update(frametime);
+  }
   general_timer.update(frametime);
 }
 
@@ -161,16 +301,32 @@ void Character::draw(float w, float h) const {
   canvas.draw_texture(Gun, -gun_half_size);
   canvas.draw_set_transform({0.0f, 0.0f});
 }
+void Character::switch_weapon() {
+  if (actions.is_released(ACT_1) && weapons.count(1) > 0) {
+    slot_n = 1;
+  }
+  if (actions.is_released(ACT_2) && weapons.count(2) > 0) {
+    slot_n = 2;
+  }
+  if (actions.is_released(ACT_3) && weapons.count(3) > 0) {
+    slot_n = 3;
+  }
+  if (actions.is_released(ACT_4) && weapons.count(4) > 0) {
+    slot_n = 4;
+  }
+}
 
 void Character::handle_input(float dt) {
-  sfx_rifle = false;
-  sfx_shotgun = false;
-  sfx_clipping = false;
+  for (auto &entry : weapons) {
+    entry.second.fired = false;
+    entry.second.clipping = false;
+  }
+  switch_weapon();
 
-  if (actions.is_released(QUIT)) {
+  if (actions.is_released(ACT_Q)) {
     game_over = true;
   }
-  if (actions.is_released(RESET)) {
+  if (actions.is_released(ACT_R)) {
     pos = {WIDTH / 2.0f, HEIGHT / 2.0f};
     angle = 0.0f;
     sight = rotate_pt(pos, angle, static_cast<float>(my_size) * 2.0f);
@@ -181,96 +337,51 @@ void Character::handle_input(float dt) {
     active_bullets.clear();
     active_ammo.clear();
     mag = 1'000;
-    r_fire_rate = 10.0f;
-    rifle_timer.trigger = (1'000.0f / r_fire_rate);
-    s_fire_rate = 0.5f;
-    shotgun_timer.trigger = (1'000.0f / s_fire_rate);
+    for (auto &entry : weapons) {
+      entry.second.reset();
+    }
   }
-  if (actions.is_active(PLUS) && !actions.is_active(RIFLE) &&
-      !actions.is_active(SHOTGUN)) {
+  if (actions.is_active(ACT_PLUS) && !actions.is_active(ACT_F)) {
     for (int n = 0; n < 100; n++) {
       enemies.push_back(Enemy(random_sprite()));
     }
   }
-  if (actions.is_active(TURN_L) && !actions.is_active(TURN_R)) {
+  if (actions.is_active(ACT_LEFT) && !actions.is_active(ACT_RIGHT)) {
     angle -= angle_spd * dt;
     angle = std::fmod(angle, 360.0f);
     sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
-  if (actions.is_active(TURN_R) && !actions.is_active(TURN_L)) {
+  if (actions.is_active(ACT_RIGHT) && !actions.is_active(ACT_LEFT)) {
     angle += angle_spd * dt;
     angle = std::fmod(angle, 360.0f);
     sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
-  if (actions.is_active(FORWARD)) {
+  if (actions.is_active(ACT_UP)) {
     pos = move_pt(pos, speed * dt, angle);
     sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
-  if (actions.is_active(BACKWARD)) {
+  if (actions.is_active(ACT_DOWN)) {
     pos = move_pt(pos, -speed * dt, angle);
     sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
   }
 
-  if (actions.is_released(SEEK)) {
+  if (actions.is_released(ACT_A)) {
     seeking = !seeking;
   }
 
-  if (actions.is_active(RIFLE) && rifle_timer.ready() && mag > 0) {
-    mag -= 1;
-    if (mag < 0) {
-      mag = 0;
-    } else {
-      sfx_rifle = true;
+  if (weapons.count(slot_n) > 0) {
+    Weapon &curr = weapons.at(slot_n);
+    if (actions.is_active(ACT_F)) {
+      curr.shoot(sight, angle, seeking, mag);
     }
-    float drift =
-        angle + (static_cast<float>(get_random_value(
-                     -3 * rifle_accuracy * 100, 3 * rifle_accuracy * 100)) /
-                 100.0f);
-    active_bullets.push_back(Bullet(
-        sight, drift, seeking, static_cast<int>(active_bullets.size()), 70));
-    rifle_timer.reset();
-  }
-
-  if (actions.is_active(SHOTGUN) && shotgun_timer.ready() && mag > 0) {
-    sfx_shotgun = true;
-    for (int n = 0; n < 5; n++) {
-      if (mag <= 0) {
-        break;
-      }
-      mag -= 1;
-      float drift =
-          angle +
-          (static_cast<float>(get_random_value(-3 * shotgun_accuracy * 100,
-                                               3 * shotgun_accuracy * 100)) /
-           100.0f);
-      active_bullets.push_back(Bullet(
-          sight, drift, seeking, static_cast<int>(active_bullets.size()), 70));
+    if (actions.is_active(ACT_F) && actions.is_active(ACT_PLUS) &&
+        general_timer.ready()) {
+      curr.adjust_fire_rate(curr.fire_rate_step);
     }
-    shotgun_timer.reset();
-  }
-
-  if ((actions.is_active(RIFLE) || actions.is_active(SHOTGUN)) && mag <= 0) {
-    sfx_clipping = true;
-  }
-  if (actions.is_active(RIFLE) && actions.is_active(PLUS) &&
-      general_timer.ready()) {
-    r_fire_rate += 1.0f;
-    rifle_timer.trigger = 1000.0f / r_fire_rate;
-  }
-  if (actions.is_active(RIFLE) && actions.is_active(MINUS) &&
-      r_fire_rate > 1.0f && general_timer.ready()) {
-    r_fire_rate = std::max(1.0f, r_fire_rate - 1.0f);
-    rifle_timer.trigger = 1000.0f / r_fire_rate;
-  }
-  if (actions.is_active(SHOTGUN) && actions.is_active(PLUS) &&
-      general_timer.ready()) {
-    s_fire_rate += 0.1f;
-    shotgun_timer.trigger = 1000.0f / s_fire_rate;
-  }
-  if (actions.is_active(SHOTGUN) && actions.is_active(MINUS) &&
-      s_fire_rate > 0.1f && general_timer.ready()) {
-    s_fire_rate = std::max(0.1f, s_fire_rate - 0.1f);
-    shotgun_timer.trigger = 1000.0f / s_fire_rate;
+    if (actions.is_active(ACT_F) && actions.is_active(ACT_MINUS) &&
+        general_timer.ready()) {
+      curr.adjust_fire_rate(-curr.fire_rate_step);
+    }
   }
 
   if (pos.x > WIDTH) {

@@ -1,0 +1,3 @@
+slot,name,sfx_key,fire_rate,fire_rate_step,min_fire_rate,pellets,damage,angle_drift,sfx_delay_threshold,sfx_fast_delay_ms,sfx_max_time_ms,sfx_scale_max_time
+1,Rifle,Game_machine_gun,10.0,1.0,1.0,1,70,2.0,10.0,50.0,100.0,false
+2,Shotgun,shotgun_echo,0.5,0.1,0.1,5,70,6.0,5.0,50.0,200.0,true

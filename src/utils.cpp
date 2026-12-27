@@ -105,38 +105,50 @@ void CONTROLS::get_input() {
   Input &inpt = input();
 
   if (inpt.is_key_pressed(KEY_LEFT)) {
-    inputs.set(TURN_L);
+    inputs.set(ACT_LEFT);
   }
   if (inpt.is_key_pressed(KEY_RIGHT)) {
-    inputs.set(TURN_R);
+    inputs.set(ACT_RIGHT);
   }
   if (inpt.is_key_pressed(KEY_UP)) {
-    inputs.set(FORWARD);
+    inputs.set(ACT_UP);
   }
   if (inpt.is_key_pressed(KEY_DOWN)) {
-    inputs.set(BACKWARD);
+    inputs.set(ACT_DOWN);
   }
   if (inpt.is_key_pressed(KEY_KP_ADD) || inpt.is_key_pressed(KEY_EQUAL) ||
       inpt.is_key_pressed(KEY_PLUS)) {
-    inputs.set(PLUS);
+    inputs.set(ACT_PLUS);
   }
   if (inpt.is_key_pressed(KEY_KP_SUBTRACT) || inpt.is_key_pressed(KEY_MINUS)) {
-    inputs.set(MINUS);
+    inputs.set(ACT_MINUS);
   }
   if (inpt.is_key_pressed(KEY_A)) {
-    inputs.set(SEEK);
+    inputs.set(ACT_A);
   }
   if (inpt.is_key_pressed(KEY_S)) {
-    inputs.set(SHOTGUN);
+    inputs.set(ACT_S);
   }
   if (inpt.is_key_pressed(KEY_F)) {
-    inputs.set(RIFLE);
+    inputs.set(ACT_F);
   }
   if (inpt.is_key_pressed(KEY_R)) {
-    inputs.set(RESET);
+    inputs.set(ACT_R);
   }
   if (inpt.is_key_pressed(KEY_Q)) {
-    inputs.set(QUIT);
+    inputs.set(ACT_Q);
+  }
+  if (inpt.is_key_pressed(KEY_1)) {
+    inputs.set(ACT_1);
+  }
+  if (inpt.is_key_pressed(KEY_2)) {
+    inputs.set(ACT_2);
+  }
+  if (inpt.is_key_pressed(KEY_3)) {
+    inputs.set(ACT_3);
+  }
+  if (inpt.is_key_pressed(KEY_4)) {
+    inputs.set(ACT_4);
   }
 }
 

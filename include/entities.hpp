@@ -4,11 +4,12 @@
 
 #include <godot_cpp/variant/color.hpp>
 
+#include <map>
 #include <string>
+#include <variant>
 #include <vector>
 
 using namespace godot;
-
 struct Bullet {
   Vector2 pos;
   float angle = 0.0f;
@@ -28,14 +29,42 @@ struct Bullet {
   bool collision(int t_size, Vector2 t_pos) const;
 };
 
+struct Weapon {
+  String name;
+  String sfx_key;
+  float fire_rate = 1.0f;
+  float initial_fire_rate = 1.0f;
+  float fire_rate_step = 1.0f;
+  float min_fire_rate = 1.0f;
+  int pellets = 1;
+  int damage = 70;
+  float angle_drift = 2.0f;
+  float sfx_delay_threshold = 10.0f;
+  float sfx_fast_delay_ms = 50.0f;
+  float sfx_max_time_ms = 200.0f;
+  bool sfx_scale_max_time = false;
+  TIMER timer;
+  bool fired = false;
+  bool clipping = false;
+
+  Weapon() = default;
+  Weapon(String weap_name, String sound_key, float rate, float rate_step,
+         float min_rate, int pellet_count, int dmg, float drift,
+         float delay_threshold = 10.0f, float fast_delay_ms = 50.0f,
+         float max_time_ms = 200.0f, bool scale_max_time = false);
+  void shoot(Vector2 muzzle_pos, float aim_angle, bool seeking, int &mag);
+  void adjust_fire_rate(float delta);
+  void reset();
+};
+
 struct Ammo {
   Vector2 pos;
   int mag = 50;
   int size_r = 25;
-  std::string type = "rifle";
+  String type = "rifle";
   float speed = 500.0f;
 
-  Ammo(Vector2 start_pos, std::string t);
+  Ammo(Vector2 start_pos, String t);
   void draw() const;
   bool collision(Vector2 t_pos, int t_size) const;
   void seek(Vector2 t_pos, int seek_d, float dt);
@@ -69,24 +98,19 @@ public:
   int magnet = 100;
   int size = 25;
 
-  float r_fire_rate = 10.0f;
-  TIMER rifle_timer;
-  int rifle_accuracy = 2;
+  int slot_n = 1;
+  std::map<int, Weapon> weapons;
 
-  float s_fire_rate = 0.5f;
-  TIMER shotgun_timer;
-  int shotgun_accuracy = 6;
   bool seeking = false;
-  bool sfx_rifle = false;
-  bool sfx_shotgun = false;
-  bool sfx_clipping = false;
   TIMER general_timer;
   CONTROLS actions;
 
   Character() = default;
   Character(Vector2 start_pos);
+  void load_weapons(const String &csv_path);
   void update(float frametime);
   void draw(float w, float h) const;
+  void switch_weapon();
   void handle_input(float dt);
 };
 

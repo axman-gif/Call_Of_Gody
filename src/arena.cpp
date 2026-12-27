@@ -116,20 +116,19 @@ void CallOfGodyArena::_process(double delta) {
   }
 
   player.handle_input(dt);
-
   if (game_over) {
     quit_scene();
     return;
   }
 
-  if (player.sfx_rifle && SFXS.count("Game_machine_gun") > 0) {
-    SFXS["Game_machine_gun"].play = true;
-  }
-  if (player.sfx_shotgun && SFXS.count("shotgun_echo") > 0) {
-    SFXS["shotgun_echo"].play = true;
-  }
-  if (player.sfx_clipping && SFXS.count("Gun_Clipping") > 0) {
-    SFXS["Gun_Clipping"].play = true;
+  for (const auto &entry : player.weapons) {
+    const Weapon &w = entry.second;
+    if (w.fired && SFXS.count(w.sfx_key) > 0) {
+      SFXS[w.sfx_key].play = true;
+    }
+    if (w.clipping && SFXS.count("Gun_Clipping") > 0) {
+      SFXS["Gun_Clipping"].play = true;
+    }
   }
 
   for (auto &zombie : enemies) {
@@ -201,13 +200,23 @@ void CallOfGodyArena::_process(double delta) {
     }
   }
 
-  // Dynamic Delays
-  if (SFXS.count("Game_machine_gun") > 0) {
-    SFXS["Game_machine_gun"].delay =
-        (player.r_fire_rate > 10.0f) ? 50.0f : 0.0f;
-  }
-  if (SFXS.count("shotgun_echo") > 0) {
-    SFXS["shotgun_echo"].delay = (player.s_fire_rate > 5.0f) ? 50.0f : 0.0f;
+  // Update current weapon's SFX timing from weapon_configs.csv settings
+  String curr_sfx_key;
+  float curr_max_time = 200.0f;
+  if (player.weapons.count(player.slot_n) > 0) {
+    const Weapon &curr = player.weapons.at(player.slot_n);
+    curr_sfx_key = curr.sfx_key;
+    if (SFXS.count(curr_sfx_key) > 0) {
+      SFX &wsfx = SFXS[curr_sfx_key];
+      wsfx.delay = (curr.fire_rate > curr.sfx_delay_threshold)
+                       ? curr.sfx_fast_delay_ms
+                       : 0.0f;
+      curr_max_time = curr.sfx_max_time_ms;
+      if (curr.sfx_scale_max_time && curr.fire_rate < curr.sfx_delay_threshold &&
+          curr.fire_rate >= curr.min_fire_rate) {
+        curr_max_time = 1000.0f / curr.fire_rate;
+      }
+    }
   }
 
   // Play sounds
@@ -220,13 +229,8 @@ void CallOfGodyArena::_process(double delta) {
       sfx.change_pitch();
       sfx.play_sfx();
     }
-    if (key == "Game_machine_gun") {
-      max_time = 100.0f;
-    } else if (key == "shotgun_echo") {
-      max_time = 200.0f;
-      if (player.s_fire_rate <= 4.9f && player.s_fire_rate >= 0.1f) {
-        max_time = 1000.0f / player.s_fire_rate;
-      }
+    if (key == curr_sfx_key) {
+      max_time = curr_max_time;
     } else if (key == "Zombie_Killed") {
       max_time = sfx.length;
     }
@@ -295,11 +299,17 @@ void CallOfGodyArena::_draw() {
 
   int current_fps = static_cast<int>(engine().get_frames_per_second());
 
+  String weapon_line = "Weapon: None";
+  if (player.weapons.count(player.slot_n) > 0) {
+    const Weapon &curr = player.weapons.at(player.slot_n);
+    weapon_line = vformat("Weapon [%d]: %s | Rate: %.1f", player.slot_n,
+                          curr.name, curr.fire_rate);
+  }
+
   std::vector<String> hud_lines = {
       vformat("FPS: %d", current_fps),
       vformat("Enemies: %d", static_cast<int>(enemies.size())),
-      vformat("Fire Rates - Rifle: %.1f | Shotgun: %.1f", player.r_fire_rate,
-              player.s_fire_rate),
+      weapon_line,
       vformat("Seeking (A): %s", player.seeking ? "ON" : "OFF"),
       vformat("Frame: %.1f ms", last_frame_ms),
       vformat("Bullets: %d", static_cast<int>(active_bullets.size())),
