@@ -1,7 +1,7 @@
 #pragma once
 
+#include "settings.hpp"
 #include "utils.hpp"
-
 #include <godot_cpp/variant/color.hpp>
 
 #include <map>
@@ -10,6 +10,22 @@
 #include <vector>
 
 using namespace godot;
+
+struct Explosion {
+  Vector2 pos;
+  bool active = true;
+  TIMER timer = TIMER(500.0f);
+  float damage = 250.0f;
+  int size_r = 100.0f;
+  float opacity = 1.0f;
+  Color color = YELLOW_C;
+
+  Explosion(Vector2 start_pos, float sz, float dmg);
+  bool collision(Vector2 t_pos, int t_size) const;
+  void update(float dt);
+  void draw() const;
+};
+
 struct Bullet {
   Vector2 pos;
   float angle = 0.0f;
@@ -121,3 +137,4 @@ public:
 extern std::vector<Bullet> active_bullets;
 extern std::vector<Enemy> enemies;
 extern std::vector<Ammo> active_ammo;
+extern std::vector<Explosion> explosions;

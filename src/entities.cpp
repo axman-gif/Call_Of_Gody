@@ -16,6 +16,27 @@ using namespace godot;
 std::vector<Bullet> active_bullets;
 std::vector<Enemy> enemies;
 std::vector<Ammo> active_ammo;
+std::vector<Explosion> explosions;
+
+Explosion::Explosion(Vector2 start_pos, float sz, float dmg) {
+  pos = start_pos;
+  size_r = sz;
+  damage = dmg;
+};
+
+bool Explosion::collision(Vector2 t_pos, int t_size) const {
+  return distance_trigger(t_pos, pos, static_cast<float>(size_r + t_size));
+};
+
+void Explosion::update(float dt) {
+  timer.update(dt);
+  float n_opacity = (timer.time / timer.trigger);
+  color.a = 1.0f * n_opacity;
+};
+
+void Explosion::draw() const {
+  active_canvas().draw_circle(pos, size_r, color);
+};
 
 Bullet::Bullet(Vector2 start_pos, float ang, bool seek, int n, int dmg) {
   pos = start_pos;
@@ -94,9 +115,9 @@ void Weapon::shoot(Vector2 muzzle_pos, float aim_angle, bool seeking,
                        static_cast<int>(-3.0f * angle_drift * 100.0f),
                        static_cast<int>(3.0f * angle_drift * 100.0f))) /
                    100.0f;
-    active_bullets.push_back(
-        Bullet(muzzle_pos, aim_angle + spread, seeking,
-               static_cast<int>(active_bullets.size()), damage));
+    active_bullets.push_back(Bullet(muzzle_pos, aim_angle + spread, seeking,
+                                    static_cast<int>(active_bullets.size()),
+                                    damage));
   }
   fired = true;
   timer.reset();
@@ -205,10 +226,9 @@ void Character::load_weapons(const String &csv_path) {
   std::vector<CsvRow> rows = read_csv_data_rows(csv_path);
   for (const CsvRow &row : rows) {
     if (row.columns.size() != 13) {
-      UtilityFunctions::push_error(
-          vformat("Invalid weapon CSV row in %s:%d (expected 13 columns, got %d)",
-                  csv_path, row.line_number,
-                  static_cast<int64_t>(row.columns.size())));
+      UtilityFunctions::push_error(vformat(
+          "Invalid weapon CSV row in %s:%d (expected 13 columns, got %d)",
+          csv_path, row.line_number, static_cast<int64_t>(row.columns.size())));
       continue;
     }
 
@@ -241,14 +261,12 @@ void Character::load_weapons(const String &csv_path) {
     String max_time_str = row.columns[11].strip_edges();
     String scale_str = row.columns[12].strip_edges().to_lower();
 
-    bool numbers_ok = rate_str.is_valid_float() && step_str.is_valid_float() &&
-                      min_rate_str.is_valid_float() &&
-                      pellets_str.is_valid_int() &&
-                      damage_str.is_valid_int() &&
-                      drift_str.is_valid_float() &&
-                      delay_thr_str.is_valid_float() &&
-                      fast_delay_str.is_valid_float() &&
-                      max_time_str.is_valid_float();
+    bool numbers_ok =
+        rate_str.is_valid_float() && step_str.is_valid_float() &&
+        min_rate_str.is_valid_float() && pellets_str.is_valid_int() &&
+        damage_str.is_valid_int() && drift_str.is_valid_float() &&
+        delay_thr_str.is_valid_float() && fast_delay_str.is_valid_float() &&
+        max_time_str.is_valid_float();
     bool scale_valid = (scale_str == "true" || scale_str == "1" ||
                         scale_str == "false" || scale_str == "0");
     if (!numbers_ok || !scale_valid) {
@@ -259,16 +277,16 @@ void Character::load_weapons(const String &csv_path) {
     }
 
     bool scale_max_time = (scale_str == "true" || scale_str == "1");
-    weapons[slot] = Weapon(
-        name_str, sfx_str, static_cast<float>(rate_str.to_float()),
-        static_cast<float>(step_str.to_float()),
-        static_cast<float>(min_rate_str.to_float()),
-        static_cast<int>(pellets_str.to_int()),
-        static_cast<int>(damage_str.to_int()),
-        static_cast<float>(drift_str.to_float()),
-        static_cast<float>(delay_thr_str.to_float()),
-        static_cast<float>(fast_delay_str.to_float()),
-        static_cast<float>(max_time_str.to_float()), scale_max_time);
+    weapons[slot] =
+        Weapon(name_str, sfx_str, static_cast<float>(rate_str.to_float()),
+               static_cast<float>(step_str.to_float()),
+               static_cast<float>(min_rate_str.to_float()),
+               static_cast<int>(pellets_str.to_int()),
+               static_cast<int>(damage_str.to_int()),
+               static_cast<float>(drift_str.to_float()),
+               static_cast<float>(delay_thr_str.to_float()),
+               static_cast<float>(fast_delay_str.to_float()),
+               static_cast<float>(max_time_str.to_float()), scale_max_time);
   }
 
   if (weapons.empty()) {
