@@ -2,14 +2,12 @@
 
 #include <algorithm>
 #include <bitset>
-#include <vector>
-
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/variant/vector2.hpp>
+#include <vector>
 
 using namespace godot;
 // --- General Helpers ---
-template <typename T> void remove_dead(std::vector<T> &entities);
 
 // --- Math & Utility Functions ---
 Vector2 rotate_pt(Vector2 center, float angle, float length);
@@ -70,10 +68,19 @@ struct CONTROLS {
 // --- Template Implementations ---
 // Defined in the header so any std::vector<T> with a public `bool alive`
 // works automatically with zero per-type registration.
-template <typename T> void remove_dead(std::vector<T> &entities) {
+template <typename T> void remove_inactive(std::vector<T> &entities) {
   entities.erase(std::remove_if(entities.begin(), entities.end(),
-                                [](const T &e) { return !e.alive; }),
+                                [](const T &e) { return !e.active; }),
                  entities.end());
+}
+template <typename Source, typename Dest, typename... Args>
+void drops(const std::vector<Source> &ents1, std::vector<Dest> &ents2,
+           const Args &...extra_args) {
+  for (const auto &e : ents1) {
+    if (!e.active && happened(e.drop_chance)) {
+      ents2.push_back(Dest(e.pos, extra_args...));
+    }
+  }
 }
 
 /* Example usage (e.g. in src/arena.cpp):

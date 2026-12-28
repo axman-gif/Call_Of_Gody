@@ -16,7 +16,7 @@ struct Explosion {
   bool active = true;
   TIMER timer = TIMER(500.0f);
   float damage = 250.0f;
-  int size_r = 100.0f;
+  float size_r = 100.0f;
   float opacity = 1.0f;
   Color color = YELLOW_C;
 
@@ -30,20 +30,22 @@ struct Bullet {
   Vector2 pos;
   float angle = 0.0f;
   bool seeking = false;
-  bool alive = true;
+  bool active = true;
   float seek_d = 150.0f;
-  int index = 0;
-  int size_r = 5;
-  int damage = 70;
-  float speed = 0.0f;
+  bool has_target = false;
+  Vector2 target_pos;
+  float size_r = 5.0f;
+  float damage = 70.0f;
+  float speed = 1200.0f;
   int units = 0;
   int penetration = 2;
 
-  Bullet(Vector2 start_pos, float ang, bool seek, int n, int dmg);
+  Bullet(Vector2 start_pos, float ang, bool seek, float dmg);
   void move(float dt);
+  void track_closest(Vector2 z_pos);
   void seek(float dt, Vector2 t_pos);
   void draw() const;
-  bool collision(int t_size, Vector2 t_pos) const;
+  bool collision(Vector2 t_pos, int t_size) const;
 };
 
 struct Weapon {
@@ -54,7 +56,7 @@ struct Weapon {
   float fire_rate_step = 1.0f;
   float min_fire_rate = 1.0f;
   int pellets = 1;
-  int damage = 70;
+  float damage = 70.0f;
   float angle_drift = 2.0f;
   float sfx_delay_threshold = 10.0f;
   float sfx_fast_delay_ms = 50.0f;
@@ -66,7 +68,7 @@ struct Weapon {
 
   Weapon() = default;
   Weapon(String weap_name, String sound_key, float rate, float rate_step,
-         float min_rate, int pellet_count, int dmg, float drift,
+         float min_rate, int pellet_count, float dmg, float drift,
          float delay_threshold = 10.0f, float fast_delay_ms = 50.0f,
          float max_time_ms = 200.0f, bool scale_max_time = false);
   void shoot(Vector2 muzzle_pos, float aim_angle, bool seeking, int &mag);
@@ -77,13 +79,13 @@ struct Weapon {
 struct Ammo {
   Vector2 pos;
   int mag = 50;
-  int size_r = 25;
+  float size_r = 25.0f;
   String type = "rifle";
   float speed = 500.0f;
-  bool alive = true;
+  bool active = true;
 
   Ammo() = default;
-  Ammo(Vector2 start_pos, String t);
+  Ammo(Vector2 start_pos, String t = "Rifle");
   void draw() const;
   bool collision(Vector2 t_pos, int t_size) const;
   void seek(Vector2 t_pos, int seek_d, float dt);
@@ -94,12 +96,12 @@ public:
   int life = 200;
   int sprite_idx = 0;
   Vector2 pos;
-  int size_r = 25;
+  float size_r = 25.0f;
   Color color;
   float speed = 150.0f;
   float detect_d = 200.0f;
   float drop_chance = 8.0f;
-  bool alive = true;
+  bool active = true;
 
   Enemy(int spr);
   void draw() const;
@@ -116,13 +118,13 @@ public:
   float angle_spd = 180.0f;
   int mag = 1000;
   int magnet = 100;
-  int size = 25;
+  float size = 25.0f;
 
   int slot_n = 1;
   std::map<int, Weapon> weapons;
 
   bool seeking = false;
-  TIMER general_timer;
+  TIMER general_timer = TIMER(20.0f);
   CONTROLS actions;
 
   Character() = default;

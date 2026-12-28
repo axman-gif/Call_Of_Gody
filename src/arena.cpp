@@ -134,72 +134,63 @@ void CallOfGodyArena::_process(double delta) {
   for (auto &zombie : enemies) {
     zombie.chasing(player.pos, frame);
   }
-  // Collisions
-  // Collisions
-  for (size_t i = 0; i < active_bullets.size(); i++) {
-    auto &b = active_bullets[i];
-    if (!b.alive) {
+  // 1. Collisions & closest-target discovery (enemies-first outer loop)
+  for (auto &z : enemies) {
+    if (!z.active) {
       continue;
     }
-    if (out_of_range(b.pos, WIDTH, HEIGHT)) {
-      b.alive = false;
-    } else {
-      if (enemies.empty()) {
-        b.move(dt);
-      } else {
-        // Closest zombie
-        size_t closest_idx = 0;
-        float closest = two_points_distance(b.pos, enemies[0].pos);
-        for (size_t j = 1; j < enemies.size(); j++) {
-          auto &e = enemies[j];
-          if (!e.alive) {
-            continue;
-          }
-          float d = two_points_distance(b.pos, e.pos);
-          if (d < closest) {
-            closest = d;
-            closest_idx = j;
-          }
+    if (out_of_range(z.pos, WIDTH, HEIGHT)) {
+      continue;
+    }
+    for (auto &b : active_bullets) {
+      if (!b.active) {
+        continue;
+      }
+      if (b.collision(z.pos, z.size_r)) {
+        b.active = false;
+        z.life -= b.damage;
+        if (z.life <= 0) {
+          z.active = false;
+          break;
         }
-        auto &z = enemies[closest_idx];
-        if (b.seeking) {
-          b.seek(dt, z.pos);
-        } else {
-          b.move(dt);
-        }
-        if (b.collision(z.size_r, z.pos) && z.alive) {
-          z.life -= b.damage;
-          b.alive = false;
-          if (z.life <= 0) {
-            z.alive = false;
-            if (SFXS.count("Zombie_Killed") > 0) {
-              SFXS["Zombie_Killed"].play = true;
-            }
-            if (happened(z.drop_chance)) {
-              active_ammo.push_back(Ammo(z.pos, "rifle"));
-            }
-          }
-        }
+        continue;
+      }
+      if (b.seeking) {
+        b.track_closest(z.pos);
       }
     }
   }
-  remove_dead(active_bullets);
-  remove_dead(enemies);
+
+  // 2. Move each active bullet exactly once per frame
+  for (auto &b : active_bullets) {
+    if (!b.active) {
+      continue;
+    }
+    if (b.seeking && b.has_target) {
+      b.seek(dt, b.target_pos);
+    } else {
+      b.move(dt);
+    }
+    // Clear the target lock after moving so next frame searches live enemies
+    // fresh (otherwise the bullet would keep chasing an old/dead position).
+    b.has_target = false;
+    if (out_of_range(b.pos, WIDTH, HEIGHT)) {
+      b.active = false;
+    }
+  }
+  drops(enemies, active_ammo);
+  remove_inactive(active_bullets);
+  remove_inactive(enemies);
 
   // 1. Update & mark collected ammo (no shifting inside the loop!)
   for (auto &ammo : active_ammo) {
     ammo.seek(player.pos, player.magnet, dt);
     if (ammo.collision(player.pos, player.size)) {
       player.mag += ammo.mag;
-      ammo.alive = false; // Just set a bool
+      ammo.active = false; // Just set a bool
     }
   }
-
-  // 2. Single-pass C++17 cleanup (preserves exact drawing order in O(N) time)
-  /*active_ammo.erase(std::remove_if(active_ammo.begin(), active_ammo.end(),
-                                   [](const Ammo &a) { return !a.alive; }),
-                    active_ammo.end());*/
-  remove_dead(active_ammo);
+  remove_inactive(active_ammo);
 
   // Update current weapon's SFX timing from weapon_configs.csv settings
   String curr_sfx_key;

@@ -41,6 +41,9 @@ Vector2 chase(Vector2 target_pos, Vector2 entity_pos, float movement) {
   if (dist < 1.0f) {
     return entity_pos;
   }
+  if (dist <= movement) {
+    return target_pos;
+  }
   return {entity_pos.x + ((dx / dist) * movement),
           entity_pos.y + ((dy / dist) * movement)};
 }

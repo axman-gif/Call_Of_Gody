@@ -79,7 +79,7 @@
       "x": 3112.32,
       "y": 20.0,
       "width": 1000.8,
-      "height": 2594.2,
+      "height": 4680.0,
       "color": "#E9C46A"
     },
     {
@@ -126,9 +126,11 @@
       "includes": {
         "hpp_local": [],
         "hpp_system": [
+          "algorithm",
           "bitset",
           "godot_cpp/variant/string.hpp",
-          "godot_cpp/variant/vector2.hpp"
+          "godot_cpp/variant/vector2.hpp",
+          "vector"
         ],
         "cpp_local": [
           "utils.hpp",
@@ -209,11 +211,14 @@
       "subagent_role": "entities pair owner",
       "includes": {
         "hpp_local": [
+          "settings.hpp",
           "utils.hpp"
         ],
         "hpp_system": [
           "godot_cpp/variant/color.hpp",
+          "map",
           "string",
+          "variant",
           "vector"
         ],
         "cpp_local": [
@@ -225,6 +230,7 @@
         "cpp_system": [
           "godot_cpp/classes/global_constants.hpp",
           "godot_cpp/core/math.hpp",
+          "godot_cpp/variant/utility_functions.hpp",
           "algorithm",
           "cmath",
           "utility"
@@ -1065,12 +1071,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          11,
-          11
+          13,
+          13
         ],
         "cpp_lines": [
-          18,
-          23
+          23,
+          28
         ]
       },
       "gui": {
@@ -1111,12 +1117,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          12,
-          12
+          14,
+          14
         ],
         "cpp_lines": [
-          25,
-          30
+          30,
+          35
         ]
       },
       "gui": {
@@ -1157,12 +1163,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          13,
-          13
+          15,
+          15
         ],
         "cpp_lines": [
-          32,
-          41
+          37,
+          49
         ]
       },
       "gui": {
@@ -1199,12 +1205,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          14,
-          14
+          16,
+          16
         ],
         "cpp_lines": [
-          43,
-          43
+          51,
+          51
         ]
       },
       "gui": {
@@ -1245,12 +1251,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          15,
-          15
+          17,
+          17
         ],
         "cpp_lines": [
-          45,
-          48
+          53,
+          56
         ]
       },
       "gui": {
@@ -1291,12 +1297,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          16,
-          17
+          18,
+          19
         ],
         "cpp_lines": [
-          50,
-          54
+          58,
+          62
         ]
       },
       "gui": {
@@ -1333,12 +1339,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          18,
-          18
+          20,
+          20
         ],
         "cpp_lines": [
-          56,
-          61
+          64,
+          69
         ]
       },
       "gui": {
@@ -1366,12 +1372,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          19,
-          19
+          21,
+          21
         ],
         "cpp_lines": [
-          63,
-          68
+          71,
+          76
         ]
       },
       "gui": {
@@ -1404,12 +1410,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          20,
-          20
+          22,
+          22
         ],
         "cpp_lines": [
-          70,
-          73
+          78,
+          81
         ]
       },
       "gui": {
@@ -1442,12 +1448,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          21,
-          21
+          23,
+          23
         ],
         "cpp_lines": [
-          75,
-          77
+          83,
+          85
         ]
       },
       "gui": {
@@ -1491,12 +1497,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          23,
-          34
+          25,
+          36
         ],
         "cpp_lines": [
-          83,
-          97
+          91,
+          105
         ]
       },
       "gui": {
@@ -1529,12 +1535,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          30,
-          30
+          32,
+          32
         ],
         "cpp_lines": [
-          83,
-          87
+          91,
+          95
         ]
       },
       "gui": {
@@ -1567,12 +1573,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          31,
-          31
+          33,
+          33
         ],
         "cpp_lines": [
-          89,
-          93
+          97,
+          101
         ]
       },
       "gui": {
@@ -1600,12 +1606,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          32,
-          32
+          34,
+          34
         ],
         "cpp_lines": [
-          95,
-          95
+          103,
+          103
         ]
       },
       "gui": {
@@ -1633,12 +1639,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          33,
-          33
+          35,
+          35
         ],
         "cpp_lines": [
-          97,
-          97
+          105,
+          105
         ]
       },
       "gui": {
@@ -1664,22 +1670,27 @@
       "members": [],
       "containers": [],
       "enum_values": [
-        "TURN_L",
-        "TURN_R",
-        "FORWARD",
-        "BACKWARD",
-        "PLUS",
-        "MINUS",
-        "SEEK",
-        "SHOTGUN",
-        "RIFLE",
-        "RESET",
-        "QUIT"
+        "ACT_LEFT",
+        "ACT_RIGHT",
+        "ACT_UP",
+        "ACT_DOWN",
+        "ACT_PLUS",
+        "ACT_MINUS",
+        "ACT_A",
+        "ACT_S",
+        "ACT_F",
+        "ACT_R",
+        "ACT_Q",
+        "ACT_1",
+        "ACT_2",
+        "ACT_3",
+        "ACT_4",
+        "TOTAL_ACTIONS"
       ],
       "source_ref": {
         "hpp_lines": [
-          36,
-          48
+          38,
+          55
         ],
         "cpp_lines": null
       },
@@ -1706,44 +1717,25 @@
       "members": [
         {
           "name": "prev",
-          "type": "std::bitset<11>",
+          "type": "std::bitset<TOTAL_ACTIONS>",
           "default_value": null
         },
         {
           "name": "inputs",
-          "type": "std::bitset<11>",
+          "type": "std::bitset<TOTAL_ACTIONS>",
           "default_value": null
         }
       ],
-      "containers": [
-        {
-          "name": "prev",
-          "container_type": "std::bitset",
-          "element_or_kv_types": [
-            "bool"
-          ],
-          "capacity": 11,
-          "scope": "member"
-        },
-        {
-          "name": "inputs",
-          "container_type": "std::bitset",
-          "element_or_kv_types": [
-            "bool"
-          ],
-          "capacity": 11,
-          "scope": "member"
-        }
-      ],
+      "containers": [],
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          50,
-          59
+          57,
+          66
         ],
         "cpp_lines": [
-          99,
-          152
+          107,
+          172
         ]
       },
       "gui": {
@@ -1771,12 +1763,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          51,
-          51
+          58,
+          58
         ],
         "cpp_lines": [
-          99,
-          102
+          107,
+          110
         ]
       },
       "gui": {
@@ -1804,12 +1796,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          52,
-          52
+          59,
+          59
         ],
         "cpp_lines": [
-          104,
-          141
+          112,
+          161
         ]
       },
       "gui": {
@@ -1837,12 +1829,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          53,
-          53
+          60,
+          60
         ],
         "cpp_lines": [
-          143,
-          146
+          163,
+          166
         ]
       },
       "gui": {
@@ -1875,12 +1867,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          55,
-          55
+          62,
+          62
         ],
         "cpp_lines": [
-          148,
-          148
+          168,
+          168
         ]
       },
       "gui": {
@@ -1913,12 +1905,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          56,
-          56
+          63,
+          63
         ],
         "cpp_lines": [
-          150,
-          152
+          170,
+          172
         ]
       },
       "gui": {
@@ -3207,9 +3199,24 @@
           "default_value": "false"
         },
         {
+          "name": "active",
+          "type": "bool",
+          "default_value": "true"
+        },
+        {
           "name": "seek_d",
           "type": "float",
           "default_value": "150.0f"
+        },
+        {
+          "name": "has_target",
+          "type": "bool",
+          "default_value": "false"
+        },
+        {
+          "name": "target_pos",
+          "type": "Vector2",
+          "default_value": null
         },
         {
           "name": "index",
@@ -3218,18 +3225,18 @@
         },
         {
           "name": "size_r",
-          "type": "int",
-          "default_value": "5"
+          "type": "float",
+          "default_value": "5.0f"
         },
         {
           "name": "damage",
-          "type": "int",
-          "default_value": "70"
+          "type": "float",
+          "default_value": "70.0f"
         },
         {
           "name": "speed",
           "type": "float",
-          "default_value": "0.0f"
+          "default_value": "500.0f"
         },
         {
           "name": "units",
@@ -3246,12 +3253,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          12,
-          29
+          29,
+          50
         ],
         "cpp_lines": [
-          19,
-          53
+          41,
+          96
         ]
       },
       "gui": {
@@ -3292,7 +3299,7 @@
         },
         {
           "name": "dmg",
-          "type": "int"
+          "type": "float"
         }
       ],
       "members": [],
@@ -3300,12 +3307,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          24,
-          24
+          44,
+          44
         ],
         "cpp_lines": [
-          19,
-          30
+          41,
+          52
         ]
       },
       "gui": {
@@ -3338,12 +3345,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          25,
-          25
+          45,
+          45
         ],
         "cpp_lines": [
-          32,
-          35
+          54,
+          57
         ]
       },
       "gui": {
@@ -3380,12 +3387,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          26,
-          26
+          47,
+          47
         ],
         "cpp_lines": [
-          41,
-          49
+          84,
+          92
         ]
       },
       "gui": {
@@ -3413,12 +3420,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          27,
-          27
+          48,
+          48
         ],
         "cpp_lines": [
-          51,
-          53
+          94,
+          96
         ]
       },
       "gui": {
@@ -3442,12 +3449,12 @@
       "return_type": "bool",
       "parameters": [
         {
-          "name": "t_size",
-          "type": "int"
-        },
-        {
           "name": "t_pos",
           "type": "Vector2"
+        },
+        {
+          "name": "t_size",
+          "type": "int"
         }
       ],
       "members": [],
@@ -3455,12 +3462,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          28,
-          28
+          49,
+          49
         ],
         "cpp_lines": [
-          37,
-          39
+          59,
+          61
         ]
       },
       "gui": {
@@ -3496,30 +3503,35 @@
         },
         {
           "name": "size_r",
-          "type": "int",
-          "default_value": "25"
+          "type": "float",
+          "default_value": "25.0f"
         },
         {
           "name": "type",
-          "type": "std::string",
+          "type": "String",
           "default_value": "\"rifle\""
         },
         {
           "name": "speed",
           "type": "float",
           "default_value": "500.0f"
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "default_value": "true"
         }
       ],
       "containers": [],
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          31,
-          42
+          80,
+          93
         ],
         "cpp_lines": [
-          55,
-          76
+          160,
+          181
         ]
       },
       "gui": {
@@ -3548,7 +3560,7 @@
         },
         {
           "name": "t",
-          "type": "std::string"
+          "type": "String"
         }
       ],
       "members": [],
@@ -3556,12 +3568,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          38,
-          38
+          89,
+          89
         ],
         "cpp_lines": [
-          55,
-          61
+          160,
+          166
         ]
       },
       "gui": {
@@ -3589,12 +3601,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          39,
-          39
+          90,
+          90
         ],
         "cpp_lines": [
-          67,
-          69
+          172,
+          174
         ]
       },
       "gui": {
@@ -3631,12 +3643,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          40,
-          40
+          91,
+          91
         ],
         "cpp_lines": [
-          63,
-          65
+          168,
+          170
         ]
       },
       "gui": {
@@ -3677,12 +3689,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          41,
-          41
+          92,
+          92
         ],
         "cpp_lines": [
-          71,
-          76
+          176,
+          181
         ]
       },
       "gui": {
@@ -3723,8 +3735,8 @@
         },
         {
           "name": "size_r",
-          "type": "int",
-          "default_value": "25"
+          "type": "float",
+          "default_value": "25.0f"
         },
         {
           "name": "color",
@@ -3744,19 +3756,24 @@
         {
           "name": "drop_chance",
           "type": "float",
-          "default_value": "7.0f"
+          "default_value": "8.0f"
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "default_value": "true"
         }
       ],
       "containers": [],
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          44,
-          59
+          95,
+          111
         ],
         "cpp_lines": [
-          78,
-          119
+          183,
+          224
         ]
       },
       "gui": {
@@ -3789,12 +3806,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          55,
-          55
+          107,
+          107
         ],
         "cpp_lines": [
-          78,
-          90
+          183,
+          195
         ]
       },
       "gui": {
@@ -3822,12 +3839,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          56,
-          56
+          108,
+          108
         ],
         "cpp_lines": [
-          99,
-          107
+          204,
+          212
         ]
       },
       "gui": {
@@ -3855,12 +3872,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          57,
-          57
+          109,
+          109
         ],
         "cpp_lines": [
-          109,
-          119
+          214,
+          224
         ]
       },
       "gui": {
@@ -3897,12 +3914,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          58,
-          58
+          110,
+          110
         ],
         "cpp_lines": [
-          92,
-          97
+          197,
+          202
         ]
       },
       "gui": {
@@ -3963,56 +3980,21 @@
         },
         {
           "name": "size",
-          "type": "int",
-          "default_value": "25"
-        },
-        {
-          "name": "r_fire_rate",
           "type": "float",
-          "default_value": "10.0f"
+          "default_value": "25.0f"
         },
         {
-          "name": "rifle_timer",
-          "type": "TIMER",
-          "default_value": null
-        },
-        {
-          "name": "rifle_accuracy",
+          "name": "slot_n",
           "type": "int",
-          "default_value": "2"
+          "default_value": "1"
         },
         {
-          "name": "s_fire_rate",
-          "type": "float",
-          "default_value": "0.5f"
-        },
-        {
-          "name": "shotgun_timer",
-          "type": "TIMER",
+          "name": "weapons",
+          "type": "std::map<int, Weapon>",
           "default_value": null
-        },
-        {
-          "name": "shotgun_accuracy",
-          "type": "int",
-          "default_value": "6"
         },
         {
           "name": "seeking",
-          "type": "bool",
-          "default_value": "false"
-        },
-        {
-          "name": "sfx_rifle",
-          "type": "bool",
-          "default_value": "false"
-        },
-        {
-          "name": "sfx_shotgun",
-          "type": "bool",
-          "default_value": "false"
-        },
-        {
-          "name": "sfx_clipping",
           "type": "bool",
           "default_value": "false"
         },
@@ -4027,16 +4009,27 @@
           "default_value": null
         }
       ],
-      "containers": [],
+      "containers": [
+        {
+          "name": "weapons",
+          "container_type": "std::map",
+          "element_or_kv_types": [
+            "int",
+            "Weapon"
+          ],
+          "capacity": null,
+          "scope": "member"
+        }
+      ],
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          61,
-          91
+          113,
+          138
         ],
         "cpp_lines": [
-          121,
-          292
+          226,
+          442
         ]
       },
       "gui": {
@@ -4069,12 +4062,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          87,
-          87
+          132,
+          132
         ],
         "cpp_lines": [
-          121,
-          147
+          226,
+          242
         ]
       },
       "gui": {
@@ -4107,12 +4100,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          88,
-          88
+          134,
+          134
         ],
         "cpp_lines": [
-          149,
-          153
+          327,
+          332
         ]
       },
       "gui": {
@@ -4149,12 +4142,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          89,
-          89
+          135,
+          135
         ],
         "cpp_lines": [
-          155,
-          163
+          334,
+          342
         ]
       },
       "gui": {
@@ -4187,12 +4180,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          90,
-          90
+          137,
+          137
         ],
         "cpp_lines": [
-          165,
-          292
+          358,
+          442
         ]
       },
       "gui": {
@@ -4259,12 +4252,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          93,
-          93
+          140,
+          140
         ],
         "cpp_lines": [
-          15,
-          15
+          16,
+          16
         ]
       },
       "gui": {
@@ -4308,12 +4301,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          94,
-          94
+          141,
+          141
         ],
         "cpp_lines": [
-          16,
-          16
+          17,
+          17
         ]
       },
       "gui": {
@@ -4357,12 +4350,12 @@
       "enum_values": [],
       "source_ref": {
         "hpp_lines": [
-          95,
-          95
+          142,
+          142
         ],
         "cpp_lines": [
-          17,
-          17
+          18,
+          18
         ]
       },
       "gui": {
@@ -4452,7 +4445,7 @@
         ],
         "cpp_lines": [
           20,
-          325
+          328
         ]
       },
       "gui": {
@@ -4517,8 +4510,8 @@
           31
         ],
         "cpp_lines": [
-          325,
-          325
+          328,
+          328
         ]
       },
       "gui": {
@@ -4664,7 +4657,7 @@
         ],
         "cpp_lines": [
           87,
-          239
+          236
         ]
       },
       "gui": {
@@ -4750,8 +4743,8 @@
           40
         ],
         "cpp_lines": [
-          241,
-          323
+          238,
+          326
         ]
       },
       "gui": {
@@ -6562,6 +6555,719 @@
       },
       "stage": "stage_02_assets",
       "manual": false
+    },
+    {
+      "id": "entities::Explosion::Explosion",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "Explosion",
+      "parent": "entities::Explosion",
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [
+        {
+          "name": "start_pos",
+          "type": "Vector2"
+        },
+        {
+          "name": "sz",
+          "type": "float"
+        },
+        {
+          "name": "dmg",
+          "type": "float"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          23,
+          23
+        ],
+        "cpp_lines": [
+          21,
+          25
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 2616.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Explosion::collision",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "collision",
+      "parent": "entities::Explosion",
+      "visibility": "public",
+      "return_type": "bool",
+      "parameters": [
+        {
+          "name": "t_pos",
+          "type": "Vector2"
+        },
+        {
+          "name": "t_size",
+          "type": "int"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          24,
+          24
+        ],
+        "cpp_lines": [
+          27,
+          29
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 2764.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Explosion::update",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "update",
+      "parent": "entities::Explosion",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "dt",
+          "type": "float"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          25,
+          25
+        ],
+        "cpp_lines": [
+          31,
+          35
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 2912.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Explosion::draw",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "draw",
+      "parent": "entities::Explosion",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          26,
+          26
+        ],
+        "cpp_lines": [
+          37,
+          39
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 3060.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Explosion",
+      "file_pair": "entities",
+      "kind": "struct",
+      "name": "Explosion",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "pos",
+          "type": "Vector2",
+          "default_value": null
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "default_value": "true"
+        },
+        {
+          "name": "timer",
+          "type": "TIMER",
+          "default_value": "TIMER(500.0f)"
+        },
+        {
+          "name": "damage",
+          "type": "float",
+          "default_value": "250.0f"
+        },
+        {
+          "name": "size_r",
+          "type": "float",
+          "default_value": "100.0f"
+        },
+        {
+          "name": "opacity",
+          "type": "float",
+          "default_value": "1.0f"
+        },
+        {
+          "name": "color",
+          "type": "Color",
+          "default_value": "YELLOW_C"
+        }
+      ],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          14,
+          27
+        ],
+        "cpp_lines": [
+          21,
+          39
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 3208.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Bullet::track_closest",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "track_closest",
+      "parent": "entities::Bullet",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "z_pos",
+          "type": "Vector2"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          46,
+          46
+        ],
+        "cpp_lines": [
+          63,
+          82
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 3356.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Weapon::Weapon",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "Weapon",
+      "parent": "entities::Weapon",
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [
+        {
+          "name": "weap_name",
+          "type": "String"
+        },
+        {
+          "name": "sound_key",
+          "type": "String"
+        },
+        {
+          "name": "rate",
+          "type": "float"
+        },
+        {
+          "name": "rate_step",
+          "type": "float"
+        },
+        {
+          "name": "min_rate",
+          "type": "float"
+        },
+        {
+          "name": "pellet_count",
+          "type": "int"
+        },
+        {
+          "name": "dmg",
+          "type": "float"
+        },
+        {
+          "name": "drift",
+          "type": "float"
+        },
+        {
+          "name": "delay_threshold",
+          "type": "float"
+        },
+        {
+          "name": "fast_delay_ms",
+          "type": "float"
+        },
+        {
+          "name": "max_time_ms",
+          "type": "float"
+        },
+        {
+          "name": "scale_max_time",
+          "type": "bool"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          71,
+          74
+        ],
+        "cpp_lines": [
+          98,
+          119
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 3504.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Weapon::shoot",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "shoot",
+      "parent": "entities::Weapon",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "muzzle_pos",
+          "type": "Vector2"
+        },
+        {
+          "name": "aim_angle",
+          "type": "float"
+        },
+        {
+          "name": "seeking",
+          "type": "bool"
+        },
+        {
+          "name": "mag",
+          "type": "int &"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          75,
+          75
+        ],
+        "cpp_lines": [
+          121,
+          145
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 3652.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Weapon::adjust_fire_rate",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "adjust_fire_rate",
+      "parent": "entities::Weapon",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "delta",
+          "type": "float"
+        }
+      ],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          76,
+          76
+        ],
+        "cpp_lines": [
+          147,
+          150
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 3800.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Weapon::reset",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "reset",
+      "parent": "entities::Weapon",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          77,
+          77
+        ],
+        "cpp_lines": [
+          152,
+          158
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 3948.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Weapon",
+      "file_pair": "entities",
+      "kind": "struct",
+      "name": "Weapon",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "name",
+          "type": "String",
+          "default_value": null
+        },
+        {
+          "name": "sfx_key",
+          "type": "String",
+          "default_value": null
+        },
+        {
+          "name": "fire_rate",
+          "type": "float",
+          "default_value": "1.0f"
+        },
+        {
+          "name": "initial_fire_rate",
+          "type": "float",
+          "default_value": "1.0f"
+        },
+        {
+          "name": "fire_rate_step",
+          "type": "float",
+          "default_value": "1.0f"
+        },
+        {
+          "name": "min_fire_rate",
+          "type": "float",
+          "default_value": "1.0f"
+        },
+        {
+          "name": "pellets",
+          "type": "int",
+          "default_value": "1"
+        },
+        {
+          "name": "damage",
+          "type": "float",
+          "default_value": "70.0f"
+        },
+        {
+          "name": "angle_drift",
+          "type": "float",
+          "default_value": "2.0f"
+        },
+        {
+          "name": "sfx_delay_threshold",
+          "type": "float",
+          "default_value": "10.0f"
+        },
+        {
+          "name": "sfx_fast_delay_ms",
+          "type": "float",
+          "default_value": "50.0f"
+        },
+        {
+          "name": "sfx_max_time_ms",
+          "type": "float",
+          "default_value": "200.0f"
+        },
+        {
+          "name": "sfx_scale_max_time",
+          "type": "bool",
+          "default_value": "false"
+        },
+        {
+          "name": "timer",
+          "type": "TIMER",
+          "default_value": null
+        },
+        {
+          "name": "fired",
+          "type": "bool",
+          "default_value": "false"
+        },
+        {
+          "name": "clipping",
+          "type": "bool",
+          "default_value": "false"
+        }
+      ],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          52,
+          78
+        ],
+        "cpp_lines": [
+          98,
+          158
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 4096.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Character::load_weapons",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "load_weapons",
+      "parent": "entities::Character",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [
+        {
+          "name": "csv_path",
+          "type": "const String &"
+        }
+      ],
+      "members": [],
+      "containers": [
+        {
+          "name": "rows",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "CsvRow"
+          ],
+          "capacity": null,
+          "scope": "local"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          133,
+          133
+        ],
+        "cpp_lines": [
+          244,
+          325
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 4244.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::Character::switch_weapon",
+      "file_pair": "entities",
+      "kind": "method",
+      "name": "switch_weapon",
+      "parent": "entities::Character",
+      "visibility": "public",
+      "return_type": "void",
+      "parameters": [],
+      "members": [],
+      "containers": [],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          136,
+          136
+        ],
+        "cpp_lines": [
+          343,
+          356
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 4392.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
+    },
+    {
+      "id": "entities::explosions",
+      "file_pair": "entities",
+      "kind": "container",
+      "name": "explosions",
+      "parent": null,
+      "visibility": "public",
+      "return_type": null,
+      "parameters": [],
+      "members": [
+        {
+          "name": "explosions",
+          "type": "std::vector<Explosion>",
+          "default_value": null
+        }
+      ],
+      "containers": [
+        {
+          "name": "explosions",
+          "container_type": "std::vector",
+          "element_or_kv_types": [
+            "Explosion"
+          ],
+          "capacity": null,
+          "scope": "global"
+        }
+      ],
+      "enum_values": [],
+      "source_ref": {
+        "hpp_lines": [
+          143,
+          143
+        ],
+        "cpp_lines": [
+          19,
+          19
+        ]
+      },
+      "gui": {
+        "x": 3140.32,
+        "y": 4540.0,
+        "width": 280.0,
+        "height": 120.0,
+        "color_key": "entities",
+        "collapsed": false
+      },
+      "stage": "stage_04_entities",
+      "manual": false
     }
   ],
   "connections": [
@@ -7276,16 +7982,6 @@
       "highlighted": false
     },
     {
-      "id": "e_bullet_ctor_to_two_points_distance",
-      "from_node": "entities::Bullet::Bullet",
-      "from_port": "symbol",
-      "to_node": "utils::two_points_distance",
-      "to_port": "callee",
-      "data_type": "float",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
       "id": "e_bullet_ctor_read_height",
       "from_node": "entities::Bullet::Bullet",
       "from_port": "symbol",
@@ -7966,16 +8662,6 @@
       "highlighted": false
     },
     {
-      "id": "e_char_input_to_get_random_value",
-      "from_node": "entities::Character::handle_input",
-      "from_port": "symbol",
-      "to_node": "utils::get_random_value",
-      "to_port": "callee",
-      "data_type": "int",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
       "id": "e_char_input_to_timer_ready",
       "from_node": "entities::Character::handle_input",
       "from_port": "symbol",
@@ -8322,16 +9008,6 @@
       "to_node": "entities::Character",
       "to_port": "pos",
       "data_type": "Vector2",
-      "relation": "member_write",
-      "highlighted": false
-    },
-    {
-      "id": "e_int_char_update_timers",
-      "from_node": "entities::Character::update",
-      "from_port": "symbol",
-      "to_node": "entities::Character",
-      "to_port": "rifle_timer",
-      "data_type": "TIMER",
       "relation": "member_write",
       "highlighted": false
     },
@@ -8986,16 +9662,6 @@
       "highlighted": false
     },
     {
-      "id": "arena_out_058",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "utils::two_points_distance",
-      "to_port": "callee",
-      "data_type": "float",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
       "id": "arena_out_059",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "b.pos",
@@ -9076,16 +9742,6 @@
       "highlighted": false
     },
     {
-      "id": "arena_out_067",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "utils::happened",
-      "to_port": "callee",
-      "data_type": "bool",
-      "relation": "call",
-      "highlighted": false
-    },
-    {
       "id": "arena_out_068",
       "from_node": "arena::CallOfGodyArena::_process",
       "from_port": "z.drop_chance",
@@ -9093,16 +9749,6 @@
       "to_port": "chance",
       "data_type": "float",
       "relation": "param_flow",
-      "highlighted": false
-    },
-    {
-      "id": "arena_out_069",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "entities::Ammo::Ammo",
-      "to_port": "callee",
-      "data_type": "void",
-      "relation": "call",
       "highlighted": false
     },
     {
@@ -9986,36 +10632,6 @@
       "highlighted": false
     },
     {
-      "id": "arena_process_read_char_sfx_rifle",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "entities::Character",
-      "to_port": "sfx_rifle",
-      "data_type": "bool",
-      "relation": "member_read",
-      "highlighted": false
-    },
-    {
-      "id": "arena_process_read_char_sfx_shotgun",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "entities::Character",
-      "to_port": "sfx_shotgun",
-      "data_type": "bool",
-      "relation": "member_read",
-      "highlighted": false
-    },
-    {
-      "id": "arena_process_read_char_sfx_clipping",
-      "from_node": "arena::CallOfGodyArena::_process",
-      "from_port": "symbol",
-      "to_node": "entities::Character",
-      "to_port": "sfx_clipping",
-      "data_type": "bool",
-      "relation": "member_read",
-      "highlighted": false
-    },
-    {
       "id": "assets_i049",
       "from_node": "assets::clear_audio_player",
       "from_port": "symbol",
@@ -10202,6 +10818,126 @@
       "to_node": "assets::scan_audio_directory",
       "to_port": "callee",
       "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_001",
+      "from_node": "arena::CallOfGodyArena::_process",
+      "from_port": "symbol",
+      "to_node": "entities::Bullet::track_closest",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_002",
+      "from_node": "entities::Bullet::track_closest",
+      "from_port": "symbol",
+      "to_node": "utils::two_points_distance",
+      "to_port": "callee",
+      "data_type": "float",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_003",
+      "from_node": "entities::Character::load_weapons",
+      "from_port": "symbol",
+      "to_node": "assets::read_csv_data_rows",
+      "to_port": "callee",
+      "data_type": "std::vector<CsvRow>",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_004",
+      "from_node": "entities::Character::switch_weapon",
+      "from_port": "symbol",
+      "to_node": "utils::CONTROLS::is_released",
+      "to_port": "callee",
+      "data_type": "bool",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_005",
+      "from_node": "entities::Explosion::collision",
+      "from_port": "symbol",
+      "to_node": "utils::distance_trigger",
+      "to_port": "callee",
+      "data_type": "bool",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_006",
+      "from_node": "entities::Explosion::draw",
+      "from_port": "symbol",
+      "to_node": "assets::active_canvas",
+      "to_port": "callee",
+      "data_type": "Node2D &",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_007",
+      "from_node": "entities::Explosion::update",
+      "from_port": "symbol",
+      "to_node": "utils::TIMER::update",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_008",
+      "from_node": "entities::Weapon::Weapon",
+      "from_port": "symbol",
+      "to_node": "utils::TIMER::TIMER",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_009",
+      "from_node": "entities::Weapon::reset",
+      "from_port": "symbol",
+      "to_node": "utils::TIMER::TIMER",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_010",
+      "from_node": "entities::Weapon::shoot",
+      "from_port": "symbol",
+      "to_node": "utils::TIMER::ready",
+      "to_port": "callee",
+      "data_type": "bool",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_011",
+      "from_node": "entities::Weapon::shoot",
+      "from_port": "symbol",
+      "to_node": "utils::TIMER::reset",
+      "to_port": "callee",
+      "data_type": "void",
+      "relation": "call",
+      "highlighted": false
+    },
+    {
+      "id": "sync_call_012",
+      "from_node": "entities::Weapon::shoot",
+      "from_port": "symbol",
+      "to_node": "utils::get_random_value",
+      "to_port": "callee",
+      "data_type": "int",
       "relation": "call",
       "highlighted": false
     }

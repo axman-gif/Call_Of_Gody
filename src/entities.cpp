@@ -38,15 +38,14 @@ void Explosion::draw() const {
   active_canvas().draw_circle(pos, size_r, color);
 };
 
-Bullet::Bullet(Vector2 start_pos, float ang, bool seek, int n, int dmg) {
+Bullet::Bullet(Vector2 start_pos, float ang, bool seek, float dmg) {
   pos = start_pos;
   angle = ang;
   seeking = seek;
   seek_d = 150.0f;
-  index = n;
   size_r = 5;
   damage = dmg;
-  speed = two_points_distance({0.0f, 0.0f}, {WIDTH, HEIGHT});
+  // speed = two_points_distance({0.0f, 0.0f}, {WIDTH, HEIGHT});
   units = 0;
   penetration = 2;
 }
@@ -56,8 +55,29 @@ void Bullet::move(float dt) {
   pos = move_pt(pos, movement, angle);
 }
 
-bool Bullet::collision(int t_size, Vector2 t_pos) const {
+bool Bullet::collision(Vector2 t_pos, int t_size) const {
   return distance_trigger(t_pos, pos, static_cast<float>(t_size + size_r));
+}
+
+void Bullet::track_closest(Vector2 z_pos) {
+  // 1. Ignore zombies outside seek range
+  if (!distance_trigger(z_pos, pos, seek_d)) {
+    return;
+  }
+
+  // 2. If we don't have a target yet, lock onto this zombie
+  if (!has_target) {
+    target_pos = z_pos;
+    has_target = true;
+    return;
+  }
+
+  // 3. Otherwise, switch only if this zombie is closer than our current target
+  float new_dist = two_points_distance(z_pos, pos);
+  float curr_dist = two_points_distance(target_pos, pos);
+  if (new_dist < curr_dist) {
+    target_pos = z_pos;
+  }
 }
 
 void Bullet::seek(float dt, Vector2 t_pos) {
@@ -75,7 +95,7 @@ void Bullet::draw() const {
 }
 
 Weapon::Weapon(String weap_name, String sound_key, float rate, float rate_step,
-               float min_rate, int pellet_count, int dmg, float drift,
+               float min_rate, int pellet_count, float dmg, float drift,
                float delay_threshold, float fast_delay_ms, float max_time_ms,
                bool scale_max_time) {
   name = weap_name;
@@ -115,9 +135,8 @@ void Weapon::shoot(Vector2 muzzle_pos, float aim_angle, bool seeking,
                        static_cast<int>(-3.0f * angle_drift * 100.0f),
                        static_cast<int>(3.0f * angle_drift * 100.0f))) /
                    100.0f;
-    active_bullets.push_back(Bullet(muzzle_pos, aim_angle + spread, seeking,
-                                    static_cast<int>(active_bullets.size()),
-                                    damage));
+    active_bullets.push_back(
+        Bullet(muzzle_pos, aim_angle + spread, seeking, damage));
   }
   fired = true;
   timer.reset();
