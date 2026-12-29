@@ -1,5 +1,6 @@
 #include "utils.hpp"
 #include "assets.hpp"
+#include "settings.hpp"
 
 #include <godot_cpp/classes/global_constants.hpp>
 #include <godot_cpp/classes/input.hpp>
@@ -47,7 +48,11 @@ Vector2 chase(Vector2 target_pos, Vector2 entity_pos, float movement) {
   return {entity_pos.x + ((dx / dist) * movement),
           entity_pos.y + ((dy / dist) * movement)};
 }
-
+grid_cell locate_grid(Vector2 self_pos) {
+  int x = static_cast<int>(self_pos.x / cell_size);
+  int y = static_cast<int>(self_pos.y / cell_size);
+  return {x, y};
+}
 float two_points_distance(Vector2 p1, Vector2 p2) { return p1.distance_to(p2); }
 
 bool out_of_range(Vector2 position, float limit_x, float limit_y) {
@@ -131,6 +136,9 @@ void CONTROLS::get_input() {
   if (inpt.is_key_pressed(KEY_KP_SUBTRACT) || inpt.is_key_pressed(KEY_MINUS)) {
     inputs.set(ACT_MINUS);
   }
+  if (inpt.is_key_pressed(KEY_SPACE)) {
+    inputs.set(ACT_SPACE);
+  }
   if (inpt.is_key_pressed(KEY_A)) {
     inputs.set(ACT_A);
   }
@@ -145,6 +153,15 @@ void CONTROLS::get_input() {
   }
   if (inpt.is_key_pressed(KEY_Q)) {
     inputs.set(ACT_Q);
+  }
+  if (inpt.is_key_pressed(KEY_Z)) {
+    inputs.set(ACT_Z);
+  }
+  if (inpt.is_key_pressed(KEY_X)) {
+    inputs.set(ACT_X);
+  }
+  if (inpt.is_key_pressed(KEY_C)) {
+    inputs.set(ACT_C);
   }
   if (inpt.is_key_pressed(KEY_1)) {
     inputs.set(ACT_1);

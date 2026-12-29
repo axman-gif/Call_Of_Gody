@@ -1,7 +1,7 @@
 #pragma once
 
 #include <godot_cpp/variant/color.hpp>
-
+#include <vector>
 using namespace godot;
 
 // --- Environment Configurations ---
@@ -32,3 +32,15 @@ extern int starting_zombies;
 // --- System & Initialization Flags ---
 extern float global_angle;
 extern bool game_over;
+
+// --- Grid System ---
+struct grid_cell {
+  int x;
+  int y;
+};
+
+extern float cell_size, width_cells, height_cells;
+extern std::vector<std::vector<int>> grid;
+extern std::vector<int> row;
+void init_grid(int w = 100, int h = 100);
+void clear_enemies(std::vector<std::vector<int>> &map);

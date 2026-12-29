@@ -102,6 +102,7 @@ public:
   float detect_d = 200.0f;
   float drop_chance = 8.0f;
   bool active = true;
+  grid_cell location;
 
   Enemy(int spr);
   void draw() const;
@@ -119,6 +120,7 @@ public:
   int mag = 1000;
   int magnet = 100;
   float size = 25.0f;
+  grid_cell location;
 
   int slot_n = 1;
   std::map<int, Weapon> weapons;

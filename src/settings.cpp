@@ -1,5 +1,5 @@
 #include "settings.hpp"
-
+#include <vector>
 using namespace godot;
 
 // --- Environment Configurations ---
@@ -36,3 +36,29 @@ int starting_zombies = 5;
 // --- System & Initialization Flags ---
 float global_angle = 0.0f;
 bool game_over = false;
+float cell_size = 200.0f;
+float width_cells = 0.0f;
+float height_cells = 0.0f;
+
+std::vector<std::vector<int>> grid;
+std::vector<int> row;
+void init_grid(int w, int h) {
+  grid.clear();
+  for (int y = 0; y < h; y++) {
+    row.clear();
+    for (int x = 0; x < w; x++) {
+      row.push_back(0);
+    }
+    grid.push_back(row);
+  }
+}
+
+void clear_enemies(std::vector<std::vector<int>> &map) {
+  for (size_t y = 0; y < map.size(); y++) {
+    for (size_t x = 0; x < map[y].size(); x++) {
+      if (map[y][x] == 1) {
+        map[y][x] = 0;
+      }
+    }
+  }
+}

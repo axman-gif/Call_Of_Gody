@@ -48,7 +48,7 @@ void CallOfGodyArena::_ready() {
   active_ammo.clear();
   BGMs.clear();
   SFXS.clear();
-
+  init_grid();
   // Read real viewport dimensions first (important on Android screens)
   Rect2 viewport_rect = get_viewport_rect();
   if (viewport_rect.size.x > 0.0f && viewport_rect.size.y > 0.0f) {
@@ -230,7 +230,7 @@ void CallOfGodyArena::_process(double delta) {
 
     sfx.stop(max_time);
   }
-
+  clear_enemies(grid);
   player.actions.reset();
   queue_redraw();
 }

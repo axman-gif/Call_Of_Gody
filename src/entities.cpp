@@ -190,6 +190,7 @@ Enemy::Enemy(int spr) {
   speed = 150.0f;
   detect_d = 200.0f;
   drop_chance = 7.0f;
+  location = locate_grid(pos);
 }
 
 void Enemy::chasing(Vector2 player_pos, float frame) {
@@ -197,6 +198,8 @@ void Enemy::chasing(Vector2 player_pos, float frame) {
   if (distance_trigger(pos, player_pos, detect_d)) {
     pos = chase(player_pos, pos, step);
   }
+  location = locate_grid(pos);
+  grid[location.y][location.x] = 1;
 }
 
 void Enemy::draw() const {
@@ -230,13 +233,12 @@ Character::Character(Vector2 start_pos) {
   magnet = 100;
   angle_spd = 180.0f;
   size = 25;
-
   slot_n = 1;
   load_weapons("res://src/CONFIGS/weapon_configs.csv");
   seeking = false;
-
   general_timer = TIMER(10.0f);
   actions = CONTROLS();
+  location = locate_grid(pos);
 }
 
 void Character::load_weapons(const String &csv_path) {
@@ -396,10 +398,12 @@ void Character::handle_input(float dt) {
   if (actions.is_active(ACT_UP)) {
     pos = move_pt(pos, speed * dt, angle);
     sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
+    location = locate_grid(pos);
   }
   if (actions.is_active(ACT_DOWN)) {
     pos = move_pt(pos, -speed * dt, angle);
     sight = rotate_pt(pos, angle, static_cast<float>(my_size * 2));
+    location = locate_grid(pos);
   }
 
   if (actions.is_released(ACT_A)) {

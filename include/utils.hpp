@@ -1,5 +1,7 @@
 #pragma once
 
+#include "settings.hpp"
+
 #include <algorithm>
 #include <bitset>
 #include <godot_cpp/variant/string.hpp>
@@ -13,6 +15,7 @@ using namespace godot;
 Vector2 rotate_pt(Vector2 center, float angle, float length);
 Vector2 move_pt(Vector2 point, float movement, float angle);
 Vector2 chase(Vector2 target_pos, Vector2 entity_pos, float movement);
+grid_cell locate_grid(Vector2 self_pos);
 float two_points_distance(Vector2 p1, Vector2 p2);
 bool out_of_range(Vector2 position, float limit_x, float limit_y);
 bool distance_trigger(Vector2 target_pos, Vector2 entity_pos,
@@ -42,11 +45,15 @@ enum Action {
   ACT_DOWN,
   ACT_PLUS,
   ACT_MINUS,
+  ACT_SPACE,
   ACT_A,
   ACT_S,
   ACT_F,
   ACT_R,
   ACT_Q,
+  ACT_Z,
+  ACT_X,
+  ACT_C,
   ACT_1,
   ACT_2,
   ACT_3,
